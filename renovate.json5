@@ -77,6 +77,11 @@
       automerge: false,
     },
     {
+      // gated repo は匿名の git ls-remote が通らず lookup ごと失敗する。revision は手で上げる
+      matchDepNames: ['animetimm/caformer_b36.dbv4-full'],
+      enabled: false,
+    },
+    {
       matchDepNames: ['diffusion_models/silvermoon-turbo.safetensors'],
       allowedVersions: '/ # .*2\\.9B.*Turbo/',
     },
