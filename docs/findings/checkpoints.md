@@ -86,6 +86,11 @@ control re-rendered in the same ComfyUI process:
 - One obsession Anima v5.0 (Turbo-based mix) as stage 1: the look shifts
   from picture to picture and is not one the user likes; bust and close
   framings also lose the flat green key. `[Anima]`
+- Official Anima Turbo v1.2 as stage 1 (8 steps, CFG 2 for the first 4,
+  `flat color` removed): shading and line come close to SilvermoonMix in
+  about half the time, and 1280x2048 draws without a redraw, but skin turns
+  yellow or orange from seed to seed and `fair skin` does not hold it.
+  Stacked synonyms for one idea draw a multi-panel sheet. `[Anima]`
 - Detail Daemon: numbers rise, the picture does not improve. `[IL]` (a1 §Detail Daemon)
 - SilvermoonMix gloss through words: flat color 1.6 or at the head, cel /
   minimal / two-tone shading, no highlights / matte hair, a stronger shiny-hair
