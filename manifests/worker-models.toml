@@ -58,17 +58,17 @@ file = "background_removal/birefnet.safetensors"
 revision = "884af709e9b795d89dafbf97f29c8d6a2386f5c6"
 
 # SilvermoonMix Anima Turbo from Civitai, pinned by version id; the file is the
-# version's primary Model file. dest is a fixed name so recipes do not change
-# when the version is bumped.
+# version's primary Model file. dest carries the version so a generation's
+# recorded model name says which version drew it.
 [[model]]
-dest = "diffusion_models/silvermoon-turbo.safetensors"
+dest = "diffusion_models/silvermoon-turbo-v2.3.safetensors"
 civitai_model = 2639339
 civitai_version = 3335132 # v2.3_2.9B_Turbo
 
 # The same mix without Turbo distillation, chosen per request with render.model
 # when negatives must take effect.
 [[model]]
-dest = "diffusion_models/silvermoon.safetensors"
+dest = "diffusion_models/silvermoon-v2.3.safetensors"
 civitai_model = 2639339
 civitai_version = 3335123 # v2.3_2.9B Anima
 
