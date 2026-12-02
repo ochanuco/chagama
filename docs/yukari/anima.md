@@ -4,7 +4,7 @@
 > [Derivative work](../../README.md#derivative-work) in the README.
 
 The first of the two recipes on SilvermoonMix Anima Turbo
-(`silvermoonmixAnimaEvolved_v2329BTurbo.safetensors`); the other is
+(`silvermoon-turbo-v2.3.safetensors`); the other is
 [akari](../akari/anima.md), drawn in the same style and poses.
 The code is the description. This page maps where things are; the reasons
 behind the values are in [`docs/findings/`](../findings/).
