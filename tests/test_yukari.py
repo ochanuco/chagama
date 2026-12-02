@@ -992,7 +992,7 @@ class GuidedStepsTest(unittest.TestCase):
         spec = render_spec("coffee", 42, "p")
         self.assertEqual(spec.model_path, st.MODEL)
         self.assertEqual(spec.model_path,
-                         "silvermoon-turbo.safetensors")
+                         "silvermoon-turbo-v2.3.safetensors")
         self.assertEqual(spec.guided_steps, 4)
 
     def test_default_spec_builds_a_two_stage_graph(self):
