@@ -2,6 +2,6 @@
 # CI の check。クライアントの依存を入れ、テストと配信 identity の契約を確かめる
 set -euo pipefail
 uv venv .venv
-uv pip install --python .venv/bin/python -e . pillow numpy opencv-python scipy pytest onnxruntime websockets
-PYTHONPATH=scripts .venv/bin/pytest -q
+uv pip install --python .venv/bin/python -e . pillow numpy opencv-python scipy pytest pytest-xdist onnxruntime websockets
+PYTHONPATH=scripts .venv/bin/pytest -q -n auto
 .venv/bin/python scripts/delivery_check.py
