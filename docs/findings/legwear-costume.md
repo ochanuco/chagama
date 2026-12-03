@@ -19,6 +19,13 @@ Tags and `a<n> §` pointers: see [`docs/README.md`](../README.md).
 - Gloss: `shiny pantyhose` 1.3 is the ceiling, and an IL redraw evens the
   gloss out. `[Anima]` On IL, unwanted gloss was held down by four shiny
   words in the negative; removing body-mass tags did nothing. `[IL]`
+  On Anima, the streak highlights on sheer tights are drawn by the block's
+  own see-through pair (`see-through black tights`, `skin clearly visible
+  through pantyhose`), and no negative ban removes them; the `sheer` block
+  drops that pair and carries matte words instead, which removes the
+  streaks while keeping the colour and the sheerness — a soft sheen on the
+  knee stays. Full suppression takes an opaque block and costs the
+  sheerness and the purple (the tights read near-black). `[Anima]`
 - Costume is the official one by default; garment colours move by the black
   ban in the negative, and delivery repins them back to black. `[Anima]`
 - Her wrist ring is on her right arm only (`standard`). The model draws a
