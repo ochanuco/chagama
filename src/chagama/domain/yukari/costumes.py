@@ -6,20 +6,29 @@ from ..anima.character import Wardrobe
 from .prompt_style import (GARMENT_BLACK_BAN, HAIR_ORNAMENT_BAN, HOOD_BAN,
                            NO_HAIR_ORNAMENT, SHEER_TONE_BAN)
 
+_STANDARD = ("(eggplant purple hooded cardigan:1.5), (dark violet hoodie:1.25), "
+             "open cardigan, "
+             "(rabbit hood:1.3), long sleeves, drawstring, "
+             "(purple dress:1.25), frills, (sleeves past wrists:1.15), "
+             "hood down, (criss-cross halter:1.2), halterneck, "
+             # Her wrist ring is on her right arm only. Naming a bracelet
+             # or ring draws a pair or finger rings; leave the left bare.
+             "(plain left sleeve cuff:1.4), "
+             "(bare left wrist:1.35), ")
+
+# The standard cardigan slipped off both shoulders: with the cardigan
+# down, the dress reads sleeveless and both shoulders stay bare.
+_HADAKE = ("(off shoulder:1.55), (cardigan slipping off shoulders:1.5), "
+           "(bare shoulders:1.5), (sleeveless dress:1.35), "
+           "(hoodie slipping down arms:1.35), ")
+
 COSTUMES = {
     "roomwear": ("(oversized shirt:1.35), (sleeves past wrists:1.3), "
                  "(bare shoulders:1.1), "),
     "outing": ("(oversized sweatshirt:1.35), (white sweatshirt:1.2), "
                "(sleeves past wrists:1.25), (denim shorts:1.3), "),
-    "standard": ("(eggplant purple hooded cardigan:1.5), (dark violet hoodie:1.25), "
-                 "open cardigan, "
-                 "(rabbit hood:1.3), long sleeves, drawstring, "
-                 "(purple dress:1.25), frills, (sleeves past wrists:1.15), "
-                 "hood down, (criss-cross halter:1.2), halterneck, "
-                 # Her wrist ring is on her right arm only. Naming a bracelet
-                 # or ring draws a pair or finger rings; leave the left bare.
-                 "(plain left sleeve cuff:1.4), "
-                 "(bare left wrist:1.35), "),
+    "standard": _STANDARD,
+    "hadake": _STANDARD + _HADAKE,
     "suspender": ("(muted orange t-shirt:1.2), (plain t-shirt:1.15), "
                   "(suspender skirt:1.4), (navy blue skirt:1.3), "
                   "(knee-length skirt:1.8), (pleated skirt:1.1), "),
@@ -45,22 +54,30 @@ COSTUMES = {
 
 # A costume's tags when the request's angle shows her back. The official
 # halter crosses on the chest only; from behind it is a bow at the nape.
+_BEHIND_STANDARD = COSTUMES["standard"].replace(
+    "(criss-cross halter:1.2), halterneck, ",
+    "(halterneck:1.3), (halter tied at nape:1.2), "
+    "(backless dress:1.3), (bare back:1.2), ")
+
 BEHIND_COSTUMES = {
-    "standard": COSTUMES["standard"].replace(
-        "(criss-cross halter:1.2), halterneck, ",
-        "(halterneck:1.3), (halter tied at nape:1.2), "
-        "(backless dress:1.3), (bare back:1.2), "),
+    "standard": _BEHIND_STANDARD,
+    "hadake": _BEHIND_STANDARD + _HADAKE,
 }
+_BEHIND_BAN = ("(criss-cross straps:1.4), (crossed straps:1.4), "
+               "(back straps:1.3), (x-shaped straps:1.3), ")
 BEHIND_COSTUME_BAN = {
-    "standard": ("(criss-cross straps:1.4), (crossed straps:1.4), "
-                 "(back straps:1.3), (x-shaped straps:1.3), "),
+    "standard": _BEHIND_BAN,
+    "hadake": _BEHIND_BAN,
 }
 
 # Negative tags a costume adds on top of the recipe's shared bans.
-COSTUME_BAN = {
-    "standard": ("(symmetrical:1.3), (matching bracelets:1.45), "
+_STANDARD_BAN = ("(symmetrical:1.3), (matching bracelets:1.45), "
                  "(two bracelets:1.45), (bracelets:1.35), (bangles:1.35), "
-                 "(wristbands:1.3), (finger ring:1.4), (ring:1.3), "),
+                 "(wristbands:1.3), (finger ring:1.4), (ring:1.3), ")
+
+COSTUME_BAN = {
+    "standard": _STANDARD_BAN,
+    "hadake": _STANDARD_BAN,
     "suspender": ("(text:1.3), (print:1.2), (logo:1.2), (number:1.2), "
                   "(bright orange:1.2), "),
     "rei": ("(horizontal-striped legwear:1.3), (side slit:1.3), "
@@ -94,6 +111,8 @@ LEGWEAR = {
             "(opaque pantyhose:1.3), "),
     "standard": ("(dark purple pantyhose:1.45), (opaque pantyhose:1.3), "
                  "(gradient legwear:1.2), (purple gradient:1.1), "),
+    "hadake": ("(dark purple pantyhose:1.45), (opaque pantyhose:1.3), "
+               "(gradient legwear:1.2), (purple gradient:1.1), "),
 }
 
 # The `sheer-gloss` legwear: one block for every costume.
@@ -117,9 +136,9 @@ WARDROBE = Wardrobe(
     costumes=COSTUMES,
     behind=BEHIND_COSTUMES,
     behind_ban=BEHIND_COSTUME_BAN,
-    garment_ban={"standard": GARMENT_BLACK_BAN},
+    garment_ban={"standard": GARMENT_BLACK_BAN, "hadake": GARMENT_BLACK_BAN},
     costume_ban=COSTUME_BAN,
-    hooded=frozenset({"standard"}),
+    hooded=frozenset({"standard", "hadake"}),
     hood_ban=HOOD_BAN,
     opaque=LEGWEAR,
     sheer=SHEER_LEGWEAR,

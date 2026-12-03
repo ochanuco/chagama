@@ -346,6 +346,19 @@ class PromptTest(unittest.TestCase):
         self.assertIn("(dark purple pantyhose:1.45), (opaque pantyhose:1.3), "
                       "(gradient legwear:1.2), (purple gradient:1.1), ", text)
 
+    def test_hadake_costume_is_the_standard_cardigan_slipped_off_both_shoulders(self):
+        text = positive("stand", costume="hadake", legwear="opaque")
+        self.assertIn(COSTUMES["hadake"], text)
+        self.assertTrue(COSTUMES["hadake"].startswith(COSTUMES["standard"]))
+        self.assertIn("(off shoulder:1.55), (cardigan slipping off shoulders:1.5), "
+                      "(bare shoulders:1.5), (sleeveless dress:1.35), "
+                      "(hoodie slipping down arms:1.35), ", text)
+        self.assertIn("(dark purple pantyhose:1.45), (opaque pantyhose:1.3), "
+                      "(gradient legwear:1.2), (purple gradient:1.1), ", text)
+        neg = negative("stand", costume="hadake")
+        self.assertNotIn("(hood:1.3), (cardigan:1.3), ", neg)
+        self.assertIn(COSTUME_BAN["standard"], neg)
+
     def test_suspender_costume_is_an_orange_tee_and_navy_skirt_over_black_tights(self):
         text = positive("stand", costume="suspender", legwear="opaque")
         self.assertIn(COSTUMES["suspender"], text)
