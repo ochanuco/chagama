@@ -105,10 +105,12 @@ SHEER_GLOSS_LEGWEAR = (
 
 # The `sheer` legwear: one flat black-purple tone for every costume, no
 # gradient direction words; paired with SHEER_TONE_BAN. No thin-translucent
-# or sheen words: together they draw a vertical line down the leg.
+# or sheen words: together they draw a vertical line down the leg. No
+# see-through pair either: it draws streak highlights on the leg; the
+# matte words hold the gloss down while the sheer base keeps the sheerness.
 SHEER_LEGWEAR = (
-    "(sheer dark purple pantyhose:1.5), (see-through black tights:1.2), "
-    "(skin clearly visible through pantyhose:1.4), "
+    "(sheer dark purple pantyhose:1.5), (matte pantyhose:1.5), "
+    "(matte tights:1.4), (dull fabric legwear:1.3), "
     "(pantyhose:1.4), ")
 
 WARDROBE = Wardrobe(
