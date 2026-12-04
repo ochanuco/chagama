@@ -7,7 +7,7 @@ Tags and `a<n> §` pointers: see [`docs/README.md`](../README.md).
 - Canvas is a composition variable, not a resolution knob. Same seed and
   prompt on another canvas reframes the figure (and changes the pose, on
   Anima and IL alike). To go bigger without losing a pick: latent upscale +
-  Anima's own d0.35–0.45 pass. `[all]` (a3 §「解像度を上げれば; a4 §The canvas)
+  Anima's own d0.35–0.45 pass. `[all]` (a3 §「解像度を上げれば手書き感が上がる」; a4 §The canvas)
 - Anima renders 2048x2560 directly; 1536 and 2048 look the same on Anima, and
   delivery is 1536 (~54% of the 2048 cost). The 2048 need was an IL artefact.
   Re-test size dependencies after any checkpoint move. `[Anima]` (a6 §Why the delivery is 1536)

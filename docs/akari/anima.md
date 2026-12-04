@@ -39,8 +39,7 @@ uv run chagama akari prompt --pose bust
 
 ## Does not work
 
-- An orange or peach legwear colour (`light orange tint` at 1.3,
-  `pale peach tights`, `peach pantyhose`): Anima Turbo draws her official
+- An orange or peach legwear colour (`light orange tint` at 1.3, `pale peach tights`, `peach pantyhose`): Anima Turbo draws her official
   orange vertical-striped tights and orange arm warmers, and
   `plain pantyhose` / `solid color legwear` with striped bans in the
   negative do not stop it. Ivory / cream, or skin showing through the

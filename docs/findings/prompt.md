@@ -13,7 +13,7 @@ Tags and `a<n> §` pointers: see [`docs/README.md`](../README.md).
   `score_1/2/3` negative. Never mix IL quality tags in. `[Anima]` (a6 §Why the quality)
 - Append new tags at the tail. A mid-prompt insert re-encodes everything after
   it and re-rolls a settled composition; so can adding a tag beside a settled
-  span, where swapping a word inside the span does not. `[all]` (a5 §hige —; a2 §「タイツになってないな)
+  span, where swapping a word inside the span does not. `[all]` (a5 §hige —; a2 §「タイツになってないな…スパッツだ…」)
 - Substitute, never subtract, in a tuned block. Deleting one tag broke line and
   colour count as badly as a bad addition; deleting is not the midpoint of a
   tag's range. `[all]` (a1 §Substitute, never subtract; a2 §The eye tag had no job)
@@ -58,7 +58,7 @@ Tags and `a<n> §` pointers: see [`docs/README.md`](../README.md).
 - Never drop a whole named negative block to fix one symptom; it bundles other
   guards. `[all]` (a1 §Per-character structure)
 - A shape with no negatable name is banned through the model's alternative
-  reading (slouch: ban `arched back`, `bridge (pose)`). `[IL]` (a4 §「筋肉がなさすぎて)
+  reading (slouch: ban `arched back`, `bridge (pose)`). `[IL]` (a4 §「筋肉がなさすぎて猫背になってしまう」)
 - A property can be guarded when the model draws it as discrete strokes
   (`long eyelashes` worked), not when it is an undrawn proportion. `[IL]` (a4 §Correction: the length guard)
 - Check the model's prior before a symmetric bracket: bare `skirt` already
@@ -80,8 +80,7 @@ Tags and `a<n> §` pointers: see [`docs/README.md`](../README.md).
 ## Words that draw something else (SilvermoonMix)
 
 - `holding credit card` → a trading card; `coffee jar` / `instant coffee` →
-  a large filled jar; `body pillow` / `plush` → a printed face or a plush (use
-  `long cushion`, `seamless velvet bolster`); `pov headpat` → a selfie arm.
+  a large filled jar; `body pillow` / `plush` → a printed face or a plush (use `long cushion`, `seamless velvet bolster`); `pov headpat` → a selfie arm.
   `[Anima]`
 - `hoodie` → a closed pullover; an open front needs `open jacket` /
   `hooded zip-up jacket` with `kangaroo pocket` / `pullover hoodie` banned,

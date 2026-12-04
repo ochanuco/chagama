@@ -58,8 +58,7 @@ Tags and `a<n> §` pointers: see [`docs/README.md`](../README.md).
 - Symbol tags draw literally and need low weight: `(@_@:1.0)`; `@_@` at 1.45
   overdraws. An additive symbol is not a drop-in for a subtractive tag at the
   same weight. `[IL]` (a4 §`dizzy` settles)
-- Texture features (dark eyebags) need two different tags (`eyebags` 1.55 +
-  `tired` 1.3), not one heavier tag. `[IL]` (a4 §`(eyebags:1.55)`)
+- Texture features (dark eyebags) need two different tags (`eyebags` 1.55 + `tired` 1.3), not one heavier tag. `[IL]` (a4 §`(eyebags:1.55)`)
 - Below ~250 px face width the eyes stop matching and late expression edits
   stop reading. `[IL]` (a3 §Verbatim, and still)
 - `portrait` means head and shoulders; it defeats a head-only crop whatever
@@ -76,8 +75,7 @@ Tags and `a<n> §` pointers: see [`docs/README.md`](../README.md).
   eyelids`) and English sentences draw a round, wide-open eye; dropping
   `jitome` gives a childish one. Narrow eyes come from `half-closed eyes`.
   `[Anima]`
-- Closed eyes are expression `closed` (no `eye_base`, no `large eyes` /
-  `big eyes` / `tareme` in the face, `closed eyes` 1.6). While jitome and
+- Closed eyes are expression `closed` (no `eye_base`, no `large eyes` / `big eyes` / `tareme` in the face, `closed eyes` 1.6). While jitome and
   large eyes stay, the eyes open whatever the negative says. `[Anima]`
 - Strong emotion (annoyed, glaring, scolding) loses to the default jitome 2.0
   and lid words: expression `annoyed` lowers `eye_base` jitome to 1.2 and
@@ -97,7 +95,7 @@ Tags and `a<n> §` pointers: see [`docs/README.md`](../README.md).
   `unimpressed` / `slight frown` with `cold stare` 1.2. `[Anima]`
 - Flustered: `(flustered:1.4), (nervous sweating:1.3), (sweatdrop:1.3), (wavy
   mouth:1.2)`. `blue face` draws a blue band. `[Anima]`
-- Fine mouth shapes (・v・) are unreachable by words; offer `light smile`. A
+- Fine mouth shapes (`・v・`) are unreachable by words; offer `light smile`. A
   grin reads better as `clenched teeth` + `grin` than `sharp teeth`. `[Anima]`
 - No makeup is pose `nomakeup` / `nomakeup-bangs-up`: the two eyelash words
   removed, negative `(thick eyelashes:1.2), (eyeliner:1.2)`; lowering their

@@ -151,8 +151,7 @@ task. On every start it:
 - junctions each `comfy_nodes\<pack>` into ComfyUI's `custom_nodes` through
   `C:\apps\chagama\current\comfy_nodes\<pack>`;
 - brings ComfyUI core and the third-party node packs to the pins in the
-  release's `manifests/worker-nodes.toml` (`sync-comfyui.ps1`,
-  `sync-nodes.ps1`) when the stamp `data\worker\comfyui-applied.txt` differs
+  release's `manifests/worker-nodes.toml` (`sync-comfyui.ps1`, `sync-nodes.ps1`) when the stamp `data\worker\comfyui-applied.txt` differs
   from them, so a ComfyUI upgrade is a PR that bumps the tag, and a rollback
   of `current` brings core and nodes back to the previous pins (packages pip
   added stay);

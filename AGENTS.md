@@ -282,8 +282,7 @@ tracked file.
 
 - 生成の記録は chimera（https://chimera.chanu.co）。実行経路は chimera の
   requests 行を worker（GPU 機の `chagama work`）が実行する一本のみ。
-  Mac 側の入口は MCP（`derive_request` / `redraw_generation` /
-  `deliver_generation` / `create_request`）か `POST /api/v1/requests`。
+  Mac 側の入口は MCP（`derive_request` / `redraw_generation` / `deliver_generation` / `create_request`）か `POST /api/v1/requests`。
   semantic 判断（prompt 組み立て、reference の意味付け、検品）は呼び出し元
   エージェントの仕事で、chimera と worker は実行と記録だけを担う。例外は
   参考画像で、worker が `reference` でタグを提案し、GUI で選ばれたタグから
@@ -342,8 +341,7 @@ tracked file.
 - Service Token は 1Password `chimera-claude-agent`。取得後は untracked の
   `.local/chimera-token`（0600）にキャッシュされ、以後 Touch ID なしで動く。
   値をトラックされるファイルに書かない。
-- request JSON のトップレベル `experiment` ブロック（`experiment_id` /
-  `run_id` / `overrides.patches`）は chimera の ExperimentRun 由来の上書きを
+- request JSON のトップレベル `experiment` ブロック（`experiment_id` / `run_id` / `overrides.patches`）は chimera の ExperimentRun 由来の上書きを
   運ぶ経路。`overrides.patches` は `generation.patches` と同じ語彙・同じ
   `validate_request` の検証を通り、`generation.patches` /
   `generation.graph` / `generation.prompt`（`negative_prompt` も同様）とは
