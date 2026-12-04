@@ -142,8 +142,7 @@ What one attempt records:
   `status.messages`. A prompt picked up again after a restart is
   `resumed: true` with no `submitted_at`. `purpose` is `render`.
 - Per node: `started_at` at the `executing` event for it, `ended_at` at the
-  next `executing`, `steps_total` and `step_ms` (gaps between consecutive
-  `progress` events, the first measured from the node's start) from ComfyUI's
+  next `executing`, `steps_total` and `step_ms` (gaps between consecutive `progress` events, the first measured from the node's start) from ComfyUI's
   `/ws` broadcast. Cached nodes carry no times. `cold_load` is true when a
   loader node (UNET, CLIP, VAE, checkpoint, LoRA, ControlNet, diffusers)
   ran uncached in any prompt.

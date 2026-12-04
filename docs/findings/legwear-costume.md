@@ -49,10 +49,9 @@ Tags and `a<n> §` pointers: see [`docs/README.md`](../README.md).
   `[IL]` (a5 §膝枕: 透けタグの色漏れ地図)
 - Unspecified garment colour randomises across seeds; presence is stable.
   Pin colours with a tag. `[all]` (a5 §roomwear costume 初回)
-- Symmetry answers only to the negative guard (`mismatched legwear`,
-  `single thighhigh`); asking for matching legwear made it worse. `[all]` (a1 §Mashing two renders)
+- Symmetry answers only to the negative guard (`mismatched legwear`, `single thighhigh`); asking for matching legwear made it worse. `[all]` (a1 §Mashing two renders)
 - A layer boundary is read as a garment edge: a hem above a second colour
-  reads as bike shorts whatever the colours. `[all]` (a2 §「タイツになってないな)
+  reads as bike shorts whatever the colours. `[all]` (a2 §「タイツになってないな…スパッツだ…」)
 - Coverage answers to the noun, not the weight: swap the garment word. `[IL]` (a1 §Garment length)
 - A garment-recruiting tag (`oversized shirt`) pulls a button-front
   shirt-dress; remove it and ban `buttons` / placket too. `[all]` (a5 §2026-08-29 `cackle`)

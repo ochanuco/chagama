@@ -22,8 +22,7 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   the source recipe's `RecipeEntry.backdrop_palette`: yukari `#d9c6ee` /
   pink `#f4c9dc` / deep toward `#885b80`, akari `#f7d3b5` / same pink / deep
   toward `#c27138`. Thumbnails per recipe: `deliver.backdrops`. A framed stage's
-  line / rim default to the recipe's `frame_line` / `frame_rim` (catalog
-  `stage.frame`): yukari `#4a3152` / `#2e2236`, akari `#56321a` / `#33200f`. `[Anima]`
+  line / rim default to the recipe's `frame_line` / `frame_rim` (catalog `stage.frame`): yukari `#4a3152` / `#2e2236`, akari `#56321a` / `#33200f`. `[Anima]`
 - Saturation comes before the bands, so a band is exactly the colour it is
   given. The figure matches what a `saturation` request (strength 1) on a
   delivery makes of it, to the level (z0fus0's figure re-delivered against
@@ -93,7 +92,7 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   estimate from the figure is "not found" past ~50% contour without outline.
   `[all]` (a4 §肩紐; a4 §The purple stroke's automatic width)
 - Backdrop recolour fringe: shift pixels by their backdrop share inside a 1 px
-  feather; tolerance cannot separate fringe from skin. `[all]` (a4 §「じゃぎってる」; a4 §「輪郭の雰囲気)
+  feather; tolerance cannot separate fringe from skin. `[all]` (a4 §「じゃぎってる」; a4 §「輪郭の雰囲気とマッチしていない」)
 - The enclosed-pocket repaint cannot tell a gap from a pale detail inside the
   figure; per-render tolerance, not a new default. `[all]` (a4 §`deliver.py --enclosed-tolerance`)
 - Seat layered delivery: backdrop → seat → frame → figure, re-running
@@ -136,7 +135,7 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   Hand-drawn line on IL came from removing the style block and texture bans.
   `[IL]` (a5 §2026-08-29 ラフ化; a6 §On IL the style block)
 - Pass-2 gloss regression: ban `detailed shading, heavy shading, impasto,
-  painterly` in the pass-2 negative only. `[IL]` (a4 §「線画の絵柄)
+  painterly` in the pass-2 negative only. `[IL]` (a4 §「線画の絵柄が変わったね」)
 
 ## Does not work
 

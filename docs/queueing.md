@@ -54,8 +54,7 @@ outlines. `photo` is the older one-step stage-and-blur.
 ### Worker
 
 - A row's `recipe_ref` must equal the worker's ref (release.json, else git branch), or the row fails.
-- Idempotency keys come from the request id (`request:{id}`,
-  `…:job:{i}`, `…:gen:{j}`, `…:asset:{role}`), so a re-claimed row resumes
+- Idempotency keys come from the request id (`request:{id}`, `…:job:{i}`, `…:gen:{j}`, `…:asset:{role}`), so a re-claimed row resumes
   its own records. A ComfyUI prompt id the server forgot is resubmitted.
 - The WorkerHub websocket claims rows as they are posted and relays
   progress. Polling at `--interval` always runs underneath it.
@@ -249,8 +248,7 @@ outlines. `photo` is the older one-step stage-and-blur.
   smearing into the dark; in-focus pixels are left as they were.
 - `focus` is `"subject"` (the card; its middle when tilted, default) or `[x, y]` of
   the picture (a point on the card is the card's depth there); `f_number` follows
-  the dof's range; `focal_length` names the full-frame lens (catalog
-  `photo.focal_length`, default `85mm`). The card stands for a 1.5 m figure: the
+  the dof's range; `focal_length` names the full-frame lens (catalog `photo.focal_length`, default `85mm`). The card stands for a 1.5 m figure: the
   aperture (focal / f-number) at its pixels per mm is the disc of an infinitely far
   point, and a point blurs by |depth − focus| / focus of that (depth read as
   disparity, far end = infinity; focus floored at 0.1, disc capped at 8% of the long

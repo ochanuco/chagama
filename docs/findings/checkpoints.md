@@ -18,8 +18,7 @@ Anima recipe itself in [`docs/yukari/anima.md`](../yukari/anima.md). Tags and
 - A LoRA trained on 2B Anima barely moves the 2.9B layer expansion even at
   1.8 although ComfyUI attaches its patches; the same LoRA overpowers
   anima-turbo-v1.1. Check a LoRA's base (2B or 2.9B) before downloading. `[Anima]`
-- Style on Anima moves with artist tags (`@oshiki hitoshi` 0.85,
-  `@yoshikawa hideaki` 0.5), not with a sketch LoRA; the sketch LoRA route is
+- Style on Anima moves with artist tags (`@oshiki hitoshi` 0.85, `@yoshikawa hideaki` 0.5), not with a sketch LoRA; the sketch LoRA route is
   withdrawn. An artist the user excluded is patched out even if a default
   still carries it. `[Anima]`
 - On Turbo a weight under 1.0 still registers: `oshiki` at 0.85 keeps the
@@ -35,7 +34,7 @@ Anima recipe itself in [`docs/yukari/anima.md`](../yukari/anima.md). Tags and
 - The IL redraw needs an Anima source (a `UNETLoader` in its base graph);
   other sources are delivered as drawn, LayerDiffuse bases refused. `[all]`
 - `/object_info/<node>` returns 200 with `{}` for a missing node; check the
-  body, or let `/prompt` report `missing_node_type`. `[all]` (a3 §「解像度を上げれば)
+  body, or let `/prompt` report `missing_node_type`. `[all]` (a3 §「解像度を上げれば手書き感が上がる」)
 - No upscale model is installed on the worker; Lanczos is the only purely
   bigger route. `[all]` (a4 §Purely bigger)
 
@@ -64,7 +63,7 @@ control re-rendered in the same ComfyUI process:
    They decided the gloss on SilvermoonMix when no style word did.
 2. Artist tags: each artist alone and both at 1.2/0.8; note which carries line,
    face and gloss.
-3. Hand-drawn line: does any line word move the main line at all? If not, the
+3. Hand-drawn line: check whether any line word moves the main line at all; if none does, the
    line has to come from a LoRA matched to the model's size, or the IL redraw.
 4. LoRAs in use: confirm each one visibly moves the picture at 1.0.
 5. Sampler and CFG: the model card's sampler under our guided-steps CFG 1
@@ -86,8 +85,7 @@ control re-rendered in the same ComfyUI process:
 - One obsession Anima v5.0 (Turbo-based mix) as stage 1: the look shifts
   from picture to picture and is not one the user likes; bust and close
   framings also lose the flat green key. `[Anima]`
-- Official Anima Turbo v1.2 as stage 1 (8 steps, CFG 2 for the first 4,
-  `flat color` removed): shading and line come close to SilvermoonMix in
+- Official Anima Turbo v1.2 as stage 1 (8 steps, CFG 2 for the first 4, `flat color` removed): shading and line come close to SilvermoonMix in
   about half the time, and 1280x2048 draws without a redraw, but skin turns
   yellow or orange from seed to seed and `fair skin` does not hold it.
   Stacked synonyms for one idea draw a multi-panel sheet. `[Anima]`

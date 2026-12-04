@@ -68,8 +68,7 @@ refining request records when its source names none, and the recipe the
 
 ## Contracts that span files
 
-- Components sort by Anima's card sections (`QUALITY`, `COUNT`,
-  `CHARACTER`, `SERIES`, `ARTIST`, `GENERAL`). Inside `GENERAL`, the order is
+- Components sort by Anima's card sections (`QUALITY`, `COUNT`, `CHARACTER`, `SERIES`, `ARTIST`, `GENERAL`). Inside `GENERAL`, the order is
   priority (`LEAD`, `MAIN`, `TAIL`), then declaration order. The joined
   components equal the positive byte for byte (`tests/test_yukari_components.py`).
 - Each component name is a `prompt.positive.<name>` patch target. The 13

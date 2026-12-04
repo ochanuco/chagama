@@ -41,7 +41,7 @@ OpenPose の足指キーポイント。標準スケルトンに定義がなく�
 
 ## 1. negative / positive のタグは効くか
 
-SDXL論文の Limitations(上記引用)が根拠になる。手が壊れる原因は学習データ中のばらつきと3D構造の抽出困難であり、プロンプトが介入する意味論的条件付けとは層が違う。CLIP のテキスト条件付けは「何が写っているか」を合わせる仕組みで、「指が何本あるか」という離散的・幾何学的な制約を強制する経路を持たない。
+SDXL論文の Limitations(上記引用)が根拠になる。手が壊れる原因は学習データ中のばらつきと3D構造の抽出困難であり、プロンプトが介入する意味論上の条件付けとは層が違う。CLIP のテキスト条件付けは「何が写っているか」を合わせる仕組みで、「指が何本あるか」という離散的・幾何学的な制約を強制する経路を持たない。
 
 本リポジトリの実測もこれと整合する。`(five toes)` 系で無変化、`(extra toes)` / `(extra digits)` で分節ごとに指が溶ける方向へ悪化、`(toes:1.55)` でつま先が肉球状の塊になった。重みを 1.0〜1.45 で掃引しても解決点はなかった。指の本数を制御できないどころか、強い重みが別の破綻モードを誘発している。
 
@@ -74,15 +74,15 @@ ADetailer([Bing-su/adetailer](https://github.com/Bing-su/adetailer))の README �
 
 foot / feet / toe という語は README のどこにも現れない。顔と手と人物と、あとは服(deepfashion系が別途配布される)で、足は対象外である。
 
-動作は README の記述通り "ADetailer works in three simple steps. 1. Create an image. 2. Detect object with a detection model and create a mask image. 3. Inpaint using the image from 1 and the mask from 2."
+動作は README の記述通り "ADetailer works in three simple steps. 1. Create an image. 2. Detect object with a detection model and create a mask image. 3. Inpaint using the image from 1 and the mask from 2."。
 
-足モデルを求める声は上がっている。[Discussion #275 "Feets module ?"](https://github.com/Bing-su/adetailer/discussions/275) では足の検出モジュール追加が要望され、返答は "Sure, but do you have one that's been trained in mind?"(学習済みのものに心当たりがあるのか)だった。既存の足検出モデルの不在を裏返しに示している。[Discussion #667 "I need a model specialized in repairing feet and toes"](https://github.com/Bing-su/adetailer/discussions/667) でも同じ要望が出て、別ユーザーが "There is one here on CivitAI, but don't know how good it is, never tried it." と外部の1件を紹介するにとどまる。メンテナからの実装計画は確認できなかった。
+足モデルを求める声は上がっている。[Discussion #275 `Feets module ?`](https://github.com/Bing-su/adetailer/discussions/275) では足の検出モジュール追加が要望され、返答は `Sure, but do you have one that's been trained in mind?`(学習済みのものに心当たりがあるのか)だった。既存の足検出モデルの不在を裏返しに示している。[Discussion #667 "I need a model specialized in repairing feet and toes"](https://github.com/Bing-su/adetailer/discussions/667) でも同じ要望が出て、別ユーザーが "There is one here on CivitAI, but don't know how good it is, never tried it." と外部の1件を紹介するにとどまる。メンテナからの実装計画は確認できなかった。
 
-ComfyUI 側の Impact Pack([ltdrdata/ComfyUI-Impact-Pack](https://github.com/ltdrdata/ComfyUI-Impact-Pack))も同様で、`FaceDetailer` / `DetailerForEach` が検出→切り出し→拡大→inpaint→合成を行うが、README が案内する検出手段は顔検出、`SAMLoader` によるセグメンテーション、人物セグメンテーション、そして汎用の `BBOX Detector` / `SEGM Detector` である。足専用モデルへの言及はない。
+ComfyUI 側の Impact Pack([ltdrdata/ComfyUI-Impact-Pack](https://github.com/ltdrdata/ComfyUI-Impact-Pack))も同様で、`FaceDetailer` / `DetailerForEach` が検出→切り出し→拡大→inpaint→合成するが、README が案内する検出手段は顔検出、`SAMLoader` によるセグメンテーション、人物セグメンテーション、そして汎用の `BBOX Detector` / `SEGM Detector` である。足専用モデルへの言及はない。
 
 ただし [ComfyUI-Impact-Subpack](https://github.com/ltdrdata/ComfyUI-Impact-Subpack) の `UltralyticsDetectorProvider` は、`models/ultralytics/bbox` または `models/ultralytics/segm` に置かれた任意の YOLO 学習済みモデルを読み込める汎用ローダーである。つまり足検出モデルさえ用意できれば、パイプライン自体は組める。
 
-そのモデルが1件だけ存在する。[Civitai: ADetailer (After Detailer) Foot Model](https://civitai.com/models/1940545/adetailer-after-detailer-foot-model)。配布ページの記述は "Replace those wonky feet with something a little more realistic!" で、作者自身が "I only annotated and trained it on about 50 similar images" と、約50枚の自前アノテーションで学習させた小規模モデルであることを認めている。配置先は `models/ultralytics/bbox` で、Impact Pack の `UltralyticsDetectorProvider` からそのまま読める。定量的な比較検証はページ上にない。
+そのモデルが1件だけ存在する。[Civitai: ADetailer (After Detailer) Foot Model](https://civitai.com/models/1940545/adetailer-after-detailer-foot-model)。配布ページの記述は `Replace those wonky feet with something a little more realistic!` で、作者自身が "I only annotated and trained it on about 50 similar images" と、約50枚の自前アノテーションで学習させた小規模モデルであることを認めている。配置先は `models/ultralytics/bbox` で、Impact Pack の `UltralyticsDetectorProvider` からそのまま読める。定量的な比較検証はページ上にない。
 
 セキュリティ上の注意: このモデルは PickleTensor 形式で、配布ページ自身が deprecated かつ insecure な形式だと注記している。Impact-Subpack 側もモデル読み込みがコード実行を伴いうる旨を明記しており、PyTorch 2.6 以降は安全でない形式の読み込みが既定で制限される。読み込むなら `model-whitelist.txt` への明示登録が要る。
 
