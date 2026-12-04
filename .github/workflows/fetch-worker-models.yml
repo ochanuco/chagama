@@ -24,7 +24,7 @@ jobs:
       group: gpu-box-chagama
       cancel-in-progress: false
     steps:
-      - uses: ochanuco/.github/actions/chabatake-dispatch@ddb8e656d5e975d255c122b0090df4efcb7a5cae # v1.8.0
+      - uses: ochanuco/.github/actions/chabatake-dispatch@76e5200368f56848e54dd7b7f37f23b092f8dd4b # v1.11.0
         with:
           workflow: gpu-box-app.yml
           inputs: >-

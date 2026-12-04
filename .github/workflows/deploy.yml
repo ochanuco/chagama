@@ -32,7 +32,7 @@ concurrency:
 
 jobs:
   plan:
-    uses: ochanuco/.github/.github/workflows/deploy-plan.yml@ddb8e656d5e975d255c122b0090df4efcb7a5cae # v1.8.0
+    uses: ochanuco/.github/.github/workflows/deploy-plan.yml@76e5200368f56848e54dd7b7f37f23b092f8dd4b # v1.11.0
     permissions:
       contents: read
       actions: read
@@ -116,7 +116,7 @@ jobs:
       - id: release
         run: bash scripts/release/publish.sh
 
-      - uses: ochanuco/.github/actions/chabatake-dispatch@ddb8e656d5e975d255c122b0090df4efcb7a5cae # v1.8.0
+      - uses: ochanuco/.github/actions/chabatake-dispatch@76e5200368f56848e54dd7b7f37f23b092f8dd4b # v1.11.0
         with:
           workflow: gpu-box-app.yml
           inputs: '{"app": "chagama", "action": "deploy", "version": "${{ steps.release.outputs.version }}"}'
