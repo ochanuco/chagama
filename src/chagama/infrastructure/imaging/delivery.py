@@ -703,6 +703,33 @@ def _fading_dots(shape: tuple[int, int], along: np.ndarray) -> np.ndarray:
     return np.where(along <= start, 1.0, dots)
 
 
+def _brush_streaks(shape: tuple[int, int], along: np.ndarray,
+                   light: tuple[float, float]) -> np.ndarray:
+    """A dry-brush sweep away from `light`: solid near the band, then
+    streaks along the sweep that each give out at their own reach."""
+    height, width = shape
+    pitch = max(height, width) * delivery_style.STROKE_SHADOW_BRUSH_PITCH / 100
+    yy, xx = np.mgrid[0:height, 0:width].astype(float)
+    across = (xx * light[1] - yy * light[0]) / pitch
+    index = np.floor(across).astype(int)
+    index -= index.min()
+    count = index.max() + 1
+    rng = np.random.default_rng(delivery_style.STROKE_SHADOW_BRUSH_SEED)
+    clumps = ndimage.gaussian_filter1d(rng.normal(size=count), 5.0)
+    clumps = (clumps - clumps.min()) / max(np.ptp(clumps), 1e-6)
+    share = np.clip(0.7 * clumps + 0.3 * rng.uniform(size=count), 0.0, 1.0)
+    low, high = delivery_style.STROKE_SHADOW_BRUSH_REACH
+    reach = low + (high - low) * share
+    ink = rng.uniform(*delivery_style.STROKE_SHADOW_BRUSH_INK, count)
+    solid = delivery_style.STROKE_SHADOW_BRUSH_SOLID
+    end = reach[index]
+    thinning = np.clip((end - along) / np.maximum(end - solid, 1e-6), 0.0, 1.0)
+    distance = np.abs(across - np.floor(across) - 0.5) * pitch
+    half = ink[index] * pitch * np.sqrt(thinning) / 2
+    streak = np.clip(half - distance + 0.5, 0.0, 1.0) * (thinning > 0)
+    return np.where(along <= solid, 1.0, streak)
+
+
 def _shadow_pattern(shape: tuple[int, int], style: str,
                     dot_scale: np.ndarray | float = 1.0) -> np.ndarray:
     """Ink coverage of the `hatch` / `halftone` fill, 0..1, anti-aliased."""
@@ -736,7 +763,8 @@ def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
     `light` is one more, outermost layer in `STROKE_SHADOW_COLOUR`: solid
     (`deep`), detached by a gap (`offset`), or hatched / dotted. `hatch_fade`
     extrudes the band itself further, over hatching, and lets it break into
-    dots that shrink away toward the tip.
+    dots that shrink away toward the tip; `brush` sweeps it out as dry-brush
+    streaks, and `brush_hatch` does so over hatching.
     """
     if (stroke_shadow is None or light not in delivery_style.STROKE_LIGHTS
             or not _outlines(outlines)):
@@ -754,7 +782,8 @@ def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
     outer = inner | (alphas[-1] >= 0.5)
     length = band_w * (delivery_style.STROKE_LIGHT_THICK
                        - delivery_style.STROKE_LIGHT_THIN)
-    if stroke_shadow == "hatch_fade":
+    long_sweep = stroke_shadow in ("hatch_fade", "brush", "brush_hatch")
+    if long_sweep:
         length = band_w * delivery_style.STROKE_SHADOW_FADE_LENGTH
         region = _extruded_region(
             inner, band_w * delivery_style.STROKE_LIGHT_THIN,
@@ -773,13 +802,16 @@ def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
                       * (1 - np.clip(sum(alphas), 0.0, 1.0)))
     if stroke_shadow in ("hatch", "halftone"):
         shadow = shadow * _shadow_pattern(figure.shape, stroke_shadow)
-    elif stroke_shadow == "hatch_fade":
+    elif long_sweep:
         along = _extrusion_steps(outer, length, light_vec)
-        band = shadow * _fading_dots(figure.shape, along)
+        fill = (_fading_dots(figure.shape, along) if stroke_shadow == "hatch_fade"
+                else _brush_streaks(figure.shape, along, light_vec))
+        colours = _band_colours(outlines)
+        if stroke_shadow == "brush":
+            return alphas + [shadow * fill], colours + [colours[-1]]
         hatch = shadow * _shadow_pattern(figure.shape, "hatch")
         colour = np.array(parse_color(delivery_style.STROKE_SHADOW_COLOUR), dtype=float)
-        colours = _band_colours(outlines)
-        return alphas + [band, hatch], colours + [colours[-1], colour]
+        return alphas + [shadow * fill, hatch], colours + [colours[-1], colour]
     colour = np.array(parse_color(delivery_style.STROKE_SHADOW_COLOUR), dtype=float)
     return alphas + [shadow], _band_colours(outlines) + [colour]
 
