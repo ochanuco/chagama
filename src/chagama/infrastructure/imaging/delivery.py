@@ -677,6 +677,72 @@ def band_alphas(figure: np.ndarray, outlines=None, light: str | None = None,
             + [np.where(figure, 0.0, alpha) for alpha in alphas[1:]])
 
 
+def _shadow_pattern(shape: tuple[int, int], style: str) -> np.ndarray:
+    """Ink coverage of the `hatch` / `halftone` fill, 0..1, anti-aliased."""
+    height, width = shape
+    longest = max(height, width)
+    yy, xx = np.mgrid[0:height, 0:width].astype(float)
+    u = (xx + yy) * _R2
+    if style == "hatch":
+        pitch = longest * delivery_style.STROKE_SHADOW_HATCH_PITCH / 100
+        half = pitch * delivery_style.STROKE_SHADOW_HATCH_INK / 2
+        distance = np.abs((u / pitch) % 1.0 - 0.5) * pitch
+        return np.clip(half - distance + 0.5, 0.0, 1.0)
+    pitch = longest * delivery_style.STROKE_SHADOW_DOT_PITCH / 100
+    radius = longest * delivery_style.STROKE_SHADOW_DOT_RADIUS / 100
+    v = (xx - yy) * _R2
+    du = ((u / pitch) % 1.0 - 0.5) * pitch
+    dv = ((v / pitch) % 1.0 - 0.5) * pitch
+    return np.clip(radius - np.hypot(du, dv) + 0.5, 0.0, 1.0)
+
+
+_R2 = 2 ** -0.5
+
+
+def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
+                stroke_shadow: str | None = None
+                ) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    """Each band's coverage and colour, innermost first.
+
+    Without `stroke_shadow` this is `band_alphas` and the bands' colours.
+    With it, the outermost band stays uniform and its extrusion away from
+    `light` is one more, outermost layer in `STROKE_SHADOW_COLOUR`: solid
+    (`deep`), detached by a gap (`offset`), or hatched / dotted.
+    """
+    if (stroke_shadow is None or light not in delivery_style.STROKE_LIGHTS
+            or not _outlines(outlines)):
+        return band_alphas(figure, outlines, light), _band_colours(outlines)
+    if stroke_shadow not in delivery_style.STROKE_SHADOWS:
+        valid = ", ".join(repr(key) for key in delivery_style.STROKE_SHADOWS)
+        raise ValueError(f"stroke_shadow must be null or one of {valid}, "
+                         f"got {stroke_shadow!r}")
+    alphas = band_alphas(figure, outlines, None)
+    band_w = _band_widths(*figure.shape, outlines)[-1]
+    light_vec = delivery_style.STROKE_LIGHTS[light]
+    inner = figure.copy()
+    for alpha in alphas[:-1]:
+        inner |= alpha >= 0.5
+    outer = inner | (alphas[-1] >= 0.5)
+    length = band_w * (delivery_style.STROKE_LIGHT_THICK
+                       - delivery_style.STROKE_LIGHT_THIN)
+    if stroke_shadow == "offset":
+        gap = band_w * delivery_style.STROKE_SHADOW_GAP
+        region = (_extruded_region(outer, 0.0, gap + length, light_vec)
+                  & (ndimage.distance_transform_edt(~outer) > gap))
+    else:
+        region = _extruded_region(
+            inner, band_w * delivery_style.STROKE_LIGHT_THIN,
+            band_w * delivery_style.STROKE_LIGHT_THICK, light_vec)
+    eps = delivery_style.STROKE_CUT_EPS_PCT
+    coverage = _polygon_coverage(region, eps) if eps > 0 else region.astype(float)
+    shadow = np.where(figure, 0.0, coverage
+                      * (1 - np.clip(sum(alphas), 0.0, 1.0)))
+    if stroke_shadow in ("hatch", "halftone"):
+        shadow = shadow * _shadow_pattern(figure.shape, stroke_shadow)
+    colour = np.array(parse_color(delivery_style.STROKE_SHADOW_COLOUR), dtype=float)
+    return alphas + [shadow], _band_colours(outlines) + [colour]
+
+
 def _bands_over(alphas: list[np.ndarray], colours: list[np.ndarray],
                 flat: np.ndarray) -> np.ndarray:
     bands = flat
@@ -687,12 +753,13 @@ def _bands_over(alphas: list[np.ndarray], colours: list[np.ndarray],
 
 def _sticker_layers(figure: np.ndarray, backdrop_rgb, shape: tuple[int, ...],
                     light: str | None, clip: np.ndarray | None, shadow: bool,
-                    scene: str | None, shadow_from: str | None, outlines
+                    scene: str | None, shadow_from: str | None, outlines,
+                    stroke_shadow: str | None = None
                     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """The backdrop, the bands over it, and those bands (with the shadow) as
     one straight-alpha layer whose composite over the backdrop is exactly
     the bands."""
-    alphas = band_alphas(figure, outlines, light)
+    alphas, colours = band_layers(figure, outlines, light, stroke_shadow)
     if clip is not None:
         alphas = [np.where(clip, alpha, 0.0) for alpha in alphas]
     # backdrop_rgb may be a 3-vector or a full (H, W, 3) pattern; either
@@ -722,7 +789,7 @@ def _sticker_layers(figure: np.ndarray, backdrop_rgb, shape: tuple[int, ...],
             weight = delivery_style.LIGHT_CAST_STRENGTH * shadow_a[..., None]
             shaded = flat * (1 - weight) + flat * cast * weight
             shade = (1 - weight) + cast * weight
-    bands = _bands_over(alphas, _band_colours(outlines), shaded)
+    bands = _bands_over(alphas, colours, shaded)
     transmission = np.ones(figure.shape)
     for alpha in alphas:
         transmission = transmission * (1 - alpha)
@@ -770,6 +837,13 @@ def _light_tag_suffix(light: str | None, shadow: bool = False) -> str:
     if light in delivery_style.STROKE_LIGHTS:
         return f"-light-{light}" + ("-shadow" if shadow else "")
     return ""
+
+
+def _stroke_shadow_tag_suffix(light: str | None,
+                              stroke_shadow: str | None) -> str:
+    if stroke_shadow is None or light not in delivery_style.STROKE_LIGHTS:
+        return ""
+    return f"-side-{stroke_shadow}"
 
 
 def _cut_tag_suffix() -> str:
@@ -837,7 +911,8 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
                  light_from: str | None = None, matted: bool = False,
                  outlines=None, silhouette: bytes | None = None,
                  figure_colour: FigureColour | None = None,
-                 backdrop_palette: BackdropPalette = BACKDROP_PALETTE) -> Layers:
+                 backdrop_palette: BackdropPalette = BACKDROP_PALETTE,
+                 stroke_shadow: str | None = None) -> Layers:
     """Frame the figure the matte cuts out, in the delivery's own colours.
 
     `light_from` is the scene light's direction: it tints the backdrop and
@@ -883,7 +958,7 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
         backdrop_rgb = scene_backdrop(backdrop_rgb, light_from or light, scene)
     flat, bands, outline, outline_alpha = _sticker_layers(
         figure if window is None else figure & inner, backdrop_rgb, px.shape,
-        light, window, True, scene, light_from, outlines)
+        light, window, True, scene, light_from, outlines, stroke_shadow)
     composite = bands + coverage[..., None] * (px - bands)
     if window is not None:
         excess = raw[..., 1] - np.maximum(raw[..., 0], raw[..., 2])
@@ -900,7 +975,8 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
            + ("-key" if keyed else "") + ("-matted" if matted else "")
            + ("-outline" if outline_drawn.any() else ""))
     return Layers(composite, px, coverage, outline, outline_alpha, flat,
-                  tag + _light_tag_suffix(light, shadow=True))
+                  tag + _light_tag_suffix(light, shadow=True)
+                  + _stroke_shadow_tag_suffix(light, stroke_shadow))
 
 
 def clean_background(data: bytes, matte: bytes, light: str | None = None,
@@ -943,7 +1019,8 @@ def _matted_figure(soft: np.ndarray, silhouette: bytes | None) -> np.ndarray:
 def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
                        matted: bool = False, outlines=None,
                        silhouette: bytes | None = None,
-                       figure_colour: FigureColour | None = None) -> Layers:
+                       figure_colour: FigureColour | None = None,
+                       stroke_shadow: str | None = None) -> Layers:
     """Cut the figure out and frame it with the sticker bands on alpha 0.
 
     Same silhouette authority as `clean_layers`. The figure gets a
@@ -962,7 +1039,8 @@ def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
         drawn, coverage = _drawn_on_white(
             px.astype(float), figure, soft / 255.0, outlines)
         return _transparent_over_bands(
-            drawn, figure, coverage, light, "-matted", outlines, figure_colour)
+            drawn, figure, coverage, light, "-matted", outlines, figure_colour,
+            stroke_shadow)
     band = int(max(height, width) * delivery_style.MATTE_EDGE_BAND_PCT / 100)
     soft = fill_unkeyed_holes(px.astype(float), soft)
     figure = refine_matte(
@@ -983,7 +1061,7 @@ def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
     coverage[outline_drawn] = 1.0
     return _transparent_over_bands(
         px, figure, coverage, light, "-outline" if outline_drawn.any() else "",
-        outlines, figure_colour)
+        outlines, figure_colour, stroke_shadow)
 
 
 def transparent(data: bytes, matte: bytes, light: str | None = None,
@@ -996,13 +1074,14 @@ def transparent(data: bytes, matte: bytes, light: str | None = None,
 def _transparent_over_bands(px: np.ndarray, figure: np.ndarray,
                             coverage: np.ndarray, light: str | None,
                             suffix: str, outlines,
-                            figure_colour: FigureColour | None = None) -> Layers:
+                            figure_colour: FigureColour | None = None,
+                            stroke_shadow: str | None = None) -> Layers:
     if figure_colour is not None:
         px = figure_colour(px.astype(float), coverage)
     height, width = px.shape[:2]
-    alphas = band_alphas(figure, outlines, light)
+    alphas, colours = band_layers(figure, outlines, light, stroke_shadow)
     band_alpha = np.clip(sum(alphas, np.zeros(figure.shape)), 0.0, 1.0)
-    band_rgb = _bands_over(alphas, _band_colours(outlines), np.zeros(px.shape))
+    band_rgb = _bands_over(alphas, colours, np.zeros(px.shape))
     band_rgb = band_rgb / np.maximum(band_alpha, 1e-6)[..., None]
     # Figure over bands, straight alpha out.
     alpha = coverage + (1.0 - coverage) * band_alpha
@@ -1016,7 +1095,8 @@ def _transparent_over_bands(px: np.ndarray, figure: np.ndarray,
     tag = ("transparent-" + _bands_tag(height, width, outlines)
            + _cut_tag_suffix() + suffix)
     return Layers(rgba, px.astype(float), coverage, np.clip(band_rgb, 0, 255),
-                  band_alpha, None, tag + _light_tag_suffix(light))
+                  band_alpha, None, tag + _light_tag_suffix(light)
+                  + _stroke_shadow_tag_suffix(light, stroke_shadow))
 
 
 def _rgba(colour: np.ndarray, alpha: np.ndarray) -> np.ndarray:
@@ -1030,7 +1110,8 @@ def deliver_pngs(data: bytes, matte: bytes, *, keep_scene: bool = False,
                  light_from: str | None = None, matted: bool = False,
                  outlines=None, silhouette: bytes | None = None,
                  figure_colour: FigureColour | None = None,
-                 backdrop_palette: BackdropPalette = BACKDROP_PALETTE
+                 backdrop_palette: BackdropPalette = BACKDROP_PALETTE,
+                 stroke_shadow: str | None = None
                  ) -> tuple[bytes, bytes, bytes, bytes | None, str]:
     """The delivered picture and its `figure`, `outline` and `backdrop`
     layers as PNGs, and its tag. A kept scene is its own backdrop with the
@@ -1044,13 +1125,13 @@ def deliver_pngs(data: bytes, matte: bytes, *, keep_scene: bool = False,
                 _png(empty, "RGBA"), _png(scene_rgb, "RGB"), "scene")
     if transparent:
         layers = transparent_layers(data, matte, light, matted, outlines,
-                                    silhouette, figure_colour)
+                                    silhouette, figure_colour, stroke_shadow)
         picture = _png(layers.picture, "RGBA")
         backdrop_png = None
     else:
         layers = clean_layers(data, matte, light, backdrop, scene, light_from,
                               matted, outlines, silhouette, figure_colour,
-                              backdrop_palette)
+                              backdrop_palette, stroke_shadow)
         picture = _png(np.clip(layers.picture, 0, 255).astype(np.uint8), "RGB")
         backdrop_png = _png(np.clip(np.rint(layers.backdrop), 0, 255)
                             .astype(np.uint8), "RGB")

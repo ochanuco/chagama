@@ -44,6 +44,7 @@ from ..domain.yukari.delivery_style import (
     OUTLINES_MAX,
     STROKE_CHOICES,
     STROKE_LIGHTS,
+    STROKE_SHADOWS,
     Light,
 )
 from ..domain.recipes import deliver_outlines, frame_bands
@@ -54,7 +55,7 @@ from .picture_source import stroke_light_conflict
 from .redraw import HIRES_DENOISE
 
 _KNOWN_DELIVER_OPTIONS = frozenset({
-    "keep_scene", "transparent", "backdrop", "stroke_light", "outlines", "light",
+    "keep_scene", "transparent", "backdrop", "stroke_light", "stroke_shadow", "outlines", "light",
     "see_through", "saturation", "magenta",
 })
 # The see-through gain's range; 1 is the cut as solved.
@@ -362,6 +363,19 @@ def deliver_arguments(options: Mapping) -> dict:
 
     outlines = _outlines_argument(options.get("outlines"))
 
+    stroke_shadow = options.get("stroke_shadow")
+    if stroke_shadow is not None:
+        if stroke_shadow not in STROKE_SHADOWS:
+            valid = ", ".join(repr(key) for key in STROKE_SHADOWS)
+            raise ValueError(
+                f"stroke_shadow must be null or one of {valid}, got {stroke_shadow!r}")
+        if stroke_light is not RECIPE_DEFAULT and stroke_light not in STROKE_LIGHTS:
+            raise ValueError("stroke_shadow は stroke_light が向きのときだけ使える")
+        if outlines == []:
+            raise ValueError("stroke_shadow は outlines があるときだけ使える")
+        if keep_scene:
+            raise ValueError("stroke_shadow は keep_scene では使えない")
+
     see_through = options.get("see_through")
     if see_through is None:
         see_through = 1.0
@@ -383,6 +397,7 @@ def deliver_arguments(options: Mapping) -> dict:
         "stroke_light": stroke_light,
         "outlines": outlines,
         "light": light,
+        **({"stroke_shadow": stroke_shadow} if stroke_shadow is not None else {}),
         "saturation": 0.0 if keep_scene else saturation,
         **({"magenta": 0.0 if keep_scene else magenta}
            if magenta is not None else {}),

@@ -104,7 +104,8 @@ def deliver_graph(source_image: str, matte_model: str, prefix: str, *,
                   light_scene: str | None, light_from: str | None,
                   see_through: float = 1.0, saturation: float = 0.0,
                   backdrop_palette: BackdropPalette | None = None,
-                  magenta: float = 0.0) -> dict:
+                  magenta: float = 0.0,
+                  stroke_shadow: str | None = None) -> dict:
     """The deliver graph over the uploaded `source_image`.
 
     `alpha_image` is the uploaded alpha cut asset to load instead of
@@ -159,5 +160,6 @@ def deliver_graph(source_image: str, matte_model: str, prefix: str, *,
         silhouette_ref=silhouette_ref,
         saturation=0.0 if keep_scene else saturation,
         backdrop_palette=backdrop_palette,
-        magenta=0.0 if keep_scene else magenta)
+        magenta=0.0 if keep_scene else magenta,
+        stroke_shadow=stroke_shadow)
     return graph
