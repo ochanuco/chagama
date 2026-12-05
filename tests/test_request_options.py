@@ -16,6 +16,7 @@ from chagama.application.request_options import (
     saturation_arguments,
 )
 from chagama.domain.yukari.delivery_style import Light
+from chagama.infrastructure.imaging.delivery import brush_textures
 
 class RedrawArgumentsTest(unittest.TestCase):
     def test_a_method_is_required_and_known(self):
@@ -122,6 +123,26 @@ class DeliverArgumentsTest(unittest.TestCase):
             with self.subTest(options=options), self.assertRaisesRegex(
                     ValueError, "stroke_shadow"):
                 deliver_arguments({"stroke_shadow": "deep", **options})
+
+    def test_brush_texture_is_absent_unless_given(self):
+        self.assertNotIn("brush_texture", deliver_arguments({}))
+        self.assertNotIn("brush_texture", deliver_arguments({"brush_texture": None}))
+        name = brush_textures()[0]
+        for shadow in ("brush", "brush_hatch"):
+            with self.subTest(shadow=shadow):
+                self.assertEqual(deliver_arguments(
+                    {"stroke_shadow": shadow, "brush_texture": name})["brush_texture"], name)
+
+    def test_brush_texture_needs_a_brush_stroke_shadow(self):
+        name = brush_textures()[0]
+        for options in ({}, {"stroke_shadow": "hatch"}):
+            with self.subTest(options=options), self.assertRaisesRegex(
+                    ValueError, "brush_texture"):
+                deliver_arguments({"brush_texture": name, **options})
+
+    def test_an_unknown_brush_texture_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "brush_texture.*got 'nope'"):
+            deliver_arguments({"stroke_shadow": "brush", "brush_texture": "nope"})
 
     def test_see_through_is_a_gain_from_one_to_five(self):
         self.assertEqual(deliver_arguments({"see_through": 3})["see_through"], 3.0)

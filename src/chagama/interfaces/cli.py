@@ -295,6 +295,10 @@ def parser() -> argparse.ArgumentParser:
         "--stroke-shadow", choices=STROKE_SHADOWS,
         help="how the outermost outline's extrusion away from the light is "
              "drawn; needs a light direction")
+    deliver_parser.add_argument(
+        "--brush-texture", metavar="NAME",
+        help="brush strip the brush and brush_hatch stroke shadows are "
+             "drawn with")
     deliver_outlines = deliver_parser.add_mutually_exclusive_group()
     deliver_outlines.add_argument(
         "--outline", dest="outlines", action="append", metavar="#RRGGBB,WIDTH",
@@ -616,6 +620,8 @@ def main(argv: list[str] | None = None) -> None:
                if args.stroke_light is not None else {}),
             **({"stroke_shadow": args.stroke_shadow}
                if args.stroke_shadow is not None else {}),
+            **({"brush_texture": args.brush_texture}
+               if args.brush_texture is not None else {}),
             **({"outlines": outlines} if outlines is not None else {}),
             **({"light": {"scene": light.scene, "from": light.direction}}
                if light is not None else {}),

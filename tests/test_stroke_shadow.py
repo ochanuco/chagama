@@ -73,3 +73,23 @@ def test_brush_sweeps_the_band_further(style, extra):
     np.testing.assert_array_equal(colours[len(delivery_style.OUTLINES)], colours[-1 - extra])
     reach = lambda alpha: np.nonzero((alpha > 0.5).any(axis=1))[0].max()
     assert reach(sweep) > reach(alphas[len(delivery_style.OUTLINES) - 1])
+
+
+def test_brush_textures_are_the_shipped_strips():
+    names = delivery.brush_textures()
+    assert "brush002" in names
+    assert all(name.startswith("brush") and len(name) == 8 for name in names)
+
+
+def test_brush_texture_paints_the_sweep():
+    figure = _disc(600)
+    alphas, _ = delivery.band_layers(figure, None, "n", "brush", "brush027")
+    plain, _ = delivery.band_layers(figure, None, "n", "brush")
+    sweep, computed = alphas[len(delivery_style.OUTLINES)], plain[len(delivery_style.OUTLINES)]
+    assert sweep.sum() > 0
+    assert not np.array_equal(sweep, computed)
+
+
+def test_unknown_brush_texture_is_rejected():
+    with pytest.raises(ValueError):
+        delivery.band_layers(_disc(), None, "n", "brush", "brush999")
