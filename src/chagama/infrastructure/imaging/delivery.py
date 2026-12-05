@@ -677,7 +677,34 @@ def band_alphas(figure: np.ndarray, outlines=None, light: str | None = None,
             + [np.where(figure, 0.0, alpha) for alpha in alphas[1:]])
 
 
-def _shadow_pattern(shape: tuple[int, int], style: str) -> np.ndarray:
+def _extrusion_steps(mask: np.ndarray, length: float,
+                     light: tuple[float, float]) -> np.ndarray:
+    """How far along the extrusion away from `light` each pixel is first
+    reached, 0..1 of `length`; 0 on `mask` itself and where never reached."""
+    steps = np.zeros(mask.shape)
+    covered = mask.copy()
+    full = int(np.ceil(length))
+    for step in range(1, full + 1):
+        shifted = ndimage.shift(mask, (-light[1] * step, -light[0] * step),
+                                order=0, mode="constant", cval=False)
+        new = shifted & ~covered
+        steps[new] = min(step / length, 1.0)
+        covered |= shifted
+    return steps
+
+
+def _fading_dots(shape: tuple[int, int], along: np.ndarray) -> np.ndarray:
+    """Solid near the band, then halftone dots shrinking to nothing toward
+    the extrusion's tip; `along` is 0..1 from band to tip."""
+    start = delivery_style.STROKE_SHADOW_FADE_START
+    end = delivery_style.STROKE_SHADOW_FADE_END
+    fade = np.clip((along - start) / (end - start), 0.0, 1.0)
+    dots = _shadow_pattern(shape, "halftone", 1.6 * (1 - fade))
+    return np.where(along <= start, 1.0, dots)
+
+
+def _shadow_pattern(shape: tuple[int, int], style: str,
+                    dot_scale: np.ndarray | float = 1.0) -> np.ndarray:
     """Ink coverage of the `hatch` / `halftone` fill, 0..1, anti-aliased."""
     height, width = shape
     longest = max(height, width)
@@ -689,7 +716,7 @@ def _shadow_pattern(shape: tuple[int, int], style: str) -> np.ndarray:
         distance = np.abs((u / pitch) % 1.0 - 0.5) * pitch
         return np.clip(half - distance + 0.5, 0.0, 1.0)
     pitch = longest * delivery_style.STROKE_SHADOW_DOT_PITCH / 100
-    radius = longest * delivery_style.STROKE_SHADOW_DOT_RADIUS / 100
+    radius = longest * delivery_style.STROKE_SHADOW_DOT_RADIUS / 100 * dot_scale
     v = (xx - yy) * _R2
     du = ((u / pitch) % 1.0 - 0.5) * pitch
     dv = ((v / pitch) % 1.0 - 0.5) * pitch
@@ -707,7 +734,9 @@ def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
     Without `stroke_shadow` this is `band_alphas` and the bands' colours.
     With it, the outermost band stays uniform and its extrusion away from
     `light` is one more, outermost layer in `STROKE_SHADOW_COLOUR`: solid
-    (`deep`), detached by a gap (`offset`), or hatched / dotted.
+    (`deep`), detached by a gap (`offset`), or hatched / dotted. `hatch_fade`
+    extrudes the band itself further, over hatching, and lets it break into
+    dots that shrink away toward the tip.
     """
     if (stroke_shadow is None or light not in delivery_style.STROKE_LIGHTS
             or not _outlines(outlines)):
@@ -725,7 +754,12 @@ def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
     outer = inner | (alphas[-1] >= 0.5)
     length = band_w * (delivery_style.STROKE_LIGHT_THICK
                        - delivery_style.STROKE_LIGHT_THIN)
-    if stroke_shadow == "offset":
+    if stroke_shadow == "hatch_fade":
+        length = band_w * delivery_style.STROKE_SHADOW_FADE_LENGTH
+        region = _extruded_region(
+            inner, band_w * delivery_style.STROKE_LIGHT_THIN,
+            band_w * delivery_style.STROKE_LIGHT_THIN + length, light_vec)
+    elif stroke_shadow == "offset":
         gap = band_w * delivery_style.STROKE_SHADOW_GAP
         region = (_extruded_region(outer, 0.0, gap + length, light_vec)
                   & (ndimage.distance_transform_edt(~outer) > gap))
@@ -739,6 +773,13 @@ def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
                       * (1 - np.clip(sum(alphas), 0.0, 1.0)))
     if stroke_shadow in ("hatch", "halftone"):
         shadow = shadow * _shadow_pattern(figure.shape, stroke_shadow)
+    elif stroke_shadow == "hatch_fade":
+        along = _extrusion_steps(outer, length, light_vec)
+        band = shadow * _fading_dots(figure.shape, along)
+        hatch = shadow * _shadow_pattern(figure.shape, "hatch")
+        colour = np.array(parse_color(delivery_style.STROKE_SHADOW_COLOUR), dtype=float)
+        colours = _band_colours(outlines)
+        return alphas + [band, hatch], colours + [colours[-1], colour]
     colour = np.array(parse_color(delivery_style.STROKE_SHADOW_COLOUR), dtype=float)
     return alphas + [shadow], _band_colours(outlines) + [colour]
 

@@ -19,7 +19,7 @@ def test_without_stroke_shadow_is_band_alphas():
         np.testing.assert_array_equal(got, want)
 
 
-@pytest.mark.parametrize("style", delivery_style.STROKE_SHADOWS)
+@pytest.mark.parametrize("style", ("deep", "offset", "hatch", "halftone"))
 def test_stroke_shadow_adds_one_layer_away_from_the_light(style):
     figure = _disc()
     alphas, colours = delivery.band_layers(figure, None, "n", style)
@@ -51,3 +51,14 @@ def test_stroke_shadow_needs_a_light_direction():
 def test_unknown_stroke_shadow_is_rejected():
     with pytest.raises(ValueError):
         delivery.band_layers(_disc(), None, "n", "glow")
+
+
+def test_hatch_fade_extends_the_band_over_hatching():
+    figure = _disc(600)
+    alphas, colours = delivery.band_layers(figure, None, "n", "hatch_fade")
+    assert len(alphas) == len(delivery_style.OUTLINES) + 2
+    np.testing.assert_array_equal(colours[-2], colours[-3])
+    band, hatch = alphas[-2], alphas[-1]
+    reach = lambda alpha: np.nonzero((alpha > 0.5).any(axis=1))[0].max()
+    assert reach(band) > reach(alphas[-3])
+    assert reach(hatch) >= reach(band)
