@@ -50,12 +50,13 @@ from ..domain.yukari.delivery_style import (
 from ..domain.recipes import deliver_outlines, frame_bands
 from ..domain.yukari import trail_style
 from ..infrastructure.imaging.backdrops import PATTERNS, is_backdrop
+from ..infrastructure.imaging.delivery import brush_textures
 from .deliver import RECIPE_DEFAULT
 from .picture_source import stroke_light_conflict
 from .redraw import HIRES_DENOISE
 
 _KNOWN_DELIVER_OPTIONS = frozenset({
-    "keep_scene", "transparent", "backdrop", "stroke_light", "stroke_shadow", "outlines", "light",
+    "keep_scene", "transparent", "backdrop", "stroke_light", "stroke_shadow", "brush_texture", "outlines", "light",
     "see_through", "saturation", "magenta",
 })
 # The see-through gain's range; 1 is the cut as solved.
@@ -376,6 +377,15 @@ def deliver_arguments(options: Mapping) -> dict:
         if keep_scene:
             raise ValueError("stroke_shadow は keep_scene では使えない")
 
+    brush_texture = options.get("brush_texture")
+    if brush_texture is not None:
+        if brush_texture not in brush_textures():
+            valid = ", ".join(repr(name) for name in brush_textures())
+            raise ValueError(
+                f"brush_texture must be null or one of {valid}, got {brush_texture!r}")
+        if stroke_shadow not in ("brush", "brush_hatch"):
+            raise ValueError("brush_texture は stroke_shadow が brush か brush_hatch のときだけ使える")
+
     see_through = options.get("see_through")
     if see_through is None:
         see_through = 1.0
@@ -398,6 +408,7 @@ def deliver_arguments(options: Mapping) -> dict:
         "outlines": outlines,
         "light": light,
         **({"stroke_shadow": stroke_shadow} if stroke_shadow is not None else {}),
+        **({"brush_texture": brush_texture} if brush_texture is not None else {}),
         "saturation": 0.0 if keep_scene else saturation,
         **({"magenta": 0.0 if keep_scene else magenta}
            if magenta is not None else {}),

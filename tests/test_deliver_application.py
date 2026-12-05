@@ -152,6 +152,13 @@ class DeliverGraphTest(unittest.TestCase):
         [(_, shaded)] = nodes_of(build(stroke_shadow="hatch"), "YukariDeliver")
         self.assertEqual(shaded["inputs"]["stroke_shadow"], "hatch")
 
+    def test_brush_texture_is_an_input_only_when_set(self):
+        [(_, plain)] = nodes_of(build(), "YukariDeliver")
+        self.assertNotIn("brush_texture", plain["inputs"])
+        [(_, brushed)] = nodes_of(
+            build(stroke_shadow="brush", brush_texture="brush002"), "YukariDeliver")
+        self.assertEqual(brushed["inputs"]["brush_texture"], "brush002")
+
     def test_outputs_are_classified_by_role(self):
         outputs = [{"filename": f"dlv-g{suffix}_00001_.png"} for suffix in
                    ("-alpha", "-delivered", "-layer-figure", "-layer-outline",

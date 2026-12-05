@@ -72,6 +72,7 @@ from ..domain.yukari.delivery_style import (
     BackdropPalette,
 )
 from ..infrastructure.imaging import backdrops as backdrop_patterns
+from ..infrastructure.imaging.delivery import brush_textures
 from ..infrastructure.imaging.backdrops import thumbnail as backdrop_thumbnail
 from ..infrastructure.imaging.depth_blur import sharp_reach_per_f
 from .generate import KNOWN_PARAMETERS, RECIPE_REJECTED_PARAMETERS
@@ -166,6 +167,7 @@ def _recipe(recipe_name: str, entry: RecipeEntry) -> dict:
                          "max_width": OUTLINE_WIDTH_MAX_PCT},
             "stroke_light": list(STROKE_CHOICES),
             "stroke_shadow": list(STROKE_SHADOWS),
+            "brush_texture": list(brush_textures()),
             "saturation": {**SATURATION_STRENGTH,
                            "help": "the figure's saturation compressed on repin's curve "
                                    "before the outlines are drawn; the outlines keep "

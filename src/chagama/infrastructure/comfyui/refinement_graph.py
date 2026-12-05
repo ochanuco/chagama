@@ -109,7 +109,8 @@ def delivery_tail(graph: dict, allocate: Callable[[], str], image_ref: list,
                   saturation: float = 0.0,
                   backdrop_palette: BackdropPalette | None = None,
                   magenta: float = 0.0,
-                  stroke_shadow: str | None = None) -> list:
+                  stroke_shadow: str | None = None,
+                  brush_texture: str | None = None) -> list:
     """Appends the composite stage onto `graph` (mutated), saving the
     delivered picture and its layers.
     `silhouette_ref` is the mask the bands follow when it is not the matte.
@@ -128,6 +129,7 @@ def delivery_tail(graph: dict, allocate: Callable[[], str], image_ref: list,
         **({"saturation": saturation} if saturation > 0.0 else {}),
         **({"magenta": magenta} if magenta > 0.0 else {}),
         **({"stroke_shadow": stroke_shadow} if stroke_shadow is not None else {}),
+        **({"brush_texture": brush_texture} if brush_texture is not None else {}),
         **({"backdrop_palette": json.dumps(backdrop_palette._asdict())}
            if backdrop_palette is not None else {})}}
     delivered_ref = [deliver_id, 0]
