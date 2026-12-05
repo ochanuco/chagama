@@ -42,6 +42,19 @@ STROKE_LIGHT_THICK = 2.8
 # extrusion sweeps a uniform band instead and does not use it.
 STROKE_LIGHT_SMOOTH = 1.0
 
+# How the outermost band's extrusion away from the light is drawn; None is the
+# band's own colour.
+STROKE_SHADOWS = ("deep", "offset", "hatch", "halftone")
+STROKE_SHADOW_COLOUR = "#4f3d58"
+# `offset`: the clear gap between the band and its detached shadow, in
+# outermost band widths.
+STROKE_SHADOW_GAP = 0.5
+# `hatch` / `halftone` pitch and ink share, as a percent of the longest side.
+STROKE_SHADOW_HATCH_PITCH = 0.36
+STROKE_SHADOW_HATCH_INK = 0.45
+STROKE_SHADOW_DOT_PITCH = 0.42
+STROKE_SHADOW_DOT_RADIUS = 0.15
+
 # Drop shadow throw, in outermost band widths, straight away from the light
 # -- the same direction that band is extruded.
 STICKER_SHADOW_OFFSET = 1.6

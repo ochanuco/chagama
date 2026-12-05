@@ -102,6 +102,27 @@ class DeliverArgumentsTest(unittest.TestCase):
             with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "magenta"):
                 deliver_arguments({"magenta": bad})
 
+    def test_stroke_shadow_is_absent_unless_given(self):
+        self.assertNotIn("stroke_shadow", deliver_arguments({}))
+        self.assertNotIn("stroke_shadow", deliver_arguments({"stroke_shadow": None}))
+        for shadow in ("deep", "offset", "hatch", "halftone"):
+            with self.subTest(shadow=shadow):
+                self.assertEqual(
+                    deliver_arguments({"stroke_shadow": shadow})["stroke_shadow"], shadow)
+                self.assertEqual(deliver_arguments(
+                    {"stroke_shadow": shadow, "stroke_light": "se"})["stroke_shadow"], shadow)
+
+    def test_a_bad_stroke_shadow_is_rejected_with_the_valid_values(self):
+        with self.assertRaisesRegex(ValueError, "stroke_shadow.*'deep'"):
+            deliver_arguments({"stroke_shadow": "blur"})
+
+    def test_stroke_shadow_needs_a_light_direction_and_outlines(self):
+        for options in ({"stroke_light": "even"}, {"stroke_light": None},
+                        {"outlines": []}, {"keep_scene": True}):
+            with self.subTest(options=options), self.assertRaisesRegex(
+                    ValueError, "stroke_shadow"):
+                deliver_arguments({"stroke_shadow": "deep", **options})
+
     def test_see_through_is_a_gain_from_one_to_five(self):
         self.assertEqual(deliver_arguments({"see_through": 3})["see_through"], 3.0)
         self.assertNotIn("see_through", deliver_arguments({"see_through": None}))

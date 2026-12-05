@@ -100,7 +100,8 @@ def _request_parameters(generation_id: str, *,
                         backdrop: str | None, stroke_light: str | None,
                         outlines: list[dict], light: Light | None,
                         see_through: float = 1.0, saturation: float = 0.0,
-                        magenta: float = 0.0) -> dict:
+                        magenta: float = 0.0,
+                        stroke_shadow: str | None = None) -> dict:
     return {
         "kind": "deliver",
         "base_generation": generation_id,
@@ -108,6 +109,7 @@ def _request_parameters(generation_id: str, *,
         **({"transparent": True} if transparent else {}),
         **({"backdrop": backdrop} if backdrop else {}),
         **({"stroke_light": stroke_light} if stroke_light is not None else {}),
+        **({"stroke_shadow": stroke_shadow} if stroke_shadow is not None else {}),
         "outlines": outlines,
         **({"light": {"scene": light.scene, "from": light.direction}}
            if light is not None else {}),
@@ -163,6 +165,7 @@ def deliver(generation_id: str, services: DeliverServices, *,
             light: Light | None = None, see_through: float = 1.0,
             saturation: float = delivery_style.DELIVER_DEFAULTS["saturation"],
             magenta: float | None = None,
+            stroke_shadow: str | None = None,
             key_prefix: str | None = None, request_id: str | None = None,
             context: dict | None = None) -> dict:
     """Cut the picture out, compress its figure's saturation and draw the
@@ -173,7 +176,7 @@ def deliver(generation_id: str, services: DeliverServices, *,
                     transparent=transparent, backdrop=backdrop,
                     stroke_light=stroke_light, outlines=outlines, light=light,
                     see_through=see_through, saturation=saturation,
-                    magenta=magenta,
+                    magenta=magenta, stroke_shadow=stroke_shadow,
                     key_prefix=key_prefix, request_id=request_id,
                     context=context, as_saturation=False)
 
@@ -188,6 +191,7 @@ def saturate_drawing(generation_id: str, services: DeliverServices, *,
     return _deliver(generation_id, services, keep_scene=False, transparent=True,
                     backdrop=None, stroke_light=None, outlines=[], light=None,
                     see_through=1.0, saturation=strength, magenta=None,
+                    stroke_shadow=None,
                     key_prefix=key_prefix, request_id=request_id,
                     context=context, as_saturation=True)
 
@@ -196,7 +200,8 @@ def _deliver(generation_id: str, services: DeliverServices, *,
              keep_scene: bool, transparent: bool, backdrop: str | None,
              stroke_light: str | None | object, outlines: list[dict] | None,
              light: Light | None, see_through: float, saturation: float,
-             magenta: float | None, key_prefix: str | None, request_id: str | None,
+             magenta: float | None, stroke_shadow: str | None,
+             key_prefix: str | None, request_id: str | None,
              context: dict | None, as_saturation: bool) -> dict:
     state_path = operation_state_path(
         services.output_root, "saturation" if as_saturation else "deliver", key_prefix)
@@ -259,6 +264,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
         light_scene=light.scene if light is not None else None,
         light_from=light.direction if light is not None else None,
         see_through=see_through, saturation=saturation, magenta=magenta,
+        stroke_shadow=stroke_shadow,
         backdrop_palette=(None if transparent or keep_scene
                           else backdrop_palette(drawing["request"].get("recipe"))))
 
@@ -310,7 +316,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
             keep_scene=keep_scene, transparent=transparent,
             backdrop=backdrop, stroke_light=stroke_light,
             outlines=outlines, light=light, see_through=see_through,
-            saturation=saturation, magenta=magenta)
+            saturation=saturation, magenta=magenta, stroke_shadow=stroke_shadow)
         raw_instruction, instruction = f"{generation_id} を納品", "この絵の納品"
     request = open_request(
         management, request_id=request_id,
