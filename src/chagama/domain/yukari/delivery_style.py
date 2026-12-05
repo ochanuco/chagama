@@ -44,7 +44,7 @@ STROKE_LIGHT_SMOOTH = 1.0
 
 # How the outermost band's extrusion away from the light is drawn; None is the
 # band's own colour.
-STROKE_SHADOWS = ("deep", "offset", "hatch", "halftone")
+STROKE_SHADOWS = ("deep", "offset", "hatch", "halftone", "hatch_fade")
 STROKE_SHADOW_COLOUR = "#4f3d58"
 # `offset`: the clear gap between the band and its detached shadow, in
 # outermost band widths.
@@ -54,6 +54,12 @@ STROKE_SHADOW_HATCH_PITCH = 0.36
 STROKE_SHADOW_HATCH_INK = 0.45
 STROKE_SHADOW_DOT_PITCH = 0.42
 STROKE_SHADOW_DOT_RADIUS = 0.15
+# `hatch_fade`: the band's extrusion past the band, in outermost band widths,
+# hatched underneath; the band's colour stays solid up to FADE_START of it,
+# then breaks into halftone dots that shrink away by FADE_END.
+STROKE_SHADOW_FADE_LENGTH = 5.0
+STROKE_SHADOW_FADE_START = 0.3
+STROKE_SHADOW_FADE_END = 0.85
 
 # Drop shadow throw, in outermost band widths, straight away from the light
 # -- the same direction that band is extruded.
