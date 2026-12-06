@@ -62,14 +62,3 @@ def test_hatch_fade_extends_the_band_over_hatching():
     reach = lambda alpha: np.nonzero((alpha > 0.5).any(axis=1))[0].max()
     assert reach(band) > reach(alphas[-3])
     assert reach(hatch) >= reach(band)
-
-
-@pytest.mark.parametrize("style,extra", [("brush", 1), ("brush_hatch", 2)])
-def test_brush_sweeps_the_band_further(style, extra):
-    figure = _disc(600)
-    alphas, colours = delivery.band_layers(figure, None, "n", style)
-    assert len(alphas) == len(colours) == len(delivery_style.OUTLINES) + extra
-    sweep = alphas[len(delivery_style.OUTLINES)]
-    np.testing.assert_array_equal(colours[len(delivery_style.OUTLINES)], colours[-1 - extra])
-    reach = lambda alpha: np.nonzero((alpha > 0.5).any(axis=1))[0].max()
-    assert reach(sweep) > reach(alphas[len(delivery_style.OUTLINES) - 1])

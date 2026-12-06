@@ -44,8 +44,7 @@ STROKE_LIGHT_SMOOTH = 1.0
 
 # How the outermost band's extrusion away from the light is drawn; None is the
 # band's own colour.
-STROKE_SHADOWS = ("deep", "offset", "hatch", "halftone", "hatch_fade",
-                  "brush", "brush_hatch")
+STROKE_SHADOWS = ("deep", "offset", "hatch", "halftone", "hatch_fade")
 STROKE_SHADOW_COLOUR = "#4f3d58"
 # `offset`: the clear gap between the band and its detached shadow, in
 # outermost band widths.
@@ -61,15 +60,6 @@ STROKE_SHADOW_DOT_RADIUS = 0.15
 STROKE_SHADOW_FADE_LENGTH = 5.0
 STROKE_SHADOW_FADE_START = 0.3
 STROKE_SHADOW_FADE_END = 0.85
-# `brush` / `brush_hatch`: the same extrusion as a dry-brush sweep -- solid
-# up to BRUSH_SOLID of it, then streaks along the sweep that each give out at
-# their own length. Pitch as a percent of the longest side; each streak's
-# reach and inked share are drawn from these ranges.
-STROKE_SHADOW_BRUSH_SOLID = 0.25
-STROKE_SHADOW_BRUSH_PITCH = 0.14
-STROKE_SHADOW_BRUSH_REACH = (0.35, 1.0)
-STROKE_SHADOW_BRUSH_INK = (0.45, 1.0)
-STROKE_SHADOW_BRUSH_SEED = 7
 
 # Drop shadow throw, in outermost band widths, straight away from the light
 # -- the same direction that band is extruded.
