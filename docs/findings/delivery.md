@@ -32,7 +32,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   On a delivery made with `saturation: 0` the request compresses both
   layers, and it refuses one already compressed. `[Anima]`
 - The default style is `extruded` (`EXTRUDED_OUTLINE`): with a light
-  direction, a white band 0.24% of the longest side all round, then the
+  direction, the recipe's white row (yukari 0.8% of the longest side, cut
+  like `flat`) widened by 0.24% all round, then the
   recipe's rim colour at 2.29%, 0.3 of that facing the light and on the sides
   parallel to it, pushed 1.7 of it away from the light. Lines in the rim's
   own ink mark the far edge against the shadow, the walls from the white's

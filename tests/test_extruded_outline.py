@@ -47,7 +47,7 @@ def test_flat_is_the_rows_as_given():
     assert len(alphas) == len(delivery_style.OUTLINES)
 
 
-def test_the_white_is_the_same_all_round():
+def test_the_white_is_the_first_row_widened_all_round():
     alphas, _ = _layers()
     white = _visible(alphas, 0)
     right = _run(white[CENTRE, CENTRE:])
@@ -55,11 +55,14 @@ def test_the_white_is_the_same_all_round():
     top = _run(white[CENTRE::-1, CENTRE])
     bottom = _run(white[CENTRE:, CENTRE])
     assert max(right, left, top, bottom) - min(right, left, top, bottom) <= 1
+    flat, _ = delivery.band_layers(_disc(), None, "w", "flat")
+    flat_left = _run(_visible(flat, 0)[CENTRE, CENTRE::-1])
+    assert left >= flat_left
 
 
 def test_the_outer_band_is_thin_facing_the_light_and_on_its_sides():
     alphas, _ = _layers()
-    outer = alphas[3] >= 0.5
+    outer = _visible(alphas, 3)
     far = _run(outer[CENTRE, CENTRE:])
     near = _run(outer[CENTRE, CENTRE::-1])
     side = _run(outer[CENTRE::-1, CENTRE])
@@ -82,7 +85,7 @@ def test_the_shadow_fades_along_its_throw_away_from_the_light():
     alphas, colours = _layers()
     shadow = alphas[-1]
     assert np.array_equal(colours[-1], np.zeros(3))
-    assert shadow[:, :CENTRE].sum() == 0
+    assert shadow[:, :CENTRE - 20].sum() == 0
     row = shadow[CENTRE, CENTRE:]
     lit = row[row > 0]
     assert lit.max() <= delivery_style.EXTRUDED_OUTLINE["shadow_darken"] + 1e-9
@@ -100,7 +103,7 @@ def test_yukari_inks_are_the_agreed_colours():
 def test_extruded_takes_its_colours_from_the_first_and_last_rows():
     rows = [{"color": "#ffffff", "width": 0.8}, {"color": "#c27138", "width": 1.04}]
     assert delivery.extruded_bands(rows) == [
-        {"color": "#ffffff", "width": delivery_style.EXTRUDED_OUTLINE["white_width"]},
+        {"color": "#ffffff", "width": 0.8 + delivery_style.EXTRUDED_OUTLINE["white_width"]},
         {"color": "#c27138", "width": delivery_style.EXTRUDED_OUTLINE["outer_width"]}]
 
 
