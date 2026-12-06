@@ -92,7 +92,7 @@ outlines. `photo` is the older one-step stage-and-blur.
   transparent; `transparent: false` keeps the white background.
 - `outlines` lists the bands around the figure, innermost first, each
   `{"color": "#rrggbb", "width": w}` with `w` a percent of the longest side,
-  0 < w <= 5, at most 6 bands; the outermost with `"side": "away"` lies only away from the light. Absent or `null` takes
+  0 < w <= 5, at most 6 bands; a band's `lean` (0..1) shifts it that share away from the light. Absent or `null` takes
   `deliver.outlines.default` from the catalog; `[]` delivers without bands
   and without a drop shadow. Each band starts at the previous band's outer
   edge; the innermost also runs under the figure's soft edge.

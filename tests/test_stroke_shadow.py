@@ -60,7 +60,10 @@ def test_stage_does_not_cast_again_from_a_stroke_shadow():
                              "stroke_shadow": "offset"}) is None
 
 
-_WITH_DARK_BAND = list(delivery_style.OUTLINES) + [dict(delivery_style.DARK_BAND)]
+_WITH_DARK_BAND = list(delivery_style.OUTLINES) + [
+    {"color": "#4f3d58", "width": 1.872, "side": "away"}]
+_LEANING = [{**band, "lean": delivery_style.BAND_LEAN}
+            for band in [*delivery_style.OUTLINES, delivery_style.DARK_BAND]]
 
 
 def test_dark_band_lies_only_away_from_the_light():
@@ -109,3 +112,27 @@ def test_shadow_falls_beyond_the_dark_band():
     lowest_band = np.nonzero((alphas[-2][:, column] >= 0.5).any(axis=1))[0].max()
     lowest_shadow = np.nonzero((alphas[-1][:, column] > 0.1).any(axis=1))[0].max()
     assert lowest_shadow > lowest_band
+
+
+def _visible_rows(alphas, index, column=slice(295, 305)):
+    inside = sum(alphas[:index]) >= 0.5 if index else np.zeros(alphas[0].shape, bool)
+    band = ((alphas[index] >= 0.5) & ~inside)[:, column]
+    return np.nonzero(band.any(axis=1))[0]
+
+
+@pytest.mark.parametrize("index", (1, 2))
+def test_leaning_bands_thin_toward_the_light(index):
+    figure = _disc(600)
+    alphas = delivery.band_alphas(figure, _LEANING, "n")
+    rows = _visible_rows([np.where(figure, 1.0, 0.0)] + alphas, index + 1)
+    top = rows[rows < 300].size
+    bottom = rows[rows > 300].size
+    assert top > 0
+    assert bottom > 2 * top
+
+
+def test_leaning_bands_are_uniform_without_a_direction():
+    figure = _disc(600)
+    alphas = delivery.band_alphas(figure, _LEANING, "even")
+    rows = _visible_rows([np.where(figure, 1.0, 0.0)] + alphas, 3)
+    assert abs(rows[rows < 300].size - rows[rows > 300].size) <= 2

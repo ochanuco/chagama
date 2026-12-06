@@ -242,6 +242,14 @@ class DeliverArgumentsTest(unittest.TestCase):
                 deliver_arguments({"outlines": bad})
 
 
+    def test_a_band_may_lean_away_from_the_light(self):
+        bands = [{"color": "#ffffff", "width": 0.8, "lean": 0.5}]
+        self.assertEqual(deliver_arguments({"outlines": bands})["outlines"], bands)
+        for lean in (1, -0.1, "0.5"):
+            with self.subTest(lean=lean), self.assertRaisesRegex(ValueError, "lean"):
+                deliver_arguments({"outlines": [{"color": "#ffffff", "width": 1, "lean": lean}]})
+
+
 class DofArgumentsTest(unittest.TestCase):
     def test_defaults_take_the_catalog_values(self):
         self.assertEqual(dof_arguments({"focus": [0.5, 0.25]}), {

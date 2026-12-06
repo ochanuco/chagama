@@ -352,7 +352,7 @@ class DeliverSectionTest(unittest.TestCase):
             "default": [{"color": "#ffffff", "width": 0.8},
                         {"color": "#7e6988", "width": 1.04}],
             "max_count": 6, "max_width": 5,
-            "dark_band": {"color": "#4f3d58", "width": 1.872, "side": "away"}})
+            "dark_band": {"color": "#4f3d58", "width": 1.25}, "lean": 0.5})
         self.assertNotIn("dof", section)
         self.assertNotIn("dof", section["defaults"])
         self.assertNotIn("outlines", section["defaults"])
