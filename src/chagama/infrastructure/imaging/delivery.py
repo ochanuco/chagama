@@ -586,6 +586,21 @@ def _away(outlines) -> list[bool]:
     return [outline.get("side") == "away" for outline in _outlines(outlines)]
 
 
+def _leans(outlines) -> list[float]:
+    return [float(outline.get("lean") or 0.0) for outline in _outlines(outlines)]
+
+
+def _leaning_region(inner: np.ndarray, band_w: float, lean: float,
+                    light: tuple[float, float]) -> np.ndarray:
+    """A band `band_w` wide around `inner`, shifted `lean` of its width away
+    from `light`: thinner on the side facing it, as much thicker opposite."""
+    distance = ndimage.distance_transform_edt(~inner)
+    off = band_w * lean
+    shifted = ndimage.shift(distance <= band_w, (-light[1] * off, -light[0] * off),
+                            order=0, mode="constant", cval=False)
+    return shifted | (distance <= band_w - off)
+
+
 def shadow_unit(height: int, width: int, outlines) -> float | None:
     """The band width a drop shadow's offset is measured in: the outermost
     band drawn all around, so a band lying only away from the light does
@@ -678,10 +693,12 @@ def band_alphas(figure: np.ndarray, outlines=None, light: str | None = None,
         raise ValueError(f"light must be null or one of {valid}, got {light!r}")
     light_vec = delivery_style.STROKE_LIGHTS.get(light)
     away = _away(outlines)
-    last = -1 if any(away) else len(widths) - 1
+    leans = _leans(outlines)
+    per_band = any(away) or any(leans)
+    last = -1 if per_band else len(widths) - 1
 
     eps = delivery_style.STROKE_CUT_EPS_PCT if eps_pct is None else eps_pct
-    if eps <= 0:
+    if eps <= 0 and not per_band:
         bg2 = ~(np.array(Image.fromarray(figure)
                          .resize((width * 2, height * 2), Image.NEAREST)))
         alphas, gap = [], 0.0
@@ -713,13 +730,15 @@ def band_alphas(figure: np.ndarray, outlines=None, light: str | None = None,
                 alphas.append(np.zeros(figure.shape))
                 continue
             region = _extruded_region(inner, 0.0, band_w, light_vec)
+        elif leans[index] and light_vec is not None:
+            region = _leaning_region(inner, band_w, leans[index], light_vec)
         elif index == last and light_vec is not None:
             region = _extruded_region(
                 inner, band_w * delivery_style.STROKE_LIGHT_THIN,
                 band_w * delivery_style.STROKE_LIGHT_THICK, light_vec)
         else:
             region = ndimage.distance_transform_edt(~inner) <= band_w
-        alpha = _polygon_coverage(region, eps)
+        alpha = _polygon_coverage(region, eps) if eps > 0 else region.astype(float)
         alphas.append(alpha)
         inner = alpha >= 0.5
     if not alphas:

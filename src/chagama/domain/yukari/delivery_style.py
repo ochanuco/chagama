@@ -57,9 +57,12 @@ STROKE_SHADOW_DOT_RADIUS = 0.15
 # breaks into halftone dots that shrink away by FADE_END.
 STROKE_SHADOW_FADE_START = 0.3
 STROKE_SHADOW_FADE_END = 0.85
-# An outline band with `"side": "away"` lies only away from the light, out to
-# its width past the band inside it; DARK_BAND is the one the catalog offers.
-DARK_BAND = {"color": "#4f3d58", "width": 1.872, "side": "away"}
+# An outline band with a `lean` is shifted that share of its width away from
+# the light: thinner facing it, as much thicker opposite. The catalog offers
+# BAND_LEAN for every band and DARK_BAND as the third, outermost one; a band
+# with `"side": "away"` lies only away from the light.
+BAND_LEAN = 0.5
+DARK_BAND = {"color": "#4f3d58", "width": 1.25}
 
 # Drop shadow throw, in outermost band widths, straight away from the light
 # -- the same direction that band is extruded.

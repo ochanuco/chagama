@@ -70,6 +70,7 @@ from ..domain.yukari.delivery_style import (
     STROKE_LIGHTS,
     STROKE_SHADOWS,
     DARK_BAND,
+    BAND_LEAN,
     BackdropPalette,
 )
 from ..infrastructure.imaging import backdrops as backdrop_patterns
@@ -165,7 +166,8 @@ def _recipe(recipe_name: str, entry: RecipeEntry) -> dict:
             "outlines": {"default": deliver_outlines(recipe_name),
                          "max_count": OUTLINES_MAX,
                          "max_width": OUTLINE_WIDTH_MAX_PCT,
-                         "dark_band": dict(DARK_BAND)},
+                         "dark_band": dict(DARK_BAND),
+                         "lean": BAND_LEAN},
             "stroke_light": list(STROKE_CHOICES),
             "stroke_shadow": list(STROKE_SHADOWS),
             "saturation": {**SATURATION_STRENGTH,
