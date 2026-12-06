@@ -487,35 +487,6 @@ def stroke_alpha(mask: np.ndarray, gap: float, width: float,
     return alpha
 
 
-def directional_stroke_alpha(mask: np.ndarray, gap: float, w_min: float,
-                             w_max: float, light: tuple[float, float],
-                             smooth: float, edge_smooth: float) -> np.ndarray:
-    """Coverage of a band whose width follows the outline's own normal.
-
-    Thin where the outward normal faces `light` (image coords, x right, y
-    down), thick on the opposite side. The normal comes from a
-    Gaussian-blurred distance field so a hair strand or notch does not flip
-    the width pixel to pixel; the edge itself ramps on a separate, smaller
-    `edge_smooth` blur.
-    """
-    distance = ndimage.distance_transform_edt(mask)
-    field = ndimage.gaussian_filter(distance, smooth)
-    ny, nx = np.gradient(field)
-    norm = np.hypot(nx, ny)
-    norm[norm == 0] = 1.0
-    facing = (nx / norm) * light[0] + (ny / norm) * light[1]
-    k = (1.0 - facing) / 2.0
-    k = k * k * (3 - 2 * k)
-    width = w_min + (w_max - w_min) * k
-    width = ndimage.gaussian_filter(width, smooth / 2)
-    smoothed = ndimage.gaussian_filter(distance, edge_smooth)
-    outer = np.clip(gap + width + 0.5 - smoothed, 0.0, 1.0)
-    inner = np.clip(smoothed - gap + 0.5, 0.0, 1.0)
-    alpha = outer * inner
-    alpha[~mask] = 0.0
-    return alpha
-
-
 def _polygon_coverage(region: np.ndarray, eps_pct: float,
                       supersample: int = 2) -> np.ndarray:
     """Coverage of `region`'s outer shape, polygon-simplified -- the
@@ -582,59 +553,10 @@ def _shadow_coverage(region: np.ndarray, eps_pct: float) -> np.ndarray:
     return _polygon_coverage(region, eps_pct)
 
 
-def _away(outlines) -> list[bool]:
-    return [outline.get("side") == "away" for outline in _outlines(outlines)]
-
-
-def _leans(outlines) -> list[float]:
-    return [float(outline.get("lean") or 0.0) for outline in _outlines(outlines)]
-
-
-def _leaning_region(inner: np.ndarray, band_w: float, lean: float,
-                    light: tuple[float, float]) -> np.ndarray:
-    """A band `band_w` wide around `inner`, shifted `lean` of its width away
-    from `light`: thinner on the side facing it, as much thicker opposite."""
-    distance = ndimage.distance_transform_edt(~inner)
-    off = band_w * lean
-    shifted = ndimage.shift(distance <= band_w, (-light[1] * off, -light[0] * off),
-                            order=0, mode="constant", cval=False)
-    return shifted | (distance <= band_w - off)
-
-
 def shadow_unit(height: int, width: int, outlines) -> float | None:
-    """The band width a drop shadow's offset is measured in: the outermost
-    band drawn all around, so a band lying only away from the light does
-    not push the shadow out."""
+    """The band width a drop shadow's offset is measured in: the outermost."""
     widths = _band_widths(height, width, outlines)
-    around = [band_w for band_w, away in zip(widths, _away(outlines)) if not away]
-    return around[-1] if around else (widths[-1] if widths else None)
-
-
-def _styled_shadow(figure: np.ndarray, alphas: list[np.ndarray], outlines,
-                   light: str, style: str) -> np.ndarray:
-    """Coverage of the shadow every band together throws away from `light`,
-    drawn in `style`: solid (`deep`), detached by a gap (`offset`),
-    hatched / dotted, or dots shrinking away toward its far edge."""
-    unit = shadow_unit(*figure.shape, outlines)
-    light_vec = delivery_style.STROKE_LIGHTS[light]
-    region = figure.copy()
-    for alpha in alphas:
-        region |= alpha >= 0.5
-    reach = unit * delivery_style.STICKER_SHADOW_OFFSET
-    gap = unit * delivery_style.STROKE_SHADOW_GAP if style == "offset" else 0.0
-    shift = (-light_vec[1] * (reach + gap), -light_vec[0] * (reach + gap))
-    shifted = ndimage.shift(region, shift, order=0, mode="constant", cval=False)
-    if gap:
-        shifted &= ndimage.distance_transform_edt(~region) > gap
-    coverage = (_shadow_coverage(shifted, delivery_style.STROKE_CUT_EPS_PCT)
-                * (1 - np.clip(sum(alphas), 0.0, 1.0)))
-    coverage = np.where(figure, 0.0, coverage)
-    if style in ("hatch", "halftone"):
-        coverage = coverage * _shadow_pattern(figure.shape, style)
-    elif style == "hatch_fade":
-        along = _extrusion_steps(region, reach, light_vec)
-        coverage = coverage * _fading_dots(figure.shape, along)
-    return coverage
+    return widths[-1] if widths else None
 
 
 class Layers(NamedTuple):
@@ -671,7 +593,7 @@ def _band_colours(outlines=None) -> list[np.ndarray]:
             for outline in _outlines(outlines)]
 
 
-def band_alphas(figure: np.ndarray, outlines=None, light: str | None = None,
+def band_alphas(figure: np.ndarray, outlines=None,
                 eps_pct: float | None = None) -> list[np.ndarray]:
     """Coverage of each outline band outside `figure`, innermost first.
 
@@ -680,65 +602,26 @@ def band_alphas(figure: np.ndarray, outlines=None, light: str | None = None,
     `delivery_style.STROKE_CUT_EPS_PCT`) is the Douglas-Peucker epsilon, as a
     percent of the longest side, each band's outer outline is simplified to,
     for a hand-cut rather than die-cut edge; 0 reproduces the smooth-ramp
-    geometry. `light`, one of `delivery_style.STROKE_LIGHTS`' keys, shades
-    the outermost band's width by direction; `STROKE_EVEN` (or None) keeps
-    it uniform. The innermost band also runs under the figure's own edge
+    geometry. The innermost band also runs under the figure's own edge
     pixels, so a soft matting alpha there blends into the band, not the
     backdrop.
     """
     height, width = figure.shape
     widths = _band_widths(height, width, outlines)
-    if light is not None and light not in delivery_style.STROKE_CHOICES:
-        valid = ", ".join(repr(key) for key in delivery_style.STROKE_CHOICES)
-        raise ValueError(f"light must be null or one of {valid}, got {light!r}")
-    light_vec = delivery_style.STROKE_LIGHTS.get(light)
-    away = _away(outlines)
-    leans = _leans(outlines)
-    per_band = any(away) or any(leans)
-    last = -1 if per_band else len(widths) - 1
-
     eps = delivery_style.STROKE_CUT_EPS_PCT if eps_pct is None else eps_pct
-    if eps <= 0 and not per_band:
+    if eps <= 0:
         bg2 = ~(np.array(Image.fromarray(figure)
                          .resize((width * 2, height * 2), Image.NEAREST)))
         alphas, gap = [], 0.0
-        for index, band_w in enumerate(widths):
-            if away[index]:
-                alpha = (np.zeros(bg2.shape) if light_vec is None else
-                         directional_stroke_alpha(
-                             bg2, gap * 2, 0.0, band_w * 2, light_vec,
-                             delivery_style.STROKE_LIGHT_SMOOTH * band_w * 2,
-                             delivery_style.STROKE_EDGE_SMOOTH))
-            elif index == last and light_vec is not None:
-                alpha = directional_stroke_alpha(
-                    bg2, gap * 2,
-                    band_w * 2 * delivery_style.STROKE_LIGHT_THIN,
-                    band_w * 2 * delivery_style.STROKE_LIGHT_THICK,
-                    light_vec, delivery_style.STROKE_LIGHT_SMOOTH * band_w * 2,
-                    delivery_style.STROKE_EDGE_SMOOTH)
-            else:
-                alpha = stroke_alpha(bg2, gap * 2, band_w * 2,
-                                     delivery_style.STROKE_EDGE_SMOOTH)
-            alphas.append(down2(alpha))
+        for band_w in widths:
+            alphas.append(down2(stroke_alpha(bg2, gap * 2, band_w * 2,
+                                             delivery_style.STROKE_EDGE_SMOOTH)))
             gap += band_w
         return alphas
 
     alphas, inner = [], figure
-    for index, band_w in enumerate(widths):
-        if away[index]:
-            if light_vec is None:
-                alphas.append(np.zeros(figure.shape))
-                continue
-            region = _extruded_region(inner, 0.0, band_w, light_vec)
-        elif leans[index] and light_vec is not None:
-            region = _leaning_region(inner, band_w, leans[index], light_vec)
-        elif index == last and light_vec is not None:
-            region = _extruded_region(
-                inner, band_w * delivery_style.STROKE_LIGHT_THIN,
-                band_w * delivery_style.STROKE_LIGHT_THICK, light_vec)
-        else:
-            region = ndimage.distance_transform_edt(~inner) <= band_w
-        alpha = _polygon_coverage(region, eps) if eps > 0 else region.astype(float)
+    for band_w in widths:
+        alpha = _polygon_coverage(ndimage.distance_transform_edt(~inner) <= band_w, eps)
         alphas.append(alpha)
         inner = alpha >= 0.5
     if not alphas:
@@ -762,39 +645,6 @@ def _extrusion_steps(mask: np.ndarray, length: float,
         steps[new] = min(step / length, 1.0)
         covered |= shifted
     return steps
-
-
-def _fading_dots(shape: tuple[int, int], along: np.ndarray) -> np.ndarray:
-    """Solid near the band, then halftone dots shrinking to nothing toward
-    the extrusion's tip; `along` is 0..1 from band to tip."""
-    start = delivery_style.STROKE_SHADOW_FADE_START
-    end = delivery_style.STROKE_SHADOW_FADE_END
-    fade = np.clip((along - start) / (end - start), 0.0, 1.0)
-    dots = _shadow_pattern(shape, "halftone", 1.6 * (1 - fade))
-    return np.where(along <= start, 1.0, dots)
-
-
-def _shadow_pattern(shape: tuple[int, int], style: str,
-                    dot_scale: np.ndarray | float = 1.0) -> np.ndarray:
-    """Ink coverage of the `hatch` / `halftone` fill, 0..1, anti-aliased."""
-    height, width = shape
-    longest = max(height, width)
-    yy, xx = np.mgrid[0:height, 0:width].astype(float)
-    u = (xx + yy) * _R2
-    if style == "hatch":
-        pitch = longest * delivery_style.STROKE_SHADOW_HATCH_PITCH / 100
-        half = pitch * delivery_style.STROKE_SHADOW_HATCH_INK / 2
-        distance = np.abs((u / pitch) % 1.0 - 0.5) * pitch
-        return np.clip(half - distance + 0.5, 0.0, 1.0)
-    pitch = longest * delivery_style.STROKE_SHADOW_DOT_PITCH / 100
-    radius = longest * delivery_style.STROKE_SHADOW_DOT_RADIUS / 100 * dot_scale
-    v = (xx - yy) * _R2
-    du = ((u / pitch) % 1.0 - 0.5) * pitch
-    dv = ((v / pitch) % 1.0 - 0.5) * pitch
-    return np.clip(radius - np.hypot(du, dv) + 0.5, 0.0, 1.0)
-
-
-_R2 = 2 ** -0.5
 
 
 def extrudes(outlines, light: str | None, outline_style: str | None) -> bool:
@@ -909,31 +759,16 @@ def _extruded_layers(figure: np.ndarray, outlines, light: str
 
 
 def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
-                stroke_shadow: str | None = None,
                 outline_style: str | None = None
                 ) -> tuple[list[np.ndarray], list[np.ndarray]]:
-    """Each band's coverage and colour, innermost first.
-
-    `extrudes` decides `_extruded_layers` instead of the rows as given.
-    Otherwise, without `stroke_shadow` this is `band_alphas` and the bands'
-    colours. With it and a `light` direction, the shadow all the bands throw
-    away from the light (`_styled_shadow`) is one more, outermost layer:
-    translucent black at `STICKER_SHADOW_DARKEN`.
-    """
+    """Each band's coverage and colour, innermost first: `_extruded_layers`
+    when `extrudes`, else the rows as given (`band_alphas`)."""
+    if light is not None and light not in delivery_style.STROKE_CHOICES:
+        valid = ", ".join(repr(key) for key in delivery_style.STROKE_CHOICES)
+        raise ValueError(f"light must be null or one of {valid}, got {light!r}")
     if extrudes(outlines, light, outline_style):
         return _extruded_layers(figure, outlines, light)
-    alphas = band_alphas(figure, outlines, light)
-    colours = _band_colours(outlines)
-    if (stroke_shadow is None or light not in delivery_style.STROKE_LIGHTS
-            or not _outlines(outlines)):
-        return alphas, colours
-    if stroke_shadow not in delivery_style.STROKE_SHADOWS:
-        valid = ", ".join(repr(key) for key in delivery_style.STROKE_SHADOWS)
-        raise ValueError(f"stroke_shadow must be null or one of {valid}, "
-                         f"got {stroke_shadow!r}")
-    shadow = _styled_shadow(figure, alphas, outlines, light, stroke_shadow)
-    return (alphas + [shadow * delivery_style.STICKER_SHADOW_DARKEN],
-            colours + [np.zeros(3)])
+    return band_alphas(figure, outlines), _band_colours(outlines)
 
 
 def _bands_over(alphas: list[np.ndarray], colours: list[np.ndarray],
@@ -947,14 +782,12 @@ def _bands_over(alphas: list[np.ndarray], colours: list[np.ndarray],
 def _sticker_layers(figure: np.ndarray, backdrop_rgb, shape: tuple[int, ...],
                     light: str | None, clip: np.ndarray | None, shadow: bool,
                     scene: str | None, shadow_from: str | None, outlines,
-                    stroke_shadow: str | None = None,
                     outline_style: str | None = None
                     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """The backdrop, the bands over it, and those bands (with the shadow) as
     one straight-alpha layer whose composite over the backdrop is exactly
     the bands."""
-    alphas, colours = band_layers(figure, outlines, light, stroke_shadow,
-                                  outline_style)
+    alphas, colours = band_layers(figure, outlines, light, outline_style)
     if clip is not None:
         alphas = [np.where(clip, alpha, 0.0) for alpha in alphas]
     # backdrop_rgb may be a 3-vector or a full (H, W, 3) pattern; either
@@ -1026,9 +859,7 @@ def _backdrop_tag_suffix(backdrop: str | None) -> str:
 
 def _bands_tag(height: int, width: int, outlines) -> str:
     widths = _band_widths(height, width, outlines)
-    away = _away(outlines)
-    return ("o" + "+".join(f"{band_w:.0f}" + ("a" if side else "")
-                           for band_w, side in zip(widths, away))
+    return ("o" + "+".join(f"{band_w:.0f}" for band_w in widths)
             if widths else "nooutline")
 
 
@@ -1036,13 +867,6 @@ def _light_tag_suffix(light: str | None, shadow: bool = False) -> str:
     if light in delivery_style.STROKE_LIGHTS:
         return f"-light-{light}" + ("-shadow" if shadow else "")
     return ""
-
-
-def _stroke_shadow_tag_suffix(light: str | None,
-                              stroke_shadow: str | None) -> str:
-    if stroke_shadow is None or light not in delivery_style.STROKE_LIGHTS:
-        return ""
-    return f"-side-{stroke_shadow}"
 
 
 def _cut_tag_suffix() -> str:
@@ -1111,7 +935,6 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
                  outlines=None, silhouette: bytes | None = None,
                  figure_colour: FigureColour | None = None,
                  backdrop_palette: BackdropPalette = BACKDROP_PALETTE,
-                 stroke_shadow: str | None = None,
                  outline_style: str | None = None) -> Layers:
     """Frame the figure the matte cuts out, in the delivery's own colours.
 
@@ -1160,7 +983,7 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
         backdrop_rgb = scene_backdrop(backdrop_rgb, light_from or light, scene)
     flat, bands, outline, outline_alpha = _sticker_layers(
         figure if window is None else figure & inner, backdrop_rgb, px.shape,
-        light, window, True, scene, light_from, outlines, stroke_shadow,
+        light, window, True, scene, light_from, outlines,
         outline_style)
     composite = bands + coverage[..., None] * (px - bands)
     if window is not None:
@@ -1179,8 +1002,7 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
            + ("-key" if keyed else "") + ("-matted" if matted else "")
            + ("-outline" if outline_drawn.any() else ""))
     return Layers(composite, px, coverage, outline, outline_alpha, flat,
-                  tag + _light_tag_suffix(light, shadow=True)
-                  + _stroke_shadow_tag_suffix(light, stroke_shadow))
+                  tag + _light_tag_suffix(light, shadow=True))
 
 
 def clean_background(data: bytes, matte: bytes, light: str | None = None,
@@ -1224,7 +1046,6 @@ def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
                        matted: bool = False, outlines=None,
                        silhouette: bytes | None = None,
                        figure_colour: FigureColour | None = None,
-                       stroke_shadow: str | None = None,
                        outline_style: str | None = None) -> Layers:
     """Cut the figure out and frame it with the sticker bands on alpha 0.
 
@@ -1247,7 +1068,7 @@ def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
             px.astype(float), figure, soft / 255.0, drawn_bands)
         return _transparent_over_bands(
             drawn, figure, coverage, light, "-matted", outlines, figure_colour,
-            stroke_shadow, outline_style)
+            outline_style)
     band = int(max(height, width) * delivery_style.MATTE_EDGE_BAND_PCT / 100)
     soft = fill_unkeyed_holes(px.astype(float), soft)
     figure = refine_matte(
@@ -1268,7 +1089,7 @@ def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
     coverage[outline_drawn] = 1.0
     return _transparent_over_bands(
         px, figure, coverage, light, "-outline" if outline_drawn.any() else "",
-        outlines, figure_colour, stroke_shadow, outline_style)
+        outlines, figure_colour, outline_style)
 
 
 def transparent(data: bytes, matte: bytes, light: str | None = None,
@@ -1282,13 +1103,11 @@ def _transparent_over_bands(px: np.ndarray, figure: np.ndarray,
                             coverage: np.ndarray, light: str | None,
                             suffix: str, outlines,
                             figure_colour: FigureColour | None = None,
-                            stroke_shadow: str | None = None,
                             outline_style: str | None = None) -> Layers:
     if figure_colour is not None:
         px = figure_colour(px.astype(float), coverage)
     height, width = px.shape[:2]
-    alphas, colours = band_layers(figure, outlines, light, stroke_shadow,
-                                  outline_style)
+    alphas, colours = band_layers(figure, outlines, light, outline_style)
     extruded = extrudes(outlines, light, outline_style)
     band_alpha = np.clip(sum(alphas, np.zeros(figure.shape)), 0.0, 1.0)
     band_rgb = _bands_over(alphas, colours, np.zeros(px.shape))
@@ -1306,8 +1125,7 @@ def _transparent_over_bands(px: np.ndarray, figure: np.ndarray,
            + _bands_tag(height, width, extruded_bands(outlines) if extruded else outlines)
            + ("-extruded" if extruded else "") + _cut_tag_suffix() + suffix)
     return Layers(rgba, px.astype(float), coverage, np.clip(band_rgb, 0, 255),
-                  band_alpha, None, tag + _light_tag_suffix(light)
-                  + _stroke_shadow_tag_suffix(light, stroke_shadow))
+                  band_alpha, None, tag + _light_tag_suffix(light))
 
 
 def _rgba(colour: np.ndarray, alpha: np.ndarray) -> np.ndarray:
@@ -1322,7 +1140,6 @@ def deliver_pngs(data: bytes, matte: bytes, *, keep_scene: bool = False,
                  outlines=None, silhouette: bytes | None = None,
                  figure_colour: FigureColour | None = None,
                  backdrop_palette: BackdropPalette = BACKDROP_PALETTE,
-                 stroke_shadow: str | None = None,
                  outline_style: str | None = None
                  ) -> tuple[bytes, bytes, bytes, bytes | None, str]:
     """The delivered picture and its `figure`, `outline` and `backdrop`
@@ -1337,14 +1154,14 @@ def deliver_pngs(data: bytes, matte: bytes, *, keep_scene: bool = False,
                 _png(empty, "RGBA"), _png(scene_rgb, "RGB"), "scene")
     if transparent:
         layers = transparent_layers(data, matte, light, matted, outlines,
-                                    silhouette, figure_colour, stroke_shadow,
+                                    silhouette, figure_colour,
                                     outline_style)
         picture = _png(layers.picture, "RGBA")
         backdrop_png = None
     else:
         layers = clean_layers(data, matte, light, backdrop, scene, light_from,
                               matted, outlines, silhouette, figure_colour,
-                              backdrop_palette, stroke_shadow, outline_style)
+                              backdrop_palette, outline_style)
         picture = _png(np.clip(layers.picture, 0, 255).astype(np.uint8), "RGB")
         backdrop_png = _png(np.clip(np.rint(layers.backdrop), 0, 255)
                             .astype(np.uint8), "RGB")

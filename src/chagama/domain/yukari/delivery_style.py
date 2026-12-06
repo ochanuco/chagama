@@ -33,37 +33,6 @@ OUTLINE_WIDTH_MAX_PCT = 5
 # branches on this.
 STROKE_CUT_EPS_PCT = 0.5
 
-# Outermost band width on the side facing the light / length of the
-# extrusion away from it, in its uniform widths.
-STROKE_LIGHT_THIN = 1.0
-STROKE_LIGHT_THICK = 2.8
-# Sigma of the distance-field blur the outline normal is read from, in
-# outermost band widths -- the smooth-ramp path (STROKE_CUT_EPS_PCT 0) only; the hand-cut
-# extrusion sweeps a uniform band instead and does not use it.
-STROKE_LIGHT_SMOOTH = 1.0
-
-# How the shadow every band throws away from the light is drawn; None leaves
-# the delivery without one.
-STROKE_SHADOWS = ("deep", "offset", "hatch", "halftone", "hatch_fade")
-# `offset`: the clear gap between the bands and their detached shadow, in
-# outermost band widths.
-STROKE_SHADOW_GAP = 0.5
-# `hatch` / `halftone` pitch and ink share, as a percent of the longest side.
-STROKE_SHADOW_HATCH_PITCH = 0.36
-STROKE_SHADOW_HATCH_INK = 0.45
-STROKE_SHADOW_DOT_PITCH = 0.42
-STROKE_SHADOW_DOT_RADIUS = 0.15
-# `hatch_fade`: the shadow stays solid up to FADE_START of its throw, then
-# breaks into halftone dots that shrink away by FADE_END.
-STROKE_SHADOW_FADE_START = 0.3
-STROKE_SHADOW_FADE_END = 0.85
-# An outline band with a `lean` is shifted that share of its width away from
-# the light: thinner facing it, as much thicker opposite. The catalog offers
-# BAND_LEAN for every band and DARK_BAND as the third, outermost one; a band
-# with `"side": "away"` lies only away from the light.
-BAND_LEAN = 0.5
-DARK_BAND = {"color": "#4f3d58", "width": 1.25}
-
 # `extruded` frames a figure with a light direction this way: white the same
 # all round, the outer colour pushed away from the light, inked where it
 # meets the white and the shadow, and a shadow fading along its throw.

@@ -146,12 +146,6 @@ class DeliverGraphTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "stroke_light"):
                 build(stroke_light=bad)
 
-    def test_stroke_shadow_is_an_input_only_when_set(self):
-        [(_, plain)] = nodes_of(build(), "YukariDeliver")
-        self.assertNotIn("stroke_shadow", plain["inputs"])
-        [(_, shaded)] = nodes_of(build(stroke_shadow="hatch"), "YukariDeliver")
-        self.assertEqual(shaded["inputs"]["stroke_shadow"], "hatch")
-
     def test_outputs_are_classified_by_role(self):
         outputs = [{"filename": f"dlv-g{suffix}_00001_.png"} for suffix in
                    ("-alpha", "-delivered", "-layer-figure", "-layer-outline",
