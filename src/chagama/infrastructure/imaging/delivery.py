@@ -585,11 +585,10 @@ def _shadow_coverage(region: np.ndarray, eps_pct: float) -> np.ndarray:
 def _drop_shadow(figure: np.ndarray, alphas: list[np.ndarray], outlines,
                  shadow_from: str) -> np.ndarray:
     """Coverage of the sticker's drop shadow, thrown away from `shadow_from`
-    by the figure and its bands; a stroke shadow's layer casts none and
-    covers it."""
+    by the figure and every band layer, a stroke shadow's included."""
     outer_w = _band_widths(*figure.shape, outlines)[-1]
     region = figure.copy()
-    for alpha in alphas[:len(_outlines(outlines))]:
+    for alpha in alphas:
         region |= alpha >= 0.5
     shift = _shadow_shift(delivery_style.STROKE_LIGHTS[shadow_from], outer_w)
     shifted = ndimage.shift(region, shift, order=0, mode="constant", cval=False)
