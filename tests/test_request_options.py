@@ -83,7 +83,7 @@ class DeliverArgumentsTest(unittest.TestCase):
         self.assertEqual(deliver_arguments({}), {
             "keep_scene": False, "transparent": False, "backdrop": "dots",
             "stroke_light": RECIPE_DEFAULT, "outlines": None,
-            "light": None, "saturation": 1.0})
+            "outline_style": "extruded", "light": None, "saturation": 1.0})
 
     def test_saturation_is_a_strength_from_zero_to_one_and_off_for_a_kept_scene(self):
         self.assertEqual(deliver_arguments({"saturation": 0})["saturation"], 0.0)
@@ -107,10 +107,33 @@ class DeliverArgumentsTest(unittest.TestCase):
         self.assertNotIn("stroke_shadow", deliver_arguments({"stroke_shadow": None}))
         for shadow in ("deep", "offset", "hatch", "halftone"):
             with self.subTest(shadow=shadow):
-                self.assertEqual(
-                    deliver_arguments({"stroke_shadow": shadow})["stroke_shadow"], shadow)
+                flat = {"stroke_shadow": shadow, "outline_style": "flat"}
+                self.assertEqual(deliver_arguments(flat)["stroke_shadow"], shadow)
                 self.assertEqual(deliver_arguments(
-                    {"stroke_shadow": shadow, "stroke_light": "se"})["stroke_shadow"], shadow)
+                    {**flat, "stroke_light": "se"})["stroke_shadow"], shadow)
+
+    def test_an_extruded_delivery_throws_its_own_shadow(self):
+        with self.assertRaisesRegex(ValueError, "stroke_shadow"):
+            deliver_arguments({"stroke_shadow": "deep"})
+
+    def test_outline_style_is_extruded_unless_outlines_are_given(self):
+        self.assertEqual(deliver_arguments({})["outline_style"], "extruded")
+        rows = [{"color": "#ffffff", "width": 0.8}, {"color": "#7e6988", "width": 1.04}]
+        self.assertEqual(deliver_arguments({"outlines": rows})["outline_style"], "flat")
+        self.assertEqual(deliver_arguments({"outlines": []})["outline_style"], "flat")
+        self.assertEqual(deliver_arguments(
+            {"outlines": rows, "outline_style": "extruded"})["outline_style"], "extruded")
+
+    def test_a_bad_outline_style_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "outline_style.*'extruded'"):
+            deliver_arguments({"outline_style": "puffy"})
+
+    def test_extruded_takes_two_rows_or_none(self):
+        three = [{"color": "#ffffff", "width": 0.8}, {"color": "#7e6988", "width": 1.04},
+                 {"color": "#4f3d58", "width": 1.25}]
+        with self.assertRaisesRegex(ValueError, "2 本"):
+            deliver_arguments({"outlines": three, "outline_style": "extruded"})
+        deliver_arguments({"outlines": [], "outline_style": "extruded"})
 
     def test_a_bad_stroke_shadow_is_rejected_with_the_valid_values(self):
         with self.assertRaisesRegex(ValueError, "stroke_shadow.*'deep'"):

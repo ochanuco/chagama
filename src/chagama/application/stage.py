@@ -90,11 +90,21 @@ def _require_layers(services: StageServices, generation_id: str, context: dict,
         raise SystemExit(NO_LAYERS)
 
 
+def throws_own_shadow(parameters: dict) -> bool:
+    """Whether a delivery's outline layer already carries its shadow: a
+    stroke shadow, or bands drawn `extruded` from a light direction."""
+    if parameters.get("stroke_shadow"):
+        return True
+    return (parameters.get("outline_style") == "extruded"
+            and parameters.get("stroke_light") in STROKE_LIGHTS
+            and parameters.get("outlines") != [])
+
+
 def inherited_shadow(parameters: dict) -> str | None:
     """The direction a transparent delivery would have thrown its drop
     shadow from on a backdrop: its scene light, else its stroke light; none
-    when it carries a stroke shadow, which already throws its own."""
-    if not parameters.get("transparent") or parameters.get("stroke_shadow"):
+    when it throws its own (`throws_own_shadow`)."""
+    if not parameters.get("transparent") or throws_own_shadow(parameters):
         return None
     light_from = (parameters.get("light") or {}).get("from")
     if light_from in STROKE_LIGHTS:
@@ -213,7 +223,8 @@ def stage(generation_id: str, services: StageServices, *,
         light = inherited_light(management, generation_id, context)
     if photo_id is None and inherit_shadow:
         # A delivery in a scene throws its shadow away from the scene's light.
-        shadow_from = inherited_shadow(parameters) or (light.direction if light else None)
+        shadow_from = (None if throws_own_shadow(parameters) else
+                       inherited_shadow(parameters) or (light.direction if light else None))
 
     prefix = f"set-{generation_id}"
     token = uuid.uuid4().hex[:8]

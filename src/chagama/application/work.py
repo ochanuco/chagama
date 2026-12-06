@@ -166,6 +166,7 @@ def _execute_deliver(services: WorkServices, row: Mapping) -> dict:
         outlines = deliver_outlines(recipe)
     magenta = result.pop("magenta", arguments.get("magenta"))
     result["resolved_options"] = {**options, "outlines": outlines,
+                                  "outline_style": arguments["outline_style"],
                                   "saturation": result.pop("saturation",
                                                            arguments["saturation"]),
                                   **({"magenta": magenta} if magenta is not None else {})}

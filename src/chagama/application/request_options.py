@@ -42,6 +42,7 @@ from ..domain.yukari.delivery_style import (
     PHOTO_TILT,
     OUTLINE_WIDTH_MAX_PCT,
     OUTLINES_MAX,
+    OUTLINE_STYLES,
     STROKE_CHOICES,
     STROKE_LIGHTS,
     STROKE_SHADOWS,
@@ -55,7 +56,8 @@ from .picture_source import stroke_light_conflict
 from .redraw import HIRES_DENOISE
 
 _KNOWN_DELIVER_OPTIONS = frozenset({
-    "keep_scene", "transparent", "backdrop", "stroke_light", "stroke_shadow", "outlines", "light",
+    "keep_scene", "transparent", "backdrop", "stroke_light", "stroke_shadow", "outlines",
+    "outline_style", "light",
     "see_through", "saturation", "magenta",
 })
 # The see-through gain's range; 1 is the cut as solved.
@@ -323,7 +325,8 @@ def deliver_arguments(options: Mapping) -> dict:
     """Validate a deliver request's `options` and map it to deliver() kwargs.
 
     Absent keys take DELIVER_DEFAULTS, except `outlines`, left None for the
-    source's recipe to fill; unknown keys or a wrong type raise ValueError
+    source's recipe to fill, and `outline_style`, `flat` when `outlines`
+    is given; unknown keys or a wrong type raise ValueError
     naming the offending key.
     """
     if not isinstance(options, Mapping):
@@ -376,6 +379,17 @@ def deliver_arguments(options: Mapping) -> dict:
 
     outlines = _outlines_argument(options.get("outlines"))
 
+    outline_style = options.get("outline_style")
+    if outline_style is None:
+        outline_style = ("flat" if outlines is not None
+                         else DELIVER_DEFAULTS["outline_style"])
+    elif outline_style not in OUTLINE_STYLES:
+        valid = ", ".join(repr(key) for key in OUTLINE_STYLES)
+        raise ValueError(
+            f"outline_style must be null or one of {valid}, got {outline_style!r}")
+    if outline_style == "extruded" and outlines and len(outlines) != 2:
+        raise ValueError("outline_style extruded の outlines は白と外側の 2 本だけ")
+
     stroke_shadow = options.get("stroke_shadow")
     if stroke_shadow is not None:
         if stroke_shadow not in STROKE_SHADOWS:
@@ -388,6 +402,8 @@ def deliver_arguments(options: Mapping) -> dict:
             raise ValueError("stroke_shadow は outlines があるときだけ使える")
         if keep_scene:
             raise ValueError("stroke_shadow は keep_scene では使えない")
+        if outline_style == "extruded":
+            raise ValueError("stroke_shadow は outline_style flat のときだけ使える")
 
     see_through = options.get("see_through")
     if see_through is None:
@@ -409,6 +425,7 @@ def deliver_arguments(options: Mapping) -> dict:
         "backdrop": backdrop,
         "stroke_light": stroke_light,
         "outlines": outlines,
+        "outline_style": outline_style,
         "light": light,
         **({"stroke_shadow": stroke_shadow} if stroke_shadow is not None else {}),
         "saturation": 0.0 if keep_scene else saturation,

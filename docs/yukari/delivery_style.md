@@ -31,8 +31,11 @@ in [`findings/delivery.md`](../findings/delivery.md).
   backdrop is not stable enough to keep. `BACKDROP` (white) is the flat
   colour when none is named, and the catalog publishes it as
   `deliver.backdrop_color` for the WebUI's solid-colour choice.
-- Band widths are shares of the longest side; each band starts at the
-  previous band's outer edge.
+- `EXTRUDED_OUTLINE` is the default style's whole form; `outlines` rows
+  under it give colours only. Its `edge` / `crease` inks are for
+  `OUTLINES[-1]` and scale per channel to another rim colour.
+- Under `flat`, band widths are shares of the longest side; each band starts
+  at the previous band's outer edge.
 - `STROKE_CUT_EPS_PCT = 0` reproduces the smooth ramp exactly, and
   `band_alphas` branches on it. With `stroke_light`, the outermost band is
   extruded away from the light first and then simplified. Inner bands are

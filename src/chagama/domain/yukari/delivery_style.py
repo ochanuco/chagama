@@ -64,6 +64,21 @@ STROKE_SHADOW_FADE_END = 0.85
 BAND_LEAN = 0.5
 DARK_BAND = {"color": "#4f3d58", "width": 1.25}
 
+# `extruded` frames a figure with a light direction this way: white the same
+# all round, the outer colour pushed away from the light, inked where it
+# meets the white and the shadow, and a shadow fading along its throw.
+# `flat` draws the `outlines` rows as given.
+OUTLINE_STYLES = ("extruded", "flat")
+# Widths in percent of the longest side; `near` / `far`, the outer band
+# facing / away from the light, and `shadow_reach` in outer widths. `edge` /
+# `crease` ink OUTLINES[-1]; another outer colour scales per channel.
+EXTRUDED_OUTLINE = {
+    "white_width": 0.24, "outer_width": 2.29, "near": 0.3, "far": 1.7,
+    "line_width": 0.15, "corner_turn": 30.0,
+    "edge": "#6e5a77", "crease": "#4f3d58",
+    "shadow_reach": 3.0, "shadow_darken": 0.4,
+}
+
 # Drop shadow throw, in outermost band widths, straight away from the light
 # -- the same direction that band is extruded.
 STICKER_SHADOW_OFFSET = 1.6
@@ -660,6 +675,6 @@ LIGHT_SCENES = {
              "skin_keep": 0.5},
 }
 
-DELIVER_DEFAULTS = {"stroke_light": "n", "backdrop": "dots",
+DELIVER_DEFAULTS = {"stroke_light": "n", "outline_style": "extruded", "backdrop": "dots",
                     "saturation": SATURATION_STRENGTH["default"],
                     "outlines": [dict(outline) for outline in OUTLINES]}
