@@ -44,8 +44,7 @@ STROKE_LIGHT_SMOOTH = 1.0
 
 # How the outermost band's extrusion away from the light is drawn; None is the
 # band's own colour.
-STROKE_SHADOWS = ("deep", "offset", "hatch", "halftone", "hatch_fade",
-                  "brush", "brush_hatch")
+STROKE_SHADOWS = ("deep", "offset", "hatch", "halftone", "hatch_fade")
 STROKE_SHADOW_COLOUR = "#4f3d58"
 # `offset`: the clear gap between the band and its detached shadow, in
 # outermost band widths.
@@ -61,22 +60,6 @@ STROKE_SHADOW_DOT_RADIUS = 0.15
 STROKE_SHADOW_FADE_LENGTH = 5.0
 STROKE_SHADOW_FADE_START = 0.3
 STROKE_SHADOW_FADE_END = 0.85
-# `brush` / `brush_hatch`: the same extrusion as a brush-pen stroke. Its
-# solid reach swells and thins along the outline like pen pressure (SWELL:
-# the swell's length, percent of the longest side; the reach is pressure **
-# SHARPEN of the extrusion), and past it each streak runs on for up to TAIL
-# of the extrusion as dry brush, thinning to a point. Pitch as a percent of
-# the longest side; INK is each streak's inked share.
-STROKE_SHADOW_BRUSH_SWELL = 3.0
-STROKE_SHADOW_BRUSH_SHARPEN = 1.4
-STROKE_SHADOW_BRUSH_TAIL = 0.3
-STROKE_SHADOW_BRUSH_PITCH = 0.14
-STROKE_SHADOW_BRUSH_INK = (0.45, 1.0)
-STROKE_SHADOW_BRUSH_SEED = 7
-# A brush_texture strip runs away from the light, pressed at the band and
-# lifting off at the tip; each copy is BREADTH times its true-aspect width
-# across the sweep, since at 1 the copies read as a comb.
-STROKE_SHADOW_BRUSH_BREADTH = 8.0
 
 # Drop shadow throw, in outermost band widths, straight away from the light
 # -- the same direction that band is extruded.
