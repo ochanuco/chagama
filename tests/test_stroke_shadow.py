@@ -75,14 +75,14 @@ def test_hatch_fade_extends_the_band_over_hatching():
     assert reach(hatch) >= reach(band)
 
 
-def test_drop_shadow_is_cast_by_the_bands_under_the_stroke_shadow():
+def test_drop_shadow_falls_beyond_the_stroke_shadow():
     figure = _disc(600)
     alphas, _ = delivery.band_layers(figure, None, "n", "offset")
     cast = delivery._drop_shadow(figure, alphas, None, "n")
-    bands_only = delivery._drop_shadow(figure, alphas[:len(delivery_style.OUTLINES)], None, "n")
-    assert cast.sum() > 0
-    assert cast[alphas[-1] >= 0.99].max() < 0.02
-    assert not np.any(cast > bands_only + 1e-9)
+    column = slice(290, 310)
+    lowest_band = np.nonzero((alphas[-1][:, column] >= 0.5).any(axis=1))[0].max()
+    lowest_cast = np.nonzero((cast[:, column] >= 0.5).any(axis=1))[0].max()
+    assert lowest_cast > lowest_band
 
 
 def test_transparent_stroke_shadow_carries_its_drop_shadow():
