@@ -6,7 +6,6 @@ import io
 import json
 import string
 from collections.abc import Callable
-from pathlib import Path
 from typing import NamedTuple
 
 import cv2
@@ -734,41 +733,6 @@ def _brush_streaks(shape: tuple[int, int], along: np.ndarray,
     return np.where(along <= start, 1.0, streak)
 
 
-BRUSHES_DIR = Path(__file__).parents[4] / "assets" / "brushes"
-
-
-def brush_textures() -> tuple[str, ...]:
-    """The brush strips `brush_texture` can name, from `assets/brushes`."""
-    return tuple(sorted(path.stem for path in BRUSHES_DIR.glob("brush*.png")))
-
-
-def _brush_strip(name: str) -> np.ndarray:
-    if name not in brush_textures():
-        valid = ", ".join(brush_textures())
-        raise ValueError(f"brush_texture must be one of {valid}, got {name!r}")
-    return np.array(Image.open(BRUSHES_DIR / f"{name}.png").convert("L")) / 255.0
-
-
-def _textured_sweep(shape: tuple[int, int], along: np.ndarray,
-                    light: tuple[float, float], length: float,
-                    name: str) -> np.ndarray:
-    """The brush strip `name` run along the outline, its width spanning the
-    extrusion away from `light`; copies follow one another along the
-    outline, every other one reversed so press meets press at the seams."""
-    strip = _brush_strip(name)
-    strip_h, strip_w = strip.shape
-    height, width = shape
-    yy, xx = np.mgrid[0:height, 0:width].astype(float)
-    across = xx * light[1] - yy * light[0]
-    run = max(length * strip_w / strip_h, 1.0)
-    copy = np.floor(across / run)
-    u = across / run - copy
-    u = np.where(copy % 2 == 1, 1.0 - u, u)
-    rows = np.clip(along, 0.0, 1.0) * (strip_h - 1)
-    cols = u * (strip_w - 1)
-    return ndimage.map_coordinates(strip, [rows, cols], order=1, mode="nearest")
-
-
 def _shadow_pattern(shape: tuple[int, int], style: str,
                     dot_scale: np.ndarray | float = 1.0) -> np.ndarray:
     """Ink coverage of the `hatch` / `halftone` fill, 0..1, anti-aliased."""
@@ -793,16 +757,14 @@ _R2 = 2 ** -0.5
 
 
 def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
-                stroke_shadow: str | None = None,
-                brush_texture: str | None = None
+                stroke_shadow: str | None = None
                 ) -> tuple[list[np.ndarray], list[np.ndarray]]:
     """Each band's coverage and colour, innermost first.
 
     Without `stroke_shadow` this is `band_alphas` and the bands' colours.
     With it, the outermost band stays uniform and its extrusion away from
     `light` is one more, outermost layer in `STROKE_SHADOW_COLOUR`: solid
-    (`deep`), detached by a gap (`offset`), or hatched / dotted. `brush_texture`
-    names a brush strip a `brush` / `brush_hatch` sweep is painted with. `hatch_fade`
+    (`deep`), detached by a gap (`offset`), or hatched / dotted. `hatch_fade`
     extrudes the band itself further, over hatching, and lets it break into
     dots that shrink away toward the tip; `brush` sweeps it out as dry-brush
     streaks, and `brush_hatch` does so over hatching.
@@ -845,13 +807,8 @@ def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
         shadow = shadow * _shadow_pattern(figure.shape, stroke_shadow)
     elif long_sweep:
         along = _extrusion_steps(outer, length, light_vec)
-        if stroke_shadow == "hatch_fade":
-            fill = _fading_dots(figure.shape, along)
-        elif brush_texture is not None:
-            fill = _textured_sweep(figure.shape, along, light_vec, length,
-                                   brush_texture)
-        else:
-            fill = _brush_streaks(figure.shape, along, light_vec)
+        fill = (_fading_dots(figure.shape, along) if stroke_shadow == "hatch_fade"
+                else _brush_streaks(figure.shape, along, light_vec))
         colours = _band_colours(outlines)
         if stroke_shadow == "brush":
             return alphas + [shadow * fill], colours + [colours[-1]]
@@ -873,14 +830,12 @@ def _bands_over(alphas: list[np.ndarray], colours: list[np.ndarray],
 def _sticker_layers(figure: np.ndarray, backdrop_rgb, shape: tuple[int, ...],
                     light: str | None, clip: np.ndarray | None, shadow: bool,
                     scene: str | None, shadow_from: str | None, outlines,
-                    stroke_shadow: str | None = None,
-                    brush_texture: str | None = None
+                    stroke_shadow: str | None = None
                     ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """The backdrop, the bands over it, and those bands (with the shadow) as
     one straight-alpha layer whose composite over the backdrop is exactly
     the bands."""
-    alphas, colours = band_layers(figure, outlines, light, stroke_shadow,
-                                  brush_texture)
+    alphas, colours = band_layers(figure, outlines, light, stroke_shadow)
     if clip is not None:
         alphas = [np.where(clip, alpha, 0.0) for alpha in alphas]
     # backdrop_rgb may be a 3-vector or a full (H, W, 3) pattern; either
@@ -960,11 +915,11 @@ def _light_tag_suffix(light: str | None, shadow: bool = False) -> str:
     return ""
 
 
-def _stroke_shadow_tag_suffix(light: str | None, stroke_shadow: str | None,
-                              brush_texture: str | None = None) -> str:
+def _stroke_shadow_tag_suffix(light: str | None,
+                              stroke_shadow: str | None) -> str:
     if stroke_shadow is None or light not in delivery_style.STROKE_LIGHTS:
         return ""
-    return f"-side-{stroke_shadow}" + (f"-{brush_texture}" if brush_texture else "")
+    return f"-side-{stroke_shadow}"
 
 
 def _cut_tag_suffix() -> str:
@@ -1033,8 +988,7 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
                  outlines=None, silhouette: bytes | None = None,
                  figure_colour: FigureColour | None = None,
                  backdrop_palette: BackdropPalette = BACKDROP_PALETTE,
-                 stroke_shadow: str | None = None,
-                 brush_texture: str | None = None) -> Layers:
+                 stroke_shadow: str | None = None) -> Layers:
     """Frame the figure the matte cuts out, in the delivery's own colours.
 
     `light_from` is the scene light's direction: it tints the backdrop and
@@ -1080,7 +1034,7 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
         backdrop_rgb = scene_backdrop(backdrop_rgb, light_from or light, scene)
     flat, bands, outline, outline_alpha = _sticker_layers(
         figure if window is None else figure & inner, backdrop_rgb, px.shape,
-        light, window, True, scene, light_from, outlines, stroke_shadow, brush_texture)
+        light, window, True, scene, light_from, outlines, stroke_shadow)
     composite = bands + coverage[..., None] * (px - bands)
     if window is not None:
         excess = raw[..., 1] - np.maximum(raw[..., 0], raw[..., 2])
@@ -1098,7 +1052,7 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
            + ("-outline" if outline_drawn.any() else ""))
     return Layers(composite, px, coverage, outline, outline_alpha, flat,
                   tag + _light_tag_suffix(light, shadow=True)
-                  + _stroke_shadow_tag_suffix(light, stroke_shadow, brush_texture))
+                  + _stroke_shadow_tag_suffix(light, stroke_shadow))
 
 
 def clean_background(data: bytes, matte: bytes, light: str | None = None,
@@ -1142,8 +1096,7 @@ def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
                        matted: bool = False, outlines=None,
                        silhouette: bytes | None = None,
                        figure_colour: FigureColour | None = None,
-                       stroke_shadow: str | None = None,
-                       brush_texture: str | None = None) -> Layers:
+                       stroke_shadow: str | None = None) -> Layers:
     """Cut the figure out and frame it with the sticker bands on alpha 0.
 
     Same silhouette authority as `clean_layers`. The figure gets a
@@ -1163,7 +1116,7 @@ def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
             px.astype(float), figure, soft / 255.0, outlines)
         return _transparent_over_bands(
             drawn, figure, coverage, light, "-matted", outlines, figure_colour,
-            stroke_shadow, brush_texture)
+            stroke_shadow)
     band = int(max(height, width) * delivery_style.MATTE_EDGE_BAND_PCT / 100)
     soft = fill_unkeyed_holes(px.astype(float), soft)
     figure = refine_matte(
@@ -1184,7 +1137,7 @@ def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
     coverage[outline_drawn] = 1.0
     return _transparent_over_bands(
         px, figure, coverage, light, "-outline" if outline_drawn.any() else "",
-        outlines, figure_colour, stroke_shadow, brush_texture)
+        outlines, figure_colour, stroke_shadow)
 
 
 def transparent(data: bytes, matte: bytes, light: str | None = None,
@@ -1198,13 +1151,11 @@ def _transparent_over_bands(px: np.ndarray, figure: np.ndarray,
                             coverage: np.ndarray, light: str | None,
                             suffix: str, outlines,
                             figure_colour: FigureColour | None = None,
-                            stroke_shadow: str | None = None,
-                            brush_texture: str | None = None) -> Layers:
+                            stroke_shadow: str | None = None) -> Layers:
     if figure_colour is not None:
         px = figure_colour(px.astype(float), coverage)
     height, width = px.shape[:2]
-    alphas, colours = band_layers(figure, outlines, light, stroke_shadow,
-                                  brush_texture)
+    alphas, colours = band_layers(figure, outlines, light, stroke_shadow)
     band_alpha = np.clip(sum(alphas, np.zeros(figure.shape)), 0.0, 1.0)
     band_rgb = _bands_over(alphas, colours, np.zeros(px.shape))
     band_rgb = band_rgb / np.maximum(band_alpha, 1e-6)[..., None]
@@ -1221,7 +1172,7 @@ def _transparent_over_bands(px: np.ndarray, figure: np.ndarray,
            + _cut_tag_suffix() + suffix)
     return Layers(rgba, px.astype(float), coverage, np.clip(band_rgb, 0, 255),
                   band_alpha, None, tag + _light_tag_suffix(light)
-                  + _stroke_shadow_tag_suffix(light, stroke_shadow, brush_texture))
+                  + _stroke_shadow_tag_suffix(light, stroke_shadow))
 
 
 def _rgba(colour: np.ndarray, alpha: np.ndarray) -> np.ndarray:
@@ -1236,8 +1187,7 @@ def deliver_pngs(data: bytes, matte: bytes, *, keep_scene: bool = False,
                  outlines=None, silhouette: bytes | None = None,
                  figure_colour: FigureColour | None = None,
                  backdrop_palette: BackdropPalette = BACKDROP_PALETTE,
-                 stroke_shadow: str | None = None,
-                 brush_texture: str | None = None
+                 stroke_shadow: str | None = None
                  ) -> tuple[bytes, bytes, bytes, bytes | None, str]:
     """The delivered picture and its `figure`, `outline` and `backdrop`
     layers as PNGs, and its tag. A kept scene is its own backdrop with the
@@ -1251,13 +1201,13 @@ def deliver_pngs(data: bytes, matte: bytes, *, keep_scene: bool = False,
                 _png(empty, "RGBA"), _png(scene_rgb, "RGB"), "scene")
     if transparent:
         layers = transparent_layers(data, matte, light, matted, outlines,
-                                    silhouette, figure_colour, stroke_shadow, brush_texture)
+                                    silhouette, figure_colour, stroke_shadow)
         picture = _png(layers.picture, "RGBA")
         backdrop_png = None
     else:
         layers = clean_layers(data, matte, light, backdrop, scene, light_from,
                               matted, outlines, silhouette, figure_colour,
-                              backdrop_palette, stroke_shadow, brush_texture)
+                              backdrop_palette, stroke_shadow)
         picture = _png(np.clip(layers.picture, 0, 255).astype(np.uint8), "RGB")
         backdrop_png = _png(np.clip(np.rint(layers.backdrop), 0, 255)
                             .astype(np.uint8), "RGB")
