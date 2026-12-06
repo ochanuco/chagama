@@ -70,7 +70,7 @@ civitai_version = 3335132 # v2.3_2.9B_Turbo
 [[model]]
 dest = "diffusion_models/silvermoon-v2.3.safetensors"
 civitai_model = 2639339
-civitai_version = 3335123 # v2.3_2.9B Anima
+civitai_version = 3335132 # v2.3_2.9B_Turbo
 
 # Anima Turbo by circlestone-labs, tried per request with render.model.
 [[model]]
