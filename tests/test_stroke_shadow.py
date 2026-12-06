@@ -42,6 +42,17 @@ def test_offset_leaves_a_gap_to_the_band():
     assert alphas[-1][ring].max() < 0.5
 
 
+def test_offset_band_thins_toward_the_light():
+    figure = _disc(600)
+    alphas, _ = delivery.band_layers(figure, None, "n", "offset")
+    band = alphas[len(delivery_style.OUTLINES) - 1][:, 290:310] >= 0.5
+    rows = np.nonzero(band.any(axis=1))[0]
+    top = rows[rows < 300].size
+    bottom = rows[rows > 300].size
+    assert top > 0
+    assert bottom > 2 * top
+
+
 def test_stroke_shadow_needs_a_light_direction():
     figure = _disc()
     alphas, _ = delivery.band_layers(figure, None, "even", "deep")

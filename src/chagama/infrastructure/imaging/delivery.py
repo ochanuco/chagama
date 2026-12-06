@@ -751,6 +751,13 @@ def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
     inner = figure.copy()
     for alpha in alphas[:-1]:
         inner |= alpha >= 0.5
+    eps = delivery_style.STROKE_CUT_EPS_PCT
+    if stroke_shadow == "offset":
+        band = _extruded_region(
+            inner, band_w * delivery_style.STROKE_SHADOW_OFFSET_THIN,
+            band_w * delivery_style.STROKE_SHADOW_OFFSET_THICK, light_vec)
+        band = _polygon_coverage(band, eps) if eps > 0 else band.astype(float)
+        alphas[-1] = np.where(figure, 0.0, band)
     outer = inner | (alphas[-1] >= 0.5)
     length = band_w * (delivery_style.STROKE_LIGHT_THICK
                        - delivery_style.STROKE_LIGHT_THIN)
@@ -767,7 +774,6 @@ def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
         region = _extruded_region(
             inner, band_w * delivery_style.STROKE_LIGHT_THIN,
             band_w * delivery_style.STROKE_LIGHT_THICK, light_vec)
-    eps = delivery_style.STROKE_CUT_EPS_PCT
     coverage = _polygon_coverage(region, eps) if eps > 0 else region.astype(float)
     shadow = np.where(figure, 0.0, coverage
                       * (1 - np.clip(sum(alphas), 0.0, 1.0)))
