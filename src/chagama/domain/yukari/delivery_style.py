@@ -49,6 +49,10 @@ STROKE_SHADOW_COLOUR = "#4f3d58"
 # `offset`: the clear gap between the band and its detached shadow, in
 # outermost band widths.
 STROKE_SHADOW_GAP = 0.5
+# `offset`: the band's own width on the side facing the light / opposite it,
+# in its uniform widths; its detached shadow lies outside the thick side.
+STROKE_SHADOW_OFFSET_THIN = 0.4
+STROKE_SHADOW_OFFSET_THICK = 2.0
 # `hatch` / `halftone` pitch and ink share, as a percent of the longest side.
 STROKE_SHADOW_HATCH_PITCH = 0.36
 STROKE_SHADOW_HATCH_INK = 0.45
