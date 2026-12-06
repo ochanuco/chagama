@@ -423,6 +423,7 @@ class ExecuteTest(unittest.TestCase):
                 "generation_ids": ["g2"],
                 "resolved_options": {"transparent": True,
                                      "outlines": DEFAULT_OUTLINES,
+                                     "outline_style": "extruded",
                                      "saturation": 1.0}})
             generation_id, deliver_services, kwargs = calls[0]
             self.assertEqual(generation_id, "gen-1")

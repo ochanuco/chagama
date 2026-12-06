@@ -26,7 +26,7 @@ from chagama.domain.yukari import delivery_style as d
 BASELINE = Path(__file__).resolve().parent.parent / "assets/delivery-fingerprint.json"
 
 # Bump when a field is added/removed below -- a schema change must move the hash too.
-FINGERPRINT_SCHEMA = 10
+FINGERPRINT_SCHEMA = 11
 
 
 def delivery_fingerprint() -> str:
@@ -43,6 +43,8 @@ def delivery_fingerprint() -> str:
                                  "rim": dict(sorted(entry.frame_rim.items()))}
                           for name, entry in RECIPES.items()},
         "deliver_saturation": d.DELIVER_DEFAULTS["saturation"],
+        "deliver_outline_style": d.DELIVER_DEFAULTS["outline_style"],
+        "extruded_outline": dict(sorted(d.EXTRUDED_OUTLINE.items())),
         "sat_band": list(d.SAT_BAND),
         "bg_sat_max": d.BG_SAT_MAX,
         "figure_midtone_v": d.FIGURE_MIDTONE_V,

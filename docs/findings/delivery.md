@@ -31,22 +31,21 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   `deliver` of it draws the bands at that strength from the drawing's cut.
   On a delivery made with `saturation: 0` the request compresses both
   layers, and it refuses one already compressed. `[Anima]`
-- The bands are a list (`OUTLINES` for yukari, the `outlines` deliver option),
-  innermost first: a white band at 0.8% of the longest side, then the `#7e6988` rim at
-  1.04%, each polygonised (Douglas–Peucker, eps 0.5%) for a hand-cut look.
-  `#7e6988` is what the curve makes of the earlier `#885b80` rim (measured
-  on 0yansg's outline layer, 89k flat pixels), so a delivery looks as one
-  delivered and then saturated did. The white band stays `#ffffff` under the
-  curve. The `deep` backdrop motifs still mix the uncompressed `#885b80`.
-  0.8 was picked over 0.2 and 0.4 on a raw drawn without a white outline
-  (5e5p2h against fjci20 / ocym2i). The innermost band also runs under the
-  figure's own edge pixels, so a soft edge blends into the band, not the
-  backdrop. The prompt no longer draws `(white outline:1.3)`: ViTMatte keeps
-  a drawn outline as figure, so it only stacked on the computed band. `[Anima]`
-- Light-direction shading on the outermost band, 8 directions; the drop
-  shadow falls straight away from the light in that band's shape, the same
-  way it is extruded. `stroke_light` `even` is a uniform band; no bands
-  (`outlines: []`) is no shadow, and no rim but on a transparent figure drawn on white. `[all]` (a6 §Hand-cut sticker rim)
+- The default style is `extruded` (`EXTRUDED_OUTLINE`): with a light
+  direction, a white band 0.24% of the longest side all round, then the
+  recipe's rim colour at 2.29%, 0.3 of that facing the light and on the sides
+  parallel to it, pushed 1.7 of it away from the light. Lines in the rim's
+  own ink mark the far edge against the shadow, the walls from the white's
+  corners turning 30 degrees or more (`#6e5a77` for yukari), and the white's
+  far edge (`#4f3d58`); another rim colour scales both per channel (akari
+  `#a96131` / `#7a4224`). The shadow runs three rim widths away from the
+  light, from 0.4 black fading to none, and stage casts no second one. A
+  request that names `outlines` is `flat` unless it says otherwise: the rows
+  as given (yukari's white 0.8% and `#7e6988` 1.04%, eps 0.5% hand-cut), and
+  `stroke_light` `even` draws those too. `#7e6988` is what the curve makes of
+  the earlier `#885b80` rim (0yansg's outline layer). The innermost band runs
+  under the figure's edge pixels; the prompt draws no `(white outline:1.3)`,
+  as ViTMatte kept a drawn outline as figure. `[Anima]` (a6 §Hand-cut sticker rim)
 - Renders are on white: on green, hires's rim is darkened key no cut tells
   from ink (cutting it whitened lines). On white the drawing is used as
   drawn out to the white band's edge; BiRefNet-general's matte only places

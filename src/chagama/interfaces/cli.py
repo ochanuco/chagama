@@ -51,6 +51,7 @@ from ..domain.yukari.delivery_style import (
     PHOTO_HEIGHT,
     STROKE_CHOICES,
     STROKE_SHADOWS,
+    OUTLINE_STYLES,
     STROKE_LIGHTS,
     Light,
 )
@@ -291,6 +292,10 @@ def parser() -> argparse.ArgumentParser:
         "--stroke-light", choices=STROKE_CHOICES,
         help="light direction the outermost outline is shaded from, 'even' "
              "for a uniform one")
+    deliver_parser.add_argument(
+        "--outline-style", choices=OUTLINE_STYLES,
+        help="extruded (the default without --outline): white all round, the "
+             "outer band pushed away from the light; flat: the bands as given")
     deliver_parser.add_argument(
         "--stroke-shadow", choices=STROKE_SHADOWS,
         help="how the outermost outline's extrusion away from the light is "
@@ -616,6 +621,8 @@ def main(argv: list[str] | None = None) -> None:
                if args.stroke_light is not None else {}),
             **({"stroke_shadow": args.stroke_shadow}
                if args.stroke_shadow is not None else {}),
+            **({"outline_style": args.outline_style}
+               if args.outline_style is not None else {}),
             **({"outlines": outlines} if outlines is not None else {}),
             **({"light": {"scene": light.scene, "from": light.direction}}
                if light is not None else {}),

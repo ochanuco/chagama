@@ -33,8 +33,9 @@ the exact prompt can be inspected with `get_catalog_pose` on the MCP or
 2. **Deliver cuts and decorates the raw pick.** `deliver` cuts a matte,
    composites the backdrop and the outline bands
    onto the Anima pick itself -- no redraw. The raw is drawn on white; the
-   matte only places the bands (`outlines`: a white band, then the purple
-   stroke), and inside the white band the drawing is used as drawn. It is the recipe default
+   matte only places the bands (`outline_style` `extruded`: a thin white band,
+   then the purple stroke pushed away from the light with inked edges and a
+   fading shadow), and inside the white band the drawing is used as drawn. It is the recipe default
    (`yukari/delivery_style.py`): the WebUI button and an
    option-less `deliver_generation` both deliver this way.
 
