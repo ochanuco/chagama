@@ -38,7 +38,8 @@ STROKE_CUT_EPS_PCT = 0.5
 # meets the white and the shadow, and a shadow fading along its throw.
 # `flat` draws the `outlines` rows as given.
 OUTLINE_STYLES = ("extruded", "flat")
-# Widths in percent of the longest side; `near` / `far`, the outer band
+# Widths in percent of the longest side; `white_width` widens the first
+# row's white uniformly all round; `near` / `far`, the outer band
 # facing / away from the light, and `shadow_reach` in outer widths. `edge` /
 # `crease` ink OUTLINES[-1]; another outer colour scales per channel.
 EXTRUDED_OUTLINE = {

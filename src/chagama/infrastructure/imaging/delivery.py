@@ -655,11 +655,12 @@ def extrudes(outlines, light: str | None, outline_style: str | None) -> bool:
 
 
 def extruded_bands(outlines) -> list[dict]:
-    """The two bands `extruded` draws: the first row's colour as the white,
-    the last row's as the outer band, at `EXTRUDED_OUTLINE`'s widths."""
+    """The two bands `extruded` draws: the first row as the white, widened
+    by `white_width`, and the last row's colour as the outer band."""
     bands = _outlines(outlines)
     style = delivery_style.EXTRUDED_OUTLINE
-    return [{"color": bands[0]["color"], "width": style["white_width"]},
+    return [{"color": bands[0]["color"],
+             "width": float(bands[0]["width"]) + style["white_width"]},
             {"color": bands[-1]["color"], "width": style["outer_width"]}]
 
 
@@ -720,9 +721,11 @@ def _extruded_layers(figure: np.ndarray, outlines, light: str
     outer_w = style["outer_width"] * unit
     line_w = style["line_width"] * unit
 
-    white_a = _shadow_coverage(
-        ndimage.distance_transform_edt(~figure) <= white_w, eps)
-    white = figure | (white_a >= 0.5)
+    [paper] = band_alphas(figure, _outlines(outlines)[:1])
+    inner = figure | (paper >= 0.5)
+    white_a = np.maximum(paper, _shadow_coverage(
+        ndimage.distance_transform_edt(~inner) <= white_w, eps))
+    white = inner | (white_a >= 0.5)
     outer_a = _shadow_coverage(_extruded_region(
         white, outer_w * style["near"], outer_w * style["far"], light_vec), eps)
     region = white | (outer_a >= 0.5)
@@ -964,10 +967,9 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
         window, iterations=delivery_style.FRAME_WINDOW_EDGE_PX)
     raw = px
     extruded = extrudes(outlines, light, outline_style)
-    drawn_bands = extruded_bands(outlines) if extruded else outlines
     if matted:
         outline_drawn = np.zeros(figure.shape, dtype=bool)
-        px, coverage = _drawn_on_white(px, figure, soft / 255.0, drawn_bands)
+        px, coverage = _drawn_on_white(px, figure, soft / 255.0, outlines)
     else:
         outline_drawn = drawn_outline(px, figure, band, key, inner)
         local = local_backdrop(px, figure, band, region=window)
@@ -996,7 +998,8 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
         coverage = np.where(window, coverage, 0.0)
 
     keyed = not matted and _key_excess(key) >= delivery_style.KEY_DESPILL_MIN_EXCESS
-    tag = ("clean-" + _bands_tag(height, width, drawn_bands)
+    tag = ("clean-" + _bands_tag(height, width,
+                                 extruded_bands(outlines) if extruded else outlines)
            + ("-extruded" if extruded else "")
            + _backdrop_tag_suffix(backdrop) + _cut_tag_suffix()
            + ("-key" if keyed else "") + ("-matted" if matted else "")
@@ -1062,10 +1065,8 @@ def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
         figure = _matted_figure(soft, silhouette)
         if outlines is not None and not list(outlines) and _on_white(px):
             outlines, light = [delivery_style.WHITE_LAYER_BAND], None
-        drawn_bands = (extruded_bands(outlines)
-                       if extrudes(outlines, light, outline_style) else outlines)
         drawn, coverage = _drawn_on_white(
-            px.astype(float), figure, soft / 255.0, drawn_bands)
+            px.astype(float), figure, soft / 255.0, outlines)
         return _transparent_over_bands(
             drawn, figure, coverage, light, "-matted", outlines, figure_colour,
             outline_style)
