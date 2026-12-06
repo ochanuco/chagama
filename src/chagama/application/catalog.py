@@ -69,9 +69,6 @@ from ..domain.yukari.delivery_style import (
     SATURATION_STRENGTH,
     STROKE_CHOICES,
     STROKE_LIGHTS,
-    STROKE_SHADOWS,
-    DARK_BAND,
-    BAND_LEAN,
     BackdropPalette,
 )
 from ..infrastructure.imaging import backdrops as backdrop_patterns
@@ -166,12 +163,9 @@ def _recipe(recipe_name: str, entry: RecipeEntry) -> dict:
                          if key != "outlines"},
             "outlines": {"default": deliver_outlines(recipe_name),
                          "max_count": OUTLINES_MAX,
-                         "max_width": OUTLINE_WIDTH_MAX_PCT,
-                         "dark_band": dict(DARK_BAND),
-                         "lean": BAND_LEAN},
+                         "max_width": OUTLINE_WIDTH_MAX_PCT},
             "outline_style": list(OUTLINE_STYLES),
             "stroke_light": list(STROKE_CHOICES),
-            "stroke_shadow": list(STROKE_SHADOWS),
             "saturation": {**SATURATION_STRENGTH,
                            "help": "the figure's saturation compressed on repin's curve "
                                    "before the outlines are drawn; the outlines keep "

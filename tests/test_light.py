@@ -144,7 +144,7 @@ class SceneDeliveryTest(unittest.TestCase):
         neutral = sticker(px, figure, coverage, backdrop, "nw", shadow=True)
         moon = sticker(px, figure, coverage, backdrop, "nw", shadow=True,
                        scene="moon")
-        bands = sum(band_alphas(figure, light="nw"))
+        bands = sum(band_alphas(figure))
         shadow = (neutral != without).any(axis=2) & (bands == 0)
         self.assertTrue(shadow.any())
         self.assertTrue(np.allclose(neutral[shadow][:, 0], neutral[shadow][:, 2]))

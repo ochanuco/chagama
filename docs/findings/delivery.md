@@ -41,8 +41,9 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   `#a96131` / `#7a4224`). The shadow runs three rim widths away from the
   light, from 0.4 black fading to none, and stage casts no second one. A
   request that names `outlines` is `flat` unless it says otherwise: the rows
-  as given (yukari's white 0.8% and `#7e6988` 1.04%, eps 0.5% hand-cut), and
-  `stroke_light` `even` draws those too. `#7e6988` is what the curve makes of
+  as given (yukari's white 0.8% and `#7e6988` 1.04%, eps 0.5% hand-cut), the
+  same width all round whatever the light, and `stroke_light` `even` draws
+  those too. `#7e6988` is what the curve makes of
   the earlier `#885b80` rim (0yansg's outline layer). The innermost band runs
   under the figure's edge pixels; the prompt draws no `(white outline:1.3)`,
   as ViTMatte kept a drawn outline as figure. `[Anima]` (a6 §Hand-cut sticker rim)

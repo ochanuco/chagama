@@ -96,19 +96,18 @@ outlines. `photo` is the older one-step stage-and-blur.
   `layer-outline`, so stage adds none. `flat`, the default once `outlines` is
   given, draws the rows as given: `{"color": "#rrggbb", "width": w}`, `w` a
   percent of the longest side, 0 < w <= 5, at most 6, innermost first, each
-  from the previous band's outer edge; a row's `lean` (0..1) shifts it that
-  share away from the light. `[]` is no bands and no shadow in either style.
+  from the previous band's outer edge, the same width all round. `[]` is no
+  bands and no shadow in either style.
 - `saturation` 0..1 (default 1) compresses the cut figure on the `REPIN_*`
   curve before the bands are drawn, so the bands keep the `outlines` colours
   exactly; it is recorded when above 0, and a `keep_scene` delivery is never compressed.
 - `stroke_light` is a light direction (`n` .. `nw`) or `even` (`null`): `even`
-  draws the recipe's rows flat. Under `flat` a direction shades and extrudes the
-  outermost band and throws the drop shadow away from the light. `light.scene`
+  draws the recipe's rows flat. Under `flat` a direction throws the drop shadow
+  away from the light on an opaque delivery. `light.scene`
   (`sunset` or `moon`) tints and brightens the backdrop toward the light and casts
   the sticker shadow in the scene's colour, both from `light.from`; an absent
   `stroke_light` follows `from`, and a different direction is an error. Transparent
   and `keep_scene` deliveries take the lit figure without the backdrop tint.
-- `stroke_shadow` (`flat` only) puts the bands' shadow, styles in the catalog, into `layer-outline`.
 - Dial words (`"keep"`, `"on"`, …) are accepted wherever a number is. The
   row's result carries `resolved_options` with what actually ran.
 - The cut is stored on the source Generation: `alpha` (ViTMatte alpha),

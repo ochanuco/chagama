@@ -17,6 +17,7 @@ from chagama.domain.yukari import delivery_style
 from chagama.infrastructure.imaging.delivery import (
     background_mask,
     band_alphas,
+    band_layers,
     clean_background,
     cut_figure,
     deliver_pngs,
@@ -664,39 +665,6 @@ class DeliveryTest(unittest.TestCase):
         figure[(yy - cy) ** 2 + (xx - cx) ** 2 <= radius ** 2] = True
         return figure, cy, cx, radius
 
-    def test_band_alphas_light_thins_the_purple_band_toward_the_light(self):
-        figure, cy, cx, radius = self._disc_figure()
-        [purple] = band_alphas(figure, light="ne")
-        r = 2 ** -0.5
-        steps = np.arange(0, 40)
-
-        def band_width(dx, dy):
-            ys = np.clip((cy + (radius + steps) * dy).round().astype(int), 0, 199)
-            xs = np.clip((cx + (radius + steps) * dx).round().astype(int), 0, 199)
-            return purple[ys, xs].sum()
-
-        thin_side = band_width(r, -r)    # toward the ne light
-        thick_side = band_width(-r, r)   # away from it, sw
-        self.assertGreater(thick_side, thin_side * 2)
-
-    def test_band_alphas_extrusion_widths_match_thin_and_thick_multiples(self):
-        figure, cy, cx, radius = self._disc_figure(size=400, radius=80)
-        purple_w = 400 * PURPLE_WIDTH_PCT / 100
-        [purple] = band_alphas(figure, light="n")
-        visible_purple = purple >= 0.5
-        column = int(cx)
-        above = visible_purple[:int(cy) - radius, column]
-        below = visible_purple[int(cy) + radius:, column]
-
-        def run_length(covered: np.ndarray) -> int:
-            indices = np.nonzero(covered)[0]
-            return 0 if indices.size == 0 else int(indices.max() - indices.min() + 1)
-
-        above_width = run_length(above)   # toward the "n" light: thin
-        below_width = run_length(below)   # away from it: thick
-        self.assertLess(abs(above_width - purple_w * delivery_style.STROKE_LIGHT_THIN), 2)
-        self.assertLess(abs(below_width - purple_w * delivery_style.STROKE_LIGHT_THICK), 2)
-
     def test_band_alphas_antialiases_the_purple_edge_on_a_diagonal(self):
         # The rows around a disc's own 45-degree point are the worst case for
         # staircasing. Ramping off the raw distance transform inherits the
@@ -736,7 +704,7 @@ class DeliveryTest(unittest.TestCase):
         figure = np.zeros((200, 200), dtype=bool)
         figure[60:140, 60:140] = True
         for eps in (None, 0.0):
-            self.assertEqual(band_alphas(figure, [], light="n", eps_pct=eps), [])
+            self.assertEqual(band_alphas(figure, [], eps_pct=eps), [])
 
     def test_clean_background_matted_blends_a_soft_edge_with_the_stroke(self):
         size = 200
@@ -774,27 +742,13 @@ class DeliveryTest(unittest.TestCase):
         self.assertIn("-matted", tag)
         self.assertNotIn("-key", tag)
 
-    def test_band_alphas_without_light_matches_omitting_the_argument(self):
+    def test_band_layers_unknown_light_key_raises(self):
         figure, *_ = self._disc_figure()
-        for a, b in zip(band_alphas(figure, WHITE_PURPLE),
-                        band_alphas(figure, WHITE_PURPLE, light=None)):
-            np.testing.assert_array_equal(a, b)
-
-    def test_band_alphas_even_matches_no_light(self):
-        figure, *_ = self._disc_figure()
-        for a, b in zip(band_alphas(figure, WHITE_PURPLE, light=None),
-                        band_alphas(figure, WHITE_PURPLE, light="even")):
-            np.testing.assert_array_equal(a, b)
-
-    def test_band_alphas_none_is_no_longer_a_light(self):
-        figure, *_ = self._disc_figure()
-        with self.assertRaises(ValueError):
-            band_alphas(figure, light="none")
-
-    def test_band_alphas_unknown_light_key_raises(self):
-        figure, *_ = self._disc_figure()
+        for light in ("north", "none"):
+            with self.subTest(light=light), self.assertRaises(ValueError):
+                band_layers(figure, light=light)
         with self.assertRaises(ValueError) as context:
-            band_alphas(figure, light="north")
+            band_layers(figure, light="north")
         message = str(context.exception)
         for key in ("n", "ne", "e", "se", "s", "sw", "w", "nw"):
             self.assertIn(repr(key), message)
@@ -1049,9 +1003,9 @@ class DeliveryTest(unittest.TestCase):
         backdrop_rgb = np.full((size, size, 3), 200.0)
         return pixels, figure, coverage, backdrop_rgb, centre, half
 
-    # Just past the thick (away-from-light) band's own reach, where only the
-    # shadow's shift -- not the band itself -- can still darken a pixel.
-    _SHADOW_ROWS = slice(8, 12)
+    # Just past the bands' own reach, where only the shadow's shift -- not a
+    # band itself -- can still darken a pixel.
+    _SHADOW_ROWS = slice(5, 8)
 
     def test_sticker_light_darkens_the_backdrop_away_from_the_light(self):
         pixels, figure, coverage, backdrop_rgb, centre, half = self._sticker_inputs()
@@ -1146,27 +1100,19 @@ class OutlinesTest(unittest.TestCase):
         image, matte_png = png(px), png(soft)
         figure = soft >= 128
         rendered = {
-            "clean_n": clean_background(image, matte_png, light="n", backdrop="dots",
-                                        matted=True, outlines=PURPLE_ONLY)[0],
             "clean_even": clean_background(image, matte_png, light="even",
                                            backdrop="#c7e5e9", matted=True,
                                            outlines=PURPLE_ONLY)[0],
-            "clean_moon": clean_background(image, matte_png, light="se", backdrop="dots",
-                                           scene="moon", light_from="se", matted=True,
-                                           outlines=PURPLE_ONLY)[0],
-            "transparent_n": transparent(image, matte_png, light="n", matted=True,
-                                         outlines=PURPLE_ONLY)[0],
             "transparent_even": transparent(image, matte_png, light="even", matted=True,
                                             outlines=PURPLE_ONLY)[0],
         }
         for name, data in rendered.items():
             with self.subTest(name=name):
                 np.testing.assert_array_equal(decode(data), golden[name])
-        for light in ("even", "n"):
-            for eps in (None, 0.0):
-                with self.subTest(light=light, eps=eps):
-                    [purple] = band_alphas(figure, PURPLE_ONLY, light, eps)
-                    np.testing.assert_allclose(purple, golden[f"bands_{light}_{eps}"], rtol=0, atol=1e-12)
+        for eps in (None, 0.0):
+            with self.subTest(eps=eps):
+                [purple] = band_alphas(figure, PURPLE_ONLY, eps)
+                np.testing.assert_allclose(purple, golden[f"bands_even_{eps}"], rtol=0, atol=1e-12)
 
     def test_two_bands_put_the_white_inside_the_purple(self):
         figure = self.square()
@@ -1189,7 +1135,7 @@ class OutlinesTest(unittest.TestCase):
         figure = self.square()
         three = [{"color": "#ff0000", "width": 1.0}, {"color": "#00ff00", "width": 1.0},
                  {"color": "#0000ff", "width": 1.0}]
-        alphas = band_alphas(figure, three, light="even", eps_pct=0)
+        alphas = band_alphas(figure, three, eps_pct=0)
         self.assertEqual(len(alphas), 3)
         composite = sticker(np.zeros((200, 200, 3)), figure, figure.astype(float),
                             (255, 255, 255), "even", outlines=three)
@@ -1230,13 +1176,6 @@ class OutlinesTest(unittest.TestCase):
         keyed[300:700, 300:700] = (60, 40, 70)
         bare = decode(transparent(png(keyed), png(soft), matted=True, outlines=[])[0])
         self.assertEqual(bare[500, 701, 3], 0)
-
-    def test_the_light_extrudes_only_the_outermost_band(self):
-        figure = self.square(400)
-        even = band_alphas(figure, WHITE_PURPLE, light="even")
-        lit = band_alphas(figure, WHITE_PURPLE, light="n")
-        np.testing.assert_array_equal(even[0], lit[0])
-        self.assertGreater((lit[1] >= 0.5).sum(), (even[1] >= 0.5).sum())
 
     def test_no_bands_frame_nothing_and_throw_no_shadow(self):
         figure = self.square()

@@ -45,7 +45,6 @@ from ..domain.yukari.delivery_style import (
     OUTLINE_STYLES,
     STROKE_CHOICES,
     STROKE_LIGHTS,
-    STROKE_SHADOWS,
     Light,
 )
 from ..domain.recipes import deliver_outlines, frame_bands
@@ -56,7 +55,7 @@ from .picture_source import stroke_light_conflict
 from .redraw import HIRES_DENOISE
 
 _KNOWN_DELIVER_OPTIONS = frozenset({
-    "keep_scene", "transparent", "backdrop", "stroke_light", "stroke_shadow", "outlines",
+    "keep_scene", "transparent", "backdrop", "stroke_light", "outlines",
     "outline_style", "light",
     "see_through", "saturation", "magenta",
 })
@@ -101,26 +100,14 @@ def _outlines_argument(value: object, *, key: str = "outlines") -> list[dict] | 
     parsed = []
     for index, outline in enumerate(value):
         where = f"{key}[{index}]"
-        if not isinstance(outline, Mapping) or set(outline) - {"side", "lean"} != {"color", "width"}:
-            raise ValueError(
-                f"{where} must be {{\"color\", \"width\"[, \"lean\"]}}, got {outline!r}")
+        if not isinstance(outline, Mapping) or set(outline) != {"color", "width"}:
+            raise ValueError(f"{where} must be {{\"color\", \"width\"}}, got {outline!r}")
         width = _number(outline["width"], key=f"{where}.width")
         if not (0 < width <= OUTLINE_WIDTH_MAX_PCT):
             raise ValueError(
                 f"{where}.width must be > 0 and <= {OUTLINE_WIDTH_MAX_PCT:g}, got {width!r}")
         band = {"color": _hex_colour(outline["color"], key=f"{where}.color"),
                 "width": width}
-        if "lean" in outline:
-            lean = _number(outline["lean"], key=f"{where}.lean")
-            if not 0 <= lean < 1:
-                raise ValueError(f"{where}.lean must be >= 0 and < 1, got {lean!r}")
-            band["lean"] = lean
-        if "side" in outline:
-            if outline["side"] != "away":
-                raise ValueError(f"{where}.side must be \"away\", got {outline['side']!r}")
-            if index != len(value) - 1:
-                raise ValueError(f"{where}.side \"away\" is only for the outermost band")
-            band["side"] = "away"
         parsed.append(band)
     return parsed
 
@@ -390,21 +377,6 @@ def deliver_arguments(options: Mapping) -> dict:
     if outline_style == "extruded" and outlines and len(outlines) != 2:
         raise ValueError("outline_style extruded の outlines は白と外側の 2 本だけ")
 
-    stroke_shadow = options.get("stroke_shadow")
-    if stroke_shadow is not None:
-        if stroke_shadow not in STROKE_SHADOWS:
-            valid = ", ".join(repr(key) for key in STROKE_SHADOWS)
-            raise ValueError(
-                f"stroke_shadow must be null or one of {valid}, got {stroke_shadow!r}")
-        if stroke_light is not RECIPE_DEFAULT and stroke_light not in STROKE_LIGHTS:
-            raise ValueError("stroke_shadow は stroke_light が向きのときだけ使える")
-        if outlines == []:
-            raise ValueError("stroke_shadow は outlines があるときだけ使える")
-        if keep_scene:
-            raise ValueError("stroke_shadow は keep_scene では使えない")
-        if outline_style == "extruded":
-            raise ValueError("stroke_shadow は outline_style flat のときだけ使える")
-
     see_through = options.get("see_through")
     if see_through is None:
         see_through = 1.0
@@ -427,7 +399,6 @@ def deliver_arguments(options: Mapping) -> dict:
         "outlines": outlines,
         "outline_style": outline_style,
         "light": light,
-        **({"stroke_shadow": stroke_shadow} if stroke_shadow is not None else {}),
         "saturation": 0.0 if keep_scene else saturation,
         **({"magenta": 0.0 if keep_scene else magenta}
            if magenta is not None else {}),

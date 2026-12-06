@@ -109,7 +109,6 @@ def delivery_tail(graph: dict, allocate: Callable[[], str], image_ref: list,
                   saturation: float = 0.0,
                   backdrop_palette: BackdropPalette | None = None,
                   magenta: float = 0.0,
-                  stroke_shadow: str | None = None,
                   outline_style: str | None = None) -> list:
     """Appends the composite stage onto `graph` (mutated), saving the
     delivered picture and its layers.
@@ -128,7 +127,6 @@ def delivery_tail(graph: dict, allocate: Callable[[], str], image_ref: list,
         **({"silhouette": silhouette_ref} if silhouette_ref is not None else {}),
         **({"saturation": saturation} if saturation > 0.0 else {}),
         **({"magenta": magenta} if magenta > 0.0 else {}),
-        **({"stroke_shadow": stroke_shadow} if stroke_shadow is not None else {}),
         **({"outline_style": outline_style} if outline_style is not None else {}),
         **({"backdrop_palette": json.dumps(backdrop_palette._asdict())}
            if backdrop_palette is not None else {})}}

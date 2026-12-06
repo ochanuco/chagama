@@ -15,7 +15,7 @@ def _disc() -> np.ndarray:
 
 
 def _layers(light: str = "w"):
-    return delivery.band_layers(_disc(), None, light, None, "extruded")
+    return delivery.band_layers(_disc(), None, light, "extruded")
 
 
 def _run(mask_line: np.ndarray) -> int:
@@ -34,8 +34,8 @@ def _visible(alphas, index):
 
 def test_without_a_direction_it_is_the_flat_bands():
     figure = _disc()
-    alphas, colours = delivery.band_layers(figure, None, "even", None, "extruded")
-    expected = delivery.band_alphas(figure, None, "even")
+    alphas, colours = delivery.band_layers(figure, None, "even", "extruded")
+    expected = delivery.band_alphas(figure, None)
     assert len(alphas) == len(colours) == len(expected)
     for got, want in zip(alphas, expected):
         np.testing.assert_array_equal(got, want)
@@ -43,7 +43,7 @@ def test_without_a_direction_it_is_the_flat_bands():
 
 def test_flat_is_the_rows_as_given():
     figure = _disc()
-    alphas, _ = delivery.band_layers(figure, None, "w", None, "flat")
+    alphas, _ = delivery.band_layers(figure, None, "w", "flat")
     assert len(alphas) == len(delivery_style.OUTLINES)
 
 

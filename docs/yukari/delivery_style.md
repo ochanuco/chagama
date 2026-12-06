@@ -37,12 +37,9 @@ in [`findings/delivery.md`](../findings/delivery.md).
 - Under `flat`, band widths are shares of the longest side; each band starts
   at the previous band's outer edge.
 - `STROKE_CUT_EPS_PCT = 0` reproduces the smooth ramp exactly, and
-  `band_alphas` branches on it. With `stroke_light`, the outermost band is
-  extruded away from the light first and then simplified. Inner bands are
-  never shaded.
-- The `stroke_light` drop shadow falls straight away from the light, the
-  same direction the outermost band is extruded. `even` throws none, and
-  neither does a delivery without bands.
+  `band_alphas` branches on it.
+- The `stroke_light` drop shadow falls straight away from the light. `even`
+  throws none, and neither does a delivery without bands.
 - The `stroke_light` drop shadow darkens only `clean_background`'s backdrop.
   `transparent` never draws it.
 - `STROKE_EDGE_SMOOTH` counts 2x-supersample pixels, not band widths.
