@@ -90,6 +90,17 @@ def test_brush_texture_paints_the_sweep():
     assert not np.array_equal(sweep, computed)
 
 
+def test_brush_texture_lifts_off_toward_the_tip():
+    figure = _disc(600)
+    alphas, _ = delivery.band_layers(figure, None, "n", "brush", "brush043")
+    sweep = alphas[len(delivery_style.OUTLINES)]
+    middle = sweep[:, sweep.shape[1] // 2 - 40:sweep.shape[1] // 2 + 40]
+    rows = np.nonzero(middle.mean(axis=1) > 0.01)[0]
+    top, bottom = rows.min(), rows.max()
+    quarter = (bottom - top) // 4
+    assert middle[bottom - quarter:bottom + 1].mean() < middle[top:top + quarter].mean()
+
+
 def test_unknown_brush_texture_is_rejected():
     with pytest.raises(ValueError):
         delivery.band_layers(_disc(), None, "n", "brush", "brush999")

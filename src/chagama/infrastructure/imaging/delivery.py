@@ -752,20 +752,21 @@ def _brush_strip(name: str) -> np.ndarray:
 def _textured_sweep(shape: tuple[int, int], along: np.ndarray,
                     light: tuple[float, float], length: float,
                     name: str) -> np.ndarray:
-    """The brush strip `name` run along the outline, its width spanning the
-    extrusion away from `light`; copies follow one another along the
-    outline, every other one reversed so press meets press at the seams."""
+    """The brush strip `name` swept away from `light`: pressed at the band,
+    lifting off at the extrusion's tip; copies sit side by side along the
+    outline, every other one flipped so their edges meet at the seams."""
     strip = _brush_strip(name)
     strip_h, strip_w = strip.shape
     height, width = shape
     yy, xx = np.mgrid[0:height, 0:width].astype(float)
     across = xx * light[1] - yy * light[0]
-    run = max(length * strip_w / strip_h, 1.0)
-    copy = np.floor(across / run)
-    u = across / run - copy
-    u = np.where(copy % 2 == 1, 1.0 - u, u)
-    rows = np.clip(along, 0.0, 1.0) * (strip_h - 1)
-    cols = u * (strip_w - 1)
+    breadth = max(length * strip_h / strip_w
+                  * delivery_style.STROKE_SHADOW_BRUSH_BREADTH, 1.0)
+    copy = np.floor(across / breadth)
+    v = across / breadth - copy
+    v = np.where(copy % 2 == 1, 1.0 - v, v)
+    rows = v * (strip_h - 1)
+    cols = np.clip(along, 0.0, 1.0) * (strip_w - 1)
     return ndimage.map_coordinates(strip, [rows, cols], order=1, mode="nearest")
 
 
