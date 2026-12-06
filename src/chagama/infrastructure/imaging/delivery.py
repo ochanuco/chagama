@@ -705,32 +705,29 @@ def _fading_dots(shape: tuple[int, int], along: np.ndarray) -> np.ndarray:
 
 def _brush_streaks(shape: tuple[int, int], along: np.ndarray,
                    light: tuple[float, float]) -> np.ndarray:
-    """A brush-pen stroke swept away from `light`: its solid reach swells
-    and thins along the outline like pen pressure, and runs out past it in
-    dry-brush streaks that each thin to a point."""
+    """A dry-brush sweep away from `light`: solid near the band, then
+    streaks along the sweep that each give out at their own reach."""
     height, width = shape
-    longest = max(height, width)
-    pitch = longest * delivery_style.STROKE_SHADOW_BRUSH_PITCH / 100
+    pitch = max(height, width) * delivery_style.STROKE_SHADOW_BRUSH_PITCH / 100
     yy, xx = np.mgrid[0:height, 0:width].astype(float)
     across = (xx * light[1] - yy * light[0]) / pitch
     index = np.floor(across).astype(int)
     index -= index.min()
     count = index.max() + 1
     rng = np.random.default_rng(delivery_style.STROKE_SHADOW_BRUSH_SEED)
-    swell = longest * delivery_style.STROKE_SHADOW_BRUSH_SWELL / 100 / pitch
-    pressure = ndimage.gaussian_filter1d(rng.normal(size=count), swell)
-    pressure = (pressure - pressure.min()) / max(np.ptp(pressure), 1e-6)
-    core = pressure ** delivery_style.STROKE_SHADOW_BRUSH_SHARPEN
-    core = np.clip(core + rng.normal(0.0, 0.02, count), 0.0, 1.0)
-    tail = core + delivery_style.STROKE_SHADOW_BRUSH_TAIL * core * rng.uniform(
-        0.2, 1.0, count)
+    clumps = ndimage.gaussian_filter1d(rng.normal(size=count), 5.0)
+    clumps = (clumps - clumps.min()) / max(np.ptp(clumps), 1e-6)
+    share = np.clip(0.7 * clumps + 0.3 * rng.uniform(size=count), 0.0, 1.0)
+    low, high = delivery_style.STROKE_SHADOW_BRUSH_REACH
+    reach = low + (high - low) * share
     ink = rng.uniform(*delivery_style.STROKE_SHADOW_BRUSH_INK, count)
-    start, end = core[index], tail[index]
-    thinning = np.clip((end - along) / np.maximum(end - start, 1e-6), 0.0, 1.0)
+    solid = delivery_style.STROKE_SHADOW_BRUSH_SOLID
+    end = reach[index]
+    thinning = np.clip((end - along) / np.maximum(end - solid, 1e-6), 0.0, 1.0)
     distance = np.abs(across - np.floor(across) - 0.5) * pitch
     half = ink[index] * pitch * np.sqrt(thinning) / 2
     streak = np.clip(half - distance + 0.5, 0.0, 1.0) * (thinning > 0)
-    return np.where(along <= start, 1.0, streak)
+    return np.where(along <= solid, 1.0, streak)
 
 
 def _shadow_pattern(shape: tuple[int, int], style: str,
