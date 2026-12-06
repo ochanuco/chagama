@@ -99,14 +99,22 @@ def _outlines_argument(value: object, *, key: str = "outlines") -> list[dict] | 
     parsed = []
     for index, outline in enumerate(value):
         where = f"{key}[{index}]"
-        if not isinstance(outline, Mapping) or set(outline) != {"color", "width"}:
-            raise ValueError(f"{where} must be {{\"color\", \"width\"}}, got {outline!r}")
+        if not isinstance(outline, Mapping) or set(outline) - {"side"} != {"color", "width"}:
+            raise ValueError(
+                f"{where} must be {{\"color\", \"width\"[, \"side\"]}}, got {outline!r}")
         width = _number(outline["width"], key=f"{where}.width")
         if not (0 < width <= OUTLINE_WIDTH_MAX_PCT):
             raise ValueError(
                 f"{where}.width must be > 0 and <= {OUTLINE_WIDTH_MAX_PCT:g}, got {width!r}")
-        parsed.append({"color": _hex_colour(outline["color"], key=f"{where}.color"),
-                       "width": width})
+        band = {"color": _hex_colour(outline["color"], key=f"{where}.color"),
+                "width": width}
+        if "side" in outline:
+            if outline["side"] != "away":
+                raise ValueError(f"{where}.side must be \"away\", got {outline['side']!r}")
+            if index != len(value) - 1:
+                raise ValueError(f"{where}.side \"away\" is only for the outermost band")
+            band["side"] = "away"
+        parsed.append(band)
     return parsed
 
 

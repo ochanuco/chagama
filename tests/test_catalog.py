@@ -351,7 +351,8 @@ class DeliverSectionTest(unittest.TestCase):
         self.assertEqual(section["outlines"], {
             "default": [{"color": "#ffffff", "width": 0.8},
                         {"color": "#7e6988", "width": 1.04}],
-            "max_count": 6, "max_width": 5})
+            "max_count": 6, "max_width": 5,
+            "dark_band": {"color": "#4f3d58", "width": 1.872, "side": "away"}})
         self.assertNotIn("dof", section)
         self.assertNotIn("dof", section["defaults"])
         self.assertNotIn("outlines", section["defaults"])

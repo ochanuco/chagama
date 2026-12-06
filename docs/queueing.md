@@ -92,7 +92,7 @@ outlines. `photo` is the older one-step stage-and-blur.
   transparent; `transparent: false` keeps the white background.
 - `outlines` lists the bands around the figure, innermost first, each
   `{"color": "#rrggbb", "width": w}` with `w` a percent of the longest side,
-  0 < w <= 5, at most 6 bands. Absent or `null` takes
+  0 < w <= 5, at most 6 bands; the outermost with `"side": "away"` lies only away from the light. Absent or `null` takes
   `deliver.outlines.default` from the catalog; `[]` delivers without bands
   and without a drop shadow. Each band starts at the previous band's outer
   edge; the innermost also runs under the figure's soft edge.
@@ -107,6 +107,7 @@ outlines. `photo` is the older one-step stage-and-blur.
   `light.from`; an absent `stroke_light` follows `from`, `even` keeps its band and
   still gets the scene's shadow, and a different direction is an error. Transparent
   and `keep_scene` deliveries take the lit figure without the backdrop tint.
+- `stroke_shadow` puts the bands' shadow (styles in the catalog) into `layer-outline`; stage adds none.
 - Dial words (`"keep"`, `"on"`, …) are accepted wherever a number is. The
   row's result carries `resolved_options` with what actually ran.
 - The cut is stored on the source Generation: `alpha` (ViTMatte alpha),

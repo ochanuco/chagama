@@ -230,6 +230,18 @@ class DeliverArgumentsTest(unittest.TestCase):
                 deliver_arguments({"outlines": bad})
 
 
+    def test_the_outermost_band_may_lie_only_away_from_the_light(self):
+        bands = [{"color": "#ffffff", "width": 0.8},
+                 {"color": "#4f3d58", "width": 1.872, "side": "away"}]
+        self.assertEqual(deliver_arguments({"outlines": bands})["outlines"][-1],
+                         {"color": "#4f3d58", "width": 1.872, "side": "away"})
+        for bad in ([{"color": "#4f3d58", "width": 1, "side": "near"}],
+                    [{"color": "#4f3d58", "width": 1, "side": "away"},
+                     {"color": "#ffffff", "width": 1}]):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "side"):
+                deliver_arguments({"outlines": bad})
+
+
 class DofArgumentsTest(unittest.TestCase):
     def test_defaults_take_the_catalog_values(self):
         self.assertEqual(dof_arguments({"focus": [0.5, 0.25]}), {

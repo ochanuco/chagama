@@ -23,7 +23,7 @@ from ...domain.yukari import delivery_style
 from ...domain.yukari.delivery_style import BACKDROP_PALETTE, BackdropPalette
 from . import backdrops, photo_stage
 from .delivery import (
-    _band_widths,
+    shadow_unit,
     _shadow_coverage,
     _shadow_shift,
     parse_color,
@@ -75,8 +75,8 @@ def _shadow(outline_alpha: np.ndarray, figure_alpha: np.ndarray, shadow_from: st
     """The coverage (0..1) of the sticker's drop shadow, thrown away from
     `shadow_from`, outside the outline bands."""
     height, width = figure_alpha.shape
-    widths = _band_widths(height, width, outlines)
-    outer_w = widths[-1] if widths else max(height, width) * BARE_SHADOW_WIDTH
+    unit = shadow_unit(height, width, outlines)
+    outer_w = unit if unit is not None else max(height, width) * BARE_SHADOW_WIDTH
     region = (figure_alpha >= 0.5) | (outline_alpha >= 0.5)
     shift = _shadow_shift(delivery_style.STROKE_LIGHTS[shadow_from], outer_w)
     shifted = ndimage.shift(region, shift, order=0, mode="constant", cval=False)

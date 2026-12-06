@@ -42,17 +42,6 @@ def test_offset_leaves_a_gap_to_the_band():
     assert alphas[-1][ring].max() < 0.5
 
 
-def test_offset_band_thins_toward_the_light():
-    figure = _disc(600)
-    alphas, _ = delivery.band_layers(figure, None, "n", "offset")
-    band = alphas[len(delivery_style.OUTLINES) - 1][:, 290:310] >= 0.5
-    rows = np.nonzero(band.any(axis=1))[0]
-    top = rows[rows < 300].size
-    bottom = rows[rows > 300].size
-    assert top > 0
-    assert bottom > 2 * top
-
-
 def test_stroke_shadow_needs_a_light_direction():
     figure = _disc()
     alphas, _ = delivery.band_layers(figure, None, "even", "deep")
@@ -64,42 +53,59 @@ def test_unknown_stroke_shadow_is_rejected():
         delivery.band_layers(_disc(), None, "n", "glow")
 
 
-def test_hatch_fade_extends_the_band_over_hatching():
-    figure = _disc(600)
-    alphas, colours = delivery.band_layers(figure, None, "n", "hatch_fade")
-    assert len(alphas) == len(delivery_style.OUTLINES) + 2
-    np.testing.assert_array_equal(colours[-2], colours[-3])
-    band, hatch = alphas[-2], alphas[-1]
-    reach = lambda alpha: np.nonzero((alpha > 0.5).any(axis=1))[0].max()
-    assert reach(band) > reach(alphas[-3])
-    assert reach(hatch) >= reach(band)
-
-
-def test_drop_shadow_falls_beyond_the_stroke_shadow():
-    figure = _disc(600)
-    alphas, _ = delivery.band_layers(figure, None, "n", "offset")
-    cast = delivery._drop_shadow(figure, alphas, None, "n")
-    column = slice(290, 310)
-    lowest_band = np.nonzero((alphas[-1][:, column] >= 0.5).any(axis=1))[0].max()
-    lowest_cast = np.nonzero((cast[:, column] >= 0.5).any(axis=1))[0].max()
-    assert lowest_cast > lowest_band
-
-
-def test_transparent_stroke_shadow_carries_its_drop_shadow():
-    figure = _disc(600)
-    px = np.full(figure.shape + (3,), 200.0)
-    coverage = figure.astype(float)
-    plain = delivery._transparent_over_bands(px, figure, coverage, "n", "", None)
-    shadowed = delivery._transparent_over_bands(px, figure, coverage, "n", "", None,
-                                                stroke_shadow="offset")
-    alphas, _ = delivery.band_layers(figure, None, "n", "offset")
-    covered = np.clip(sum(alphas), 0.0, 1.0)
-    extra = (shadowed.outline_alpha > covered + 0.05) & (plain.outline_alpha == 0)
-    assert extra.any()
-
-
 def test_stage_does_not_cast_again_from_a_stroke_shadow():
     from chagama.application.stage import inherited_shadow
     assert inherited_shadow({"transparent": True, "stroke_light": "n"}) == "n"
     assert inherited_shadow({"transparent": True, "stroke_light": "n",
                              "stroke_shadow": "offset"}) is None
+
+
+_WITH_DARK_BAND = list(delivery_style.OUTLINES) + [dict(delivery_style.DARK_BAND)]
+
+
+def test_dark_band_lies_only_away_from_the_light():
+    figure = _disc(600)
+    alphas = delivery.band_alphas(figure, _WITH_DARK_BAND, "n")
+    inside = figure | (sum(alphas[:-1]) >= 0.5)
+    band = ((alphas[-1] >= 0.5) & ~inside)[:, 290:310]
+    rows = np.nonzero(band.any(axis=1))[0]
+    assert rows.size > 0
+    assert rows.min() > 300
+
+
+def test_dark_band_needs_a_light_direction():
+    figure = _disc(600)
+    alphas = delivery.band_alphas(figure, _WITH_DARK_BAND, "even")
+    assert not alphas[-1].any()
+
+
+def test_the_purple_stays_uniform_under_a_dark_band():
+    figure = _disc(600)
+    alphas = delivery.band_alphas(figure, _WITH_DARK_BAND, "n")
+    purple = alphas[len(delivery_style.OUTLINES) - 1][:, 295:305] >= 0.5
+    rows = np.nonzero(purple.any(axis=1))[0]
+    top = rows[rows < 300].size
+    bottom = rows[rows > 300].size
+    assert abs(top - bottom) <= 2
+
+
+def test_stroke_shadow_is_one_translucent_black_layer():
+    figure = _disc(600)
+    alphas, colours = delivery.band_layers(figure, _WITH_DARK_BAND, "n", "deep")
+    assert len(alphas) == len(_WITH_DARK_BAND) + 1
+    assert np.array_equal(colours[-1], np.zeros(3))
+    assert 0 < alphas[-1].max() <= delivery_style.STICKER_SHADOW_DARKEN + 1e-9
+
+
+def test_shadow_throw_is_measured_from_the_band_drawn_all_around():
+    unit = delivery.shadow_unit(1000, 1000, _WITH_DARK_BAND)
+    assert unit == pytest.approx(10 * delivery_style.OUTLINES[-1]["width"])
+
+
+def test_shadow_falls_beyond_the_dark_band():
+    figure = _disc(600)
+    alphas, _ = delivery.band_layers(figure, _WITH_DARK_BAND, "n", "deep")
+    column = slice(290, 310)
+    lowest_band = np.nonzero((alphas[-2][:, column] >= 0.5).any(axis=1))[0].max()
+    lowest_shadow = np.nonzero((alphas[-1][:, column] > 0.1).any(axis=1))[0].max()
+    assert lowest_shadow > lowest_band
