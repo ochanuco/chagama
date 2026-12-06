@@ -43,7 +43,7 @@ OUTLINE_STYLES = ("extruded", "flat")
 # facing / away from the light, and `shadow_reach` in outer widths. `edge` /
 # `crease` ink OUTLINES[-1]; another outer colour scales per channel.
 EXTRUDED_OUTLINE = {
-    "white_width": 0.24, "outer_width": 2.29, "near": 0.3, "far": 1.3,
+    "white_width": 0.24, "outer_width": 2.29, "near": 0.3, "far": 1.0,
     "line_width": 0.15, "corner_turn": 30.0,
     "edge": "#6e5a77", "crease": "#4f3d58",
     "shadow_reach": 3.0, "shadow_darken": 0.4,
