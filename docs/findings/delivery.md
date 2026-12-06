@@ -35,7 +35,7 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   direction, the recipe's white row (yukari 0.8% of the longest side, cut
   like `flat`) widened by 0.24% all round, then the
   recipe's rim colour at 2.29%, 0.3 of that facing the light and on the sides
-  parallel to it, pushed 1.7 of it away from the light. Lines in the rim's
+  parallel to it, pushed 1.3 of it away from the light. Lines in the rim's
   own ink mark the far edge against the shadow, the walls from the white's
   corners turning 30 degrees or more (`#6e5a77` for yukari), and the white's
   far edge (`#4f3d58`); another rim colour scales both per channel (akari
