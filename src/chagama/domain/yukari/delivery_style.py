@@ -73,6 +73,10 @@ STROKE_SHADOW_BRUSH_TAIL = 0.3
 STROKE_SHADOW_BRUSH_PITCH = 0.14
 STROKE_SHADOW_BRUSH_INK = (0.45, 1.0)
 STROKE_SHADOW_BRUSH_SEED = 7
+# A brush_texture strip runs away from the light, pressed at the band and
+# lifting off at the tip; each copy is BREADTH times its true-aspect width
+# across the sweep, since at 1 the copies read as a comb.
+STROKE_SHADOW_BRUSH_BREADTH = 8.0
 
 # Drop shadow throw, in outermost band widths, straight away from the light
 # -- the same direction that band is extruded.
