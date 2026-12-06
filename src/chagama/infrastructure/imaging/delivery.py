@@ -582,6 +582,21 @@ def _shadow_coverage(region: np.ndarray, eps_pct: float) -> np.ndarray:
     return _polygon_coverage(region, eps_pct)
 
 
+def _drop_shadow(figure: np.ndarray, alphas: list[np.ndarray], outlines,
+                 shadow_from: str) -> np.ndarray:
+    """Coverage of the sticker's drop shadow, thrown away from `shadow_from`
+    by the figure and its bands; a stroke shadow's layer casts none and
+    covers it."""
+    outer_w = _band_widths(*figure.shape, outlines)[-1]
+    region = figure.copy()
+    for alpha in alphas[:len(_outlines(outlines))]:
+        region |= alpha >= 0.5
+    shift = _shadow_shift(delivery_style.STROKE_LIGHTS[shadow_from], outer_w)
+    shifted = ndimage.shift(region, shift, order=0, mode="constant", cval=False)
+    return (_shadow_coverage(shifted, delivery_style.STROKE_CUT_EPS_PCT)
+            * (1 - np.clip(sum(alphas), 0.0, 1.0)))
+
+
 class Layers(NamedTuple):
     """A delivery split into what it was composited from, back to front.
 
@@ -817,14 +832,7 @@ def _sticker_layers(figure: np.ndarray, backdrop_rgb, shape: tuple[int, ...],
     if shadow_from is None and light in delivery_style.STROKE_LIGHTS:
         shadow_from = light
     if shadow and shadow_from is not None and alphas:
-        outer_w = _band_widths(*figure.shape, outlines)[-1]
-        region = figure.copy()
-        for alpha in alphas:
-            region |= alpha >= 0.5
-        shift = _shadow_shift(delivery_style.STROKE_LIGHTS[shadow_from], outer_w)
-        shifted = ndimage.shift(region, shift, order=0, mode="constant", cval=False)
-        shadow_a = _shadow_coverage(shifted, delivery_style.STROKE_CUT_EPS_PCT) \
-            * (1 - np.clip(sum(alphas), 0.0, 1.0))
+        shadow_a = _drop_shadow(figure, alphas, outlines, shadow_from)
         if clip is not None:
             shadow_a = np.where(clip, shadow_a, 0.0)
         if scene is None:
@@ -1127,6 +1135,10 @@ def _transparent_over_bands(px: np.ndarray, figure: np.ndarray,
         px = figure_colour(px.astype(float), coverage)
     height, width = px.shape[:2]
     alphas, colours = band_layers(figure, outlines, light, stroke_shadow)
+    if len(alphas) > len(_outlines(outlines)):
+        alphas = alphas + [_drop_shadow(figure, alphas, outlines, light)
+                           * delivery_style.STICKER_SHADOW_DARKEN]
+        colours = colours + [np.zeros(3)]
     band_alpha = np.clip(sum(alphas, np.zeros(figure.shape)), 0.0, 1.0)
     band_rgb = _bands_over(alphas, colours, np.zeros(px.shape))
     band_rgb = band_rgb / np.maximum(band_alpha, 1e-6)[..., None]

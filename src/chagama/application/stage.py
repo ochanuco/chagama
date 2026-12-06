@@ -92,8 +92,9 @@ def _require_layers(services: StageServices, generation_id: str, context: dict,
 
 def inherited_shadow(parameters: dict) -> str | None:
     """The direction a transparent delivery would have thrown its drop
-    shadow from on a backdrop: its scene light, else its stroke light."""
-    if not parameters.get("transparent"):
+    shadow from on a backdrop: its scene light, else its stroke light; none
+    when it carries a stroke shadow, which already throws its own."""
+    if not parameters.get("transparent") or parameters.get("stroke_shadow"):
         return None
     light_from = (parameters.get("light") or {}).get("from")
     if light_from in STROKE_LIGHTS:
