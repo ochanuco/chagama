@@ -38,8 +38,6 @@ in [`findings/delivery.md`](../findings/delivery.md).
   at the previous band's outer edge.
 - `STROKE_CUT_EPS_PCT = 0` reproduces the smooth ramp exactly, and
   `band_alphas` branches on it.
-- The `stroke_light` drop shadow falls straight away from the light. `even`
-  throws none, and neither does a delivery without bands.
 - The `stroke_light` drop shadow darkens only `clean_background`'s backdrop.
   `transparent` never draws it.
 - `STROKE_EDGE_SMOOTH` counts 2x-supersample pixels, not band widths.
