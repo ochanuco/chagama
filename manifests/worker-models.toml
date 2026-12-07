@@ -78,12 +78,6 @@ dest = "diffusion_models/anima-turbo-v1.2.safetensors"
 civitai_model = 2458426
 civitai_version = 3497765 # turbo-v1.2
 
-# Manga Vision (Anima), a black-and-white manga checkpoint, tried per request with render.model.
-[[model]]
-dest = "diffusion_models/manga-vision-anima-v1.safetensors"
-civitai_model = 1272111
-civitai_version = 3188880 # anima v1
-
 # Anima's text encoder and VAE, which the yukari graph loads by name.
 [[model]]
 dest = "text_encoders/qwen_3_06b_base.safetensors"
