@@ -14,8 +14,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
 - Deliver defaults: `saturation` 1, backdrop `dots`, stroke light from `n`.
   The diagonal stripes + faint focus lines backdrop is `backdrop=stripes`. `[Anima]`
 - The default bands are the source's recipe's (`RecipeEntry.outlines`):
-  yukari's `#7e6988` rim, akari's `#c27138` (picked from the swatch
-  delivery 1vfghs), the same white band and widths for both. A request's
+  yukari's `#815f82` rim, akari's `#f48e00` (both picked by the user from
+  swatches), the same white band and widths for both. A request's
   `outlines` wins; the catalog publishes each recipe's default under
   `deliver.outlines.default`. `[Anima]`
 - Every backdrop pattern serves every recipe, painted (deliver and stage) in
@@ -37,14 +37,13 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   recipe's rim colour at 2.29%, 0.3 of that facing the light and on the sides
   parallel to it, pushed 1.0 of it away from the light. Lines in the rim's
   own ink mark the far edge against the shadow, the walls from the white's
-  corners turning 30 degrees or more (`#6e5a77` for yukari), and the white's
-  far edge (`#4f3d58`); another rim colour scales both per channel (akari
-  `#a96131` / `#7a4224`). The shadow runs three rim widths away from the
+  corners turning 30 degrees or more (`#715172` for yukari), and the white's
+  far edge (`#513754`); another rim colour scales both per channel (akari
+  `#d57900` / `#995200`). The shadow runs three rim widths away from the
   light, from 0.4 black fading to none, and stage casts no second one. A
   request that names `outlines` is `flat` unless it says otherwise: the rows
-  as given (yukari's white 0.8% and `#7e6988` 1.04%, eps 0.5% hand-cut), and
-  `stroke_light` `even` draws those too. `#7e6988` is what the curve makes of
-  the earlier `#885b80` rim (0yansg's outline layer). The innermost band runs
+  as given (yukari's white 0.8% and `#815f82` 1.04%, eps 0.5% hand-cut), and
+  `stroke_light` `even` draws those too. The innermost band runs
   under the figure's edge pixels; the prompt draws no `(white outline:1.3)`,
   as ViTMatte kept a drawn outline as figure. `[Anima]` (a6 §Hand-cut sticker rim)
 - Renders are on white: on green, hires's rim is darkened key no cut tells

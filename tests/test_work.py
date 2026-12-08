@@ -272,7 +272,7 @@ def deliver_row(**overrides):
     return row
 
 
-DEFAULT_OUTLINES = [{"color": "#ffffff", "width": 0.8}, {"color": "#7e6988", "width": 1.04}]
+DEFAULT_OUTLINES = [{"color": "#ffffff", "width": 0.8}, {"color": "#815f82", "width": 1.04}]
 
 
 def dof_row(**overrides):
@@ -572,9 +572,9 @@ class ExecuteTest(unittest.TestCase):
             generation_id, stage_services, kwargs = calls[0]
             self.assertEqual((generation_id, stage_services), ("gen-1", "stage-services"))
             self.assertEqual((kwargs["template"], kwargs["color"], kwargs["seed"]),
-                             ("z", "#ab6331", None))
+                             ("z", "#d77d00", None))
             self.assertEqual((result["resolved_options"]["seed"], result["resolved_options"]["color"]),
-                             (42, "#ab6331"))
+                             (42, "#d77d00"))
             self.assertNotIn("seed", {k for k in result if k != "resolved_options"})
 
     def test_saturation_of_a_drawing_cuts_it_out_with_the_deliver_services(self):

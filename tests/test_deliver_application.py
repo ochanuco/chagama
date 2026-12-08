@@ -25,7 +25,7 @@ from chagama.infrastructure.comfyui.deliver_graph import deliver_graph
 from chagama.infrastructure.comfyui.refinement_graph import DEPTH_NODE
 
 LAYERS = ["dlv-g-layer-figure", "dlv-g-layer-outline", "dlv-g-layer-backdrop"]
-OUTLINES = [{"color": "#ffffff", "width": 0.8}, {"color": "#7e6988", "width": 1.04}]
+OUTLINES = [{"color": "#ffffff", "width": 0.8}, {"color": "#815f82", "width": 1.04}]
 GRAPH_KWARGS = dict(
     keep_scene=False,
     transparent=False, backdrop="dots", stroke_light="n", outlines=OUTLINES,
@@ -404,7 +404,7 @@ class DeliverUseCaseTest(unittest.TestCase):
                          delivery_style.DELIVER_DEFAULTS["outlines"])
 
     def test_the_outlines_default_to_the_source_s_recipe(self):
-        for recipe, rim in (("yukari", "#7e6988"), ("akari", "#c27138"), (None, "#7e6988")):
+        for recipe, rim in (("yukari", "#815f82"), ("akari", "#f48e00"), (None, "#815f82")):
             management = ManagementFake()
             management.context["request"]["recipe"] = recipe
             with self.subTest(recipe=recipe), tempfile.TemporaryDirectory() as directory:

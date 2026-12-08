@@ -18,9 +18,9 @@ BACKDROP = "#ffffff"
 # The bands framing the figure, innermost first: each a colour and a width
 # as a share of the longest side. They are drawn after the figure's
 # saturation is compressed and keep their colours exactly; the purple
-# marker, outermost, is the colour repin's curve makes of #885b80.
+# marker is outermost.
 OUTLINES = ({"color": "#ffffff", "width": 0.8},
-            {"color": "#7e6988", "width": 1.04})
+            {"color": "#815f82", "width": 1.04})
 OUTLINES_MAX = 6
 # A transparent figure drawn on white with no bands still wears this one:
 # paper and drawn white share a colour, so no cut finds the edge without it.
@@ -45,7 +45,7 @@ OUTLINE_STYLES = ("extruded", "flat")
 EXTRUDED_OUTLINE = {
     "white_width": 0.24, "outer_width": 2.29, "near": 0.3, "far": 1.0,
     "line_width": 0.15, "corner_turn": 30.0,
-    "edge": "#6e5a77", "crease": "#4f3d58",
+    "edge": "#715172", "crease": "#513754",
     "shadow_reach": 3.0, "shadow_darken": 0.4,
 }
 

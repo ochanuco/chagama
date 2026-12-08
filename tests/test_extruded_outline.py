@@ -101,10 +101,10 @@ def test_yukari_inks_are_the_agreed_colours():
 
 
 def test_extruded_takes_its_colours_from_the_first_and_last_rows():
-    rows = [{"color": "#ffffff", "width": 0.8}, {"color": "#c27138", "width": 1.04}]
+    rows = [{"color": "#ffffff", "width": 0.8}, {"color": "#f48e00", "width": 1.04}]
     assert delivery.extruded_bands(rows) == [
         {"color": "#ffffff", "width": 0.8 + delivery_style.EXTRUDED_OUTLINE["white_width"]},
-        {"color": "#c27138", "width": delivery_style.EXTRUDED_OUTLINE["outer_width"]}]
+        {"color": "#f48e00", "width": delivery_style.EXTRUDED_OUTLINE["outer_width"]}]
 
 
 @pytest.mark.parametrize("parameters, own", [
