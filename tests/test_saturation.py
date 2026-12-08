@@ -144,7 +144,7 @@ class SaturationPngsTest(unittest.TestCase):
 class DeliverSaturationTest(unittest.TestCase):
     """A deliver compresses the figure, then draws the outlines as given."""
 
-    OUTLINES = [{"color": "#ffffff", "width": 4}, {"color": "#7e6988", "width": 5}]
+    OUTLINES = [{"color": "#ffffff", "width": 4}, {"color": "#815f82", "width": 5}]
 
     def deliver(self, strength: float, *, transparent: bool):
         colour = np.zeros((96, 96, 3), dtype=np.uint8)
@@ -179,7 +179,7 @@ class DeliverSaturationTest(unittest.TestCase):
                 opaque = layer[..., :3][layer[..., 3] == 255]
                 colours, counts = np.unique(opaque, axis=0, return_counts=True)
                 top_two = {tuple(int(c) for c in colours[i]) for i in counts.argsort()[-2:]}
-                self.assertEqual(top_two, {(255, 255, 255), (0x7E, 0x69, 0x88)})
+                self.assertEqual(top_two, {(255, 255, 255), (0x81, 0x5F, 0x82)})
 
     def test_no_strength_is_no_recolouring(self):
         self.assertIsNone(figure_colour(0.0))

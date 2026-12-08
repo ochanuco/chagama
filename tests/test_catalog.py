@@ -350,7 +350,7 @@ class DeliverSectionTest(unittest.TestCase):
         section = self.section()
         self.assertEqual(section["outlines"], {
             "default": [{"color": "#ffffff", "width": 0.8},
-                        {"color": "#7e6988", "width": 1.04}],
+                        {"color": "#815f82", "width": 1.04}],
             "max_count": 6, "max_width": 5})
         self.assertNotIn("dof", section)
         self.assertNotIn("dof", section["defaults"])
@@ -359,7 +359,7 @@ class DeliverSectionTest(unittest.TestCase):
     def test_each_recipe_publishes_its_own_outline_default(self):
         self.assertEqual(self.section("akari")["outlines"]["default"],
                          [{"color": "#ffffff", "width": 0.8},
-                          {"color": "#c27138", "width": 1.04}])
+                          {"color": "#f48e00", "width": 1.04}])
 
     def test_publishes_the_lens_section_at_the_catalog_root(self):
         lens = build_catalog(GIT)["lens"]

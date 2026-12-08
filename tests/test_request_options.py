@@ -104,7 +104,7 @@ class DeliverArgumentsTest(unittest.TestCase):
 
     def test_outline_style_is_extruded_unless_outlines_are_given(self):
         self.assertEqual(deliver_arguments({})["outline_style"], "extruded")
-        rows = [{"color": "#ffffff", "width": 0.8}, {"color": "#7e6988", "width": 1.04}]
+        rows = [{"color": "#ffffff", "width": 0.8}, {"color": "#815f82", "width": 1.04}]
         self.assertEqual(deliver_arguments({"outlines": rows})["outline_style"], "flat")
         self.assertEqual(deliver_arguments({"outlines": []})["outline_style"], "flat")
         self.assertEqual(deliver_arguments(
@@ -115,7 +115,7 @@ class DeliverArgumentsTest(unittest.TestCase):
             deliver_arguments({"outline_style": "puffy"})
 
     def test_extruded_takes_two_rows_or_none(self):
-        three = [{"color": "#ffffff", "width": 0.8}, {"color": "#7e6988", "width": 1.04},
+        three = [{"color": "#ffffff", "width": 0.8}, {"color": "#815f82", "width": 1.04},
                  {"color": "#4f3d58", "width": 1.25}]
         with self.assertRaisesRegex(ValueError, "2 本"):
             deliver_arguments({"outlines": three, "outline_style": "extruded"})
@@ -478,8 +478,8 @@ class TrailArgumentsTest(unittest.TestCase):
                           yukari["in_frame"], yukari["seed"]),
                          ("tsu", [False, False, True, True], "curve", "both", 5.0, "light",
                           True, True, None))
-        self.assertEqual(yukari["color"], "#6f5c78")
-        self.assertEqual(trail_arguments({}, recipe="akari")["color"], "#ab6331")
+        self.assertEqual(yukari["color"], "#725472")
+        self.assertEqual(trail_arguments({}, recipe="akari")["color"], "#d77d00")
 
     def test_points_and_front_override_the_template(self):
         from chagama.application.request_options import trail_arguments
