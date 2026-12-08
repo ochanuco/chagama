@@ -14,8 +14,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
 - Deliver defaults: `saturation` 1, backdrop `dots`, stroke light from `n`.
   The diagonal stripes + faint focus lines backdrop is `backdrop=stripes`. `[Anima]`
 - The default bands are the source's recipe's (`RecipeEntry.outlines`):
-  yukari's `#815f82` rim, akari's `#f48e00` (both picked by the user from
-  swatches), the same white band and widths for both. A request's
+  yukari's `#815f82` rim, akari's `#f48e00`, the same white band and widths
+  for both. A request's
   `outlines` wins; the catalog publishes each recipe's default under
   `deliver.outlines.default`. `[Anima]`
 - Every backdrop pattern serves every recipe, painted (deliver and stage) in
@@ -38,8 +38,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   parallel to it, pushed 1.0 of it away from the light. Lines in the rim's
   own ink mark the far edge against the shadow, the walls from the white's
   corners turning 30 degrees or more (`#715172` for yukari), and the white's
-  far edge (`#513754`); another rim colour scales both per channel (akari
-  `#d57900` / `#995200`). The shadow runs three rim widths away from the
+  far edge (`#513754`); another rim colour scales both per channel, which
+  gives akari `#d57900` / `#995200`. The shadow runs three rim widths away from the
   light, from 0.4 black fading to none, and stage casts no second one. A
   request that names `outlines` is `flat` unless it says otherwise: the rows
   as given (yukari's white 0.8% and `#815f82` 1.04%, eps 0.5% hand-cut), and
