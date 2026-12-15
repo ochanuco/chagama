@@ -76,7 +76,7 @@ civitai_version = 3335132 # v2.3_2.9B_Turbo
 [[model]]
 dest = "diffusion_models/anima-turbo-v1.2.safetensors"
 civitai_model = 2458426
-civitai_version = 3497765 # turbo-v1.2
+civitai_version = 3499121 # turbo-v1.2b
 
 # Anima's text encoder and VAE, which the yukari graph loads by name.
 [[model]]
