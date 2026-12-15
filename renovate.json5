@@ -65,10 +65,12 @@
     },
     {
       // version id は版の番号ではないので major の差に上限をかけない。PR は 1 モデルずつ
+      // 人がマージするので曜日の窓は待たない（窓が 1 回の実行で終わると次の週まで出ない）
       matchDatasources: ['custom.civitai'],
       maxMajorIncrement: 0,
       groupName: null,
       automerge: false,
+      schedule: ['at any time'],
     },
     {
       matchFileNames: ['manifests/worker-models.toml'],
