@@ -56,6 +56,7 @@ def _current_defaults(fixture):
         fixture["positive"]
         .replace("masterpiece, best quality, score_7, ", "")
         .replace("hitoshi:0.85)", "hitoshi:1.3)")
+        .replace("(@yoshikawa hideaki:0.5)", "(@as109:1.3)")
         .replace("seven heads tall, ", "seven heads tall, (collarbone:1.2), ")
         .replace("(dark irises:1.2), hair ornament, ", "(dark irises:1.2), hair ornament, "
                  "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), "
@@ -79,7 +80,7 @@ LEGWEAR_SHEER_GLOSS_FINAL = {pose: _current_defaults(f)
 
 COFFEE_POSITIVE = (
     "1girl, solo, yuzuki yukari, "
-    "vocaloid, voiceroid, (@oshiki hitoshi:1.3), (@yoshikawa hideaki:0.5), "
+    "vocaloid, voiceroid, (@oshiki hitoshi:1.3), (@as109:1.3), "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -129,7 +130,7 @@ COFFEE_NEGATIVE = (
 
 AMAE_POSITIVE = (
     "1girl, solo, yuzuki yukari, "
-    "vocaloid, voiceroid, (@oshiki hitoshi:1.3), (@yoshikawa hideaki:0.5), "
+    "vocaloid, voiceroid, (@oshiki hitoshi:1.3), (@as109:1.3), "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -156,7 +157,7 @@ AMAE_NEGATIVE = COFFEE_NEGATIVE.replace(
 
 STAND_POSITIVE = (
     "1girl, solo, yuzuki yukari, "
-    "vocaloid, voiceroid, (@oshiki hitoshi:1.3), (@yoshikawa hideaki:0.5), "
+    "vocaloid, voiceroid, (@oshiki hitoshi:1.3), (@as109:1.3), "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -208,7 +209,7 @@ STAND_NEGATIVE = (
 
 BUST_POSITIVE = (
     "1girl, solo, yuzuki yukari, vocaloid, "
-    "voiceroid, (@oshiki hitoshi:1.3), (@yoshikawa hideaki:0.5), "
+    "voiceroid, (@oshiki hitoshi:1.3), (@as109:1.3), "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -257,7 +258,7 @@ BUST_NEGATIVE_TAG_SOURCE = (
 
 GAO_POSITIVE = (
     "1girl, solo, yuzuki yukari, vocaloid, voiceroid, (@oshiki "
-    "hitoshi:1.3), (@yoshikawa hideaki:0.5), light purple hair, short hair "
+    "hitoshi:1.3), (@as109:1.3), light purple hair, short hair "
     "with long locks, very long sidelocks, (dark greyish purple eyes:1.4), "
     "(dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), (jitome:2.0), (tareme:1.2), (long "
