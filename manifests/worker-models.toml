@@ -74,7 +74,7 @@ civitai_version = 3335132 # v2.3_2.9B_Turbo
 
 # Anima Turbo by circlestone-labs, tried per request with render.model.
 [[model]]
-dest = "diffusion_models/anima-turbo-v1.2.safetensors"
+dest = "diffusion_models/anima-turbo-v1.2b.safetensors"
 civitai_model = 2458426
 civitai_version = 3499121 # turbo-v1.2b
 
