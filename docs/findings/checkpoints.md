@@ -17,7 +17,9 @@ Anima recipe itself in [`docs/yukari/anima.md`](../yukari/anima.md). Tags and
   `@yoshikawa hideaki` the round face, younger look and gloss. `[Anima]`
 - A LoRA trained on 2B Anima barely moves the 2.9B layer expansion even at
   1.8 although ComfyUI attaches its patches; the same LoRA overpowers
-  anima-turbo-v1.1. Check a LoRA's base (2B or 2.9B) before downloading. `[Anima]`
+  anima-turbo-v1.1. Check a LoRA's base (2B or 2.9B) before downloading.
+  This was without the 28-to-40-block remap of
+  `ComfyUI-Anima-LoRA-ControlNet-Patch`; a style LoRA through it is untested. `[Anima]`
 - Style on Anima moves with artist tags (`@oshiki hitoshi` 0.85, `@yoshikawa hideaki` 0.5), not with a sketch LoRA; the sketch LoRA route is
   withdrawn. An artist the user excluded is patched out even if a default
   still carries it. `[Anima]`
@@ -89,6 +91,8 @@ control re-rendered in the same ComfyUI process:
   about half the time, and 1280x2048 draws without a redraw, but skin turns
   yellow or orange from seed to seed and `fair skin` does not hold it.
   Stacked synonyms for one idea draw a multi-panel sheet. `[Anima]`
+- Anima Turbo v1.2b as stage 1 (same settings as v1.2): on `anyo` it draws
+  far below SilvermoonMix, with or without the artist tags. `[Anima]`
 - Detail Daemon: numbers rise, the picture does not improve. `[IL]` (a1 §Detail Daemon)
 - SilvermoonMix gloss through words: flat color 1.6 or at the head, cel /
   minimal / two-tone shading, no highlights / matte hair, a stronger shiny-hair
