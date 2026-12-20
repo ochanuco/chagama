@@ -77,11 +77,16 @@ class FakeCivitai:
                 "files": [
                     {"primary": False, "type": "VAE", "sizeKB": 1.0,
                      "hashes": {"SHA256": "AB" * 32}},
+                    {"primary": False, "type": "Model", "name": "full.safetensors",
+                     "sizeKB": len(self.body) / 1024,
+                     "downloadUrl": f"https://civitai.com/api/download/models/{self.version}"
+                                    "?type=Model&fp=bf16",
+                     "hashes": {"SHA256": hashlib.sha256(self.body).hexdigest().upper()}},
                     {"primary": True, "type": "Model",
                      "sizeKB": len(self.body) / 1024,
                      "hashes": {"SHA256": hashlib.sha256(self.body).hexdigest().upper()}},
                 ]}).encode())
-        assert f"/api/download/models/{self.version}?token=" in url
+        assert f"/api/download/models/{self.version}?" in url and "token=" in url
         rng = request.get_header("Range")
         self.downloads.append((url, rng))
         if rng:
@@ -250,6 +255,25 @@ class WorkerModelsTest(unittest.TestCase):
             self.assertFalse(self.sync([_civitai()], hub, dry_run=True))
         self.assertEqual(hub.downloads, [])
         self.assertIn("diffusion_models/m.safetensors would fetch 0.00 GB", self.lines)
+
+    def test_a_named_civitai_file_is_fetched_by_its_own_url(self):
+        hub = FakeCivitai(b"full")
+        with mock.patch.dict(os.environ, {"CIVITAI_TOKEN": "t"}):
+            self.assertTrue(self.sync([_civitai(civitai_file="full.safetensors")], hub))
+        self.assertIn("?type=Model&fp=bf16&token=t", hub.downloads[0][0])
+
+    def test_a_missing_named_civitai_file_is_rejected(self):
+        with self.assertRaises(FetchError):
+            self.sync([_civitai(civitai_file="nope.safetensors")], FakeCivitai(b"abc"),
+                      dry_run=True)
+
+    def test_a_civitai_file_entry_loads(self):
+        path = Path(self.tmp.name) / "m.toml"
+        path.write_text('[[model]]\ndest = "diffusion_models/m.safetensors"\n'
+                        "civitai_model = 7\ncivitai_version = 70 # v1\n"
+                        'civitai_file = "full.safetensors"\n')
+        self.assertEqual(worker_models.load_manifest(path),
+                         [_civitai(civitai_file="full.safetensors")])
 
     def test_a_model_id_mismatch_is_rejected(self):
         hub = FakeCivitai(b"abc", model_id=8)
