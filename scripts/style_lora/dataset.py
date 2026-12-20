@@ -50,7 +50,10 @@ def main() -> int:
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     client = ChimeraClient(ROOT)
-    listing = client.request("GET", f"/api/v1/generations?tag={args.tag.replace(':', '%3A')}&limit=200")
+    # Only raw renders: a delivered or redrawn picture would teach the outline,
+    # backdrop and post-processing as part of the style.
+    listing = client.request(
+        "GET", f"/api/v1/generations?tag={args.tag.replace(':', '%3A')}&phase=generate&limit=200")
     ids = [item["id"] for item in listing["items"]]
     if listing.get("total", len(ids)) > len(ids):
         raise SystemExit(f"{listing['total']} picks; page through them before training")
