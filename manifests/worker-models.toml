@@ -119,6 +119,15 @@ repo = "Claquasse/Anima-Control-Pose"
 file = "anima_pose_preview2.safetensors"
 revision = "8f559771d5a49a02fa03f7df2a05ccb7eecb3a2a"
 
+# Yukari's style LoRA, trained here on her own renders; a private repo, read
+# with the box's `hf-token`.
+[[model]]
+dest = "loras/yukari-style-v2.safetensors"
+repo = "ochanuco/yukari-style"
+file = "yukari-style-v2.safetensors"
+revision = "c5db85bc858d2818962b32820642d8fac793a586"
+sha256 = "77ea040363ecf112ae842ad05a527b44b097e874c1b05754383d709b1f894163"
+
 # kohya-ss's Anima ControlNet-LLLite trained on mixed lineart, scribble and
 # grayscale (non-commercial weights, outputs unrestricted), read by ComfyUI
 # core's `AnimaLLLiteApply` when `render.pose` carries a silhouette or lineart.
