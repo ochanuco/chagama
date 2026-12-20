@@ -13,7 +13,8 @@ chimera semantic summary.
   SilvermoonMix from 2026-10 to 2026-12, minus every picture whose back hair
   is drawn black. The pick is the chimera tag `lora:train` (66 pictures);
   the rejects are `lora:exclude`. Captions are the request's positive
-  prompt with weights stripped and the artist tags removed. `[Anima]`
+  prompt with weights stripped and the artist, style, quality and backdrop
+  tags removed, so the LoRA carries those without being asked. `[Anima]`
 - Settings that work (sd-scripts): base is the non-Turbo
   SilvermoonMix v2.3 in bf16, network dim 16 / alpha 2, lr 1e-4,
   resolution 1152 with bucket steps 32 so 896x1440 trains at its own size,
@@ -26,6 +27,23 @@ chimera semantic summary.
   `body_build` barely moves it. Accepted. `[Anima]`
 - Black back hair on gao is the base model's habit with or without the
   LoRA. `[Anima]`
+
+## Training a new version
+
+`scripts/style_lora/` holds the whole run; the deploy puts it on the box
+under `C:\apps\chagama\current\scripts\style_lora`.
+
+1. On the Mac, `uv run scripts/style_lora/dataset.py --out <dir>` writes
+   every `lora:train` pick and its caption; copy the directory to
+   `D:\lora-train\dataset` on the box.
+2. Once per box, `setup.ps1` puts sd-scripts at its pinned commit in a venv
+   over ComfyUI's Python.
+3. `train.ps1 -Name yukari-style-v3` trains into `D:\lora-train\out-<name>`,
+   about 4 hours for 66 pictures and 10 epochs. Run it from a scheduled
+   task: a process started over ssh dies with the session.
+4. A version that wins on chimera goes into `ochanuco/yukari-style` under
+   its own file name, then into `manifests/worker-models.toml` and
+   `STYLE_LORA` in one PR.
 
 ## Does not work
 
