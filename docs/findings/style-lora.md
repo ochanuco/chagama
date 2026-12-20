@@ -30,20 +30,34 @@ chimera semantic summary.
 
 ## Training a new version
 
-`scripts/style_lora/` holds the whole run; the deploy puts it on the box
-under `C:\apps\chagama\current\scripts\style_lora`.
+A version is a `train` request. Go on chimera's GUI queues it from the
+current `lora:train` pick; the worker on the box runs it
+(`application/train.py`) and needs no hand work.
 
-1. On the Mac, `uv run scripts/style_lora/dataset.py --out <dir>` writes
-   every raw `lora:train` pick and its caption; copy the directory to
-   `D:\lora-train\dataset` on the box.
-2. Once per box, `setup.ps1` puts sd-scripts at its pinned commit in a venv
-   over ComfyUI's Python.
-3. `train.ps1 -Name yukari-style-v3` trains into `D:\lora-train\out-<name>`,
-   about 4 hours for 66 pictures and 10 epochs. Run it from a scheduled
-   task: a process started over ssh dies with the session.
-4. A version that wins on chimera goes into `ochanuco/yukari-style` under
-   its own file name, then into `manifests/worker-models.toml` and
-   `STYLE_LORA` in one PR.
+1. Once per box: `scripts/style_lora/setup.ps1` puts sd-scripts at its
+   pinned commit in a venv at `D:\lora-train` (`lora_train_root` in
+   `worker.json` moves it). The owner places a fine-grained Hugging Face
+   write token scoped to `ochanuco/yukari-style` at
+   `C:\ProgramData\chagama\hf-write-token`; it is separate from the
+   read-only `hf-token`, and only the upload step reads it.
+2. The worker checks the tokens, the venv, the base model files and the
+   parent version before it touches the GPU, then writes the dataset
+   (`dataset.py` makes the same set by hand) and frees ComfyUI. An
+   `incremental` version continues from its parent's file, found in
+   ComfyUI's `loras` by sha256 or downloaded from the parent's commit;
+   `scratch` starts from nothing.
+3. sd-scripts trains for the request's epochs; settings live in
+   `infrastructure/style_lora/sd_scripts.py` and in the version record.
+   Everything of a try is in `D:\lora-train\runs\<name>\attempt-<n>\`,
+   which is never deleted.
+4. The weights and `<name>.json` (the version record) go in one commit to
+   branch `nightly` of `ochanuco/yukari-style`, and the weights into
+   ComfyUI's `loras`. The worker then queues six comparison renders
+   (anyo, bust and stand at 0.7, the new file and the current
+   `STYLE_LORA`), and reports their requests with the commit and sha256.
+5. A deploy during training kills the trainer, so the request fails and the
+   run directory stays. A version that wins on chimera goes into
+   `manifests/worker-models.toml` and `STYLE_LORA` in one PR.
 
 ## Does not work
 

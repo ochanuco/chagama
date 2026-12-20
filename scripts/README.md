@@ -21,7 +21,7 @@ they still need to exist:
   `fetch worker models` workflow.
 - `style_lora/` — training yukari's style LoRA: the training set from
   chimera (`dataset.py`, run on the Mac) and sd-scripts on the GPU box
-  (`setup.ps1`, `train.ps1`); see `docs/findings/style-lora.md`.
+  (`setup.ps1`, `upload.py`); see `docs/findings/style-lora.md`.
 - `pixal3d_run.py` — a chimera turnaround sheet through the core Pixal3D
   multi-view graph into a GLB, run on the GPU box by the `pixal3d` workflow.
 
