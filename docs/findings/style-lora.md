@@ -34,7 +34,7 @@ chimera semantic summary.
 under `C:\apps\chagama\current\scripts\style_lora`.
 
 1. On the Mac, `uv run scripts/style_lora/dataset.py --out <dir>` writes
-   every `lora:train` pick and its caption; copy the directory to
+   every raw `lora:train` pick and its caption; copy the directory to
    `D:\lora-train\dataset` on the box.
 2. Once per box, `setup.ps1` puts sd-scripts at its pinned commit in a venv
    over ComfyUI's Python.
