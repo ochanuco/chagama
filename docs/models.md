@@ -12,7 +12,7 @@ The code names the files; this is where to look.
 | Role | File | Named in |
 |---|---|---|
 | Stage 1 | `diffusion_models/silvermoon-turbo-v2.3.safetensors` (SilvermoonMix-Anima-Evolved v2.3_2.9B_Turbo) + `qwen_3_06b_base` + `qwen_image_vae` (the manifest fetches all three) | `domain/anima/style.py` `MODEL`, `GUIDED_STEPS` |
-| Yukari's style, in place of artist tags | `loras/yukari-style-v2.safetensors`, trained here on her own renders ([findings/style-lora.md](findings/style-lora.md)); no upstream, so the box's copy is the only one. SHA256 `77ea040363ecf112ae842ad05a527b44b097e874c1b05754383d709b1f894163`, 65,704,936 bytes | `domain/yukari/prompt_style.py` `STYLE_LORA` |
+| Yukari's style, in place of artist tags | `loras/yukari-style-v2.safetensors`, trained here on her own renders ([findings/style-lora.md](findings/style-lora.md)); the manifest fetches it from `ochanuco/yukari-style` | `domain/yukari/prompt_style.py` `STYLE_LORA` |
 | Stage 1 reserve, opt-in by `render.model` patch | `diffusion_models/fnMomentAnimaTurbo_v20.safetensors` | — |
 | Pixal3D / TRELLIS.2 image-to-3D (ComfyUI core template, run by hand) | Comfy-Org Pixal3D, TRELLIS.2, MoGe and BiRefNet files | `manifests/worker-models.toml` |
 | Reading a `reference` picture into tags | `reference/anima-tagger` (sorryhyun/anima-tagger head), `reference/caformer_b36.dbv4-full` (its GPL-3.0 trunk, gated) and `reference/d1-3B` (LiquidAI d1 verifier, LFM Open License v1.0) | `infrastructure/reference/models.py` |
