@@ -399,7 +399,10 @@ class ApplyPatchesTest(unittest.TestCase):
         patched = apply_patches(spec, patches)
         graph = anima_graph.build_graph(patched)
         self.assertEqual(graph["3"]["inputs"]["cfg"], 4.5)
-        self.assertEqual(graph["11"]["inputs"]["denoise"], 0.4)
+        (resample,) = [node for node in graph.values()
+                       if node["class_type"] == "KSampler"
+                       and node["inputs"]["latent_image"][0] != "5"]
+        self.assertEqual(resample["inputs"]["denoise"], 0.4)
 
     def test_unpatched_encoding_matches_direct_build(self):
         spec = anima_render_spec("coffee", 555666777, "prefix")

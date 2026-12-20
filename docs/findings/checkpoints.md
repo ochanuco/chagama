@@ -20,8 +20,9 @@ Anima recipe itself in [`docs/yukari/anima.md`](../yukari/anima.md). Tags and
   anima-turbo-v1.1. Check a LoRA's base (2B or 2.9B) before downloading.
   This was without the 28-to-40-block remap of
   `ComfyUI-Anima-LoRA-ControlNet-Patch`; a style LoRA through it is untested. `[Anima]`
-- Style on Anima moves with artist tags (`@oshiki hitoshi` 0.85, `@yoshikawa hideaki` 0.5), not with a sketch LoRA; the sketch LoRA route is
-  withdrawn. An artist the user excluded is patched out even if a default
+- Style on Anima moves with artist tags or with a style LoRA trained on
+  SilvermoonMix itself ([style-lora.md](style-lora.md)), not with a
+  downloaded sketch LoRA; the sketch LoRA route is withdrawn. An artist the user excluded is patched out even if a default
   still carries it. `[Anima]`
 - On Turbo a weight under 1.0 still registers: `oshiki` at 0.85 keeps the
   thick black line, `yoshikawa` at 0.5 stops the face lengthening and the

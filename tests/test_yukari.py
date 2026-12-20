@@ -79,8 +79,7 @@ LEGWEAR_SHEER_GLOSS_FINAL = {pose: _current_defaults(f)
                              for pose, f in LEGWEAR_SHEER_GLOSS_FINAL.items()}
 
 COFFEE_POSITIVE = (
-    "1girl, solo, yuzuki yukari, "
-    "vocaloid, voiceroid, (@oshiki hitoshi:1.3), (@gomennasai:1.0), "
+    "1girl, solo, yuzuki yukari, vocaloid, voiceroid, "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -129,8 +128,7 @@ COFFEE_NEGATIVE = (
 )
 
 AMAE_POSITIVE = (
-    "1girl, solo, yuzuki yukari, "
-    "vocaloid, voiceroid, (@oshiki hitoshi:1.3), (@gomennasai:1.0), "
+    "1girl, solo, yuzuki yukari, vocaloid, voiceroid, "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -156,8 +154,7 @@ AMAE_NEGATIVE = COFFEE_NEGATIVE.replace(
     "(mug:1.3), (paper cup:1.2), (hot coffee:1.2), (steam:1.3), ", "")
 
 STAND_POSITIVE = (
-    "1girl, solo, yuzuki yukari, "
-    "vocaloid, voiceroid, (@oshiki hitoshi:1.3), (@gomennasai:1.0), "
+    "1girl, solo, yuzuki yukari, vocaloid, voiceroid, "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -209,7 +206,7 @@ STAND_NEGATIVE = (
 
 BUST_POSITIVE = (
     "1girl, solo, yuzuki yukari, vocaloid, "
-    "voiceroid, (@oshiki hitoshi:1.3), (@gomennasai:1.0), "
+    "voiceroid, "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -257,8 +254,8 @@ BUST_NEGATIVE_TAG_SOURCE = (
 )
 
 GAO_POSITIVE = (
-    "1girl, solo, yuzuki yukari, vocaloid, voiceroid, (@oshiki "
-    "hitoshi:1.3), (@gomennasai:1.0), light purple hair, short hair "
+    "1girl, solo, yuzuki yukari, vocaloid, voiceroid, "
+    "light purple hair, short hair "
     "with long locks, very long sidelocks, (dark greyish purple eyes:1.4), "
     "(dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), (jitome:2.0), (tareme:1.2), (long "
@@ -474,7 +471,7 @@ class PromptTest(unittest.TestCase):
     def test_dance_carries_its_own_expression_and_costume(self):
         text = positive("dance")
         self.assertTrue(text.startswith(st.QUALITY + ps.CHARACTER_TAG + ps.SERIES_TAG
-                                        + st.ARTIST_TAG + ps.IDENTITY))
+                                        + ps.IDENTITY))
         self.assertIn("(:v:1.5)", text)
         self.assertIn(COSTUMES["standard"], text)
 
@@ -763,14 +760,14 @@ class RenderSpecTest(unittest.TestCase):
     def test_bust_render_spec_canvas_and_loras(self):
         spec = render_spec("bust", 7, "p")
         self.assertEqual((spec.width, spec.height), (1280, 2048))
-        self.assertEqual(spec.loras, ())
+        self.assertEqual(spec.loras, (ps.STYLE_LORA,))
+        self.assertEqual(spec.loras, (("yukari-style-v2.safetensors", 0.7),))
 
-    def test_other_poses_render_spec_loras_stay_empty(self):
-        for pose in POSES:
-            if pose == "bust":
-                continue
-            with self.subTest(pose=pose):
-                self.assertEqual(render_spec(pose, 42, "p").loras, ())
+    def test_poses_render_spec_loras_are_the_style_lora_then_their_own(self):
+        for name, pose in POSES.items():
+            with self.subTest(pose=name):
+                self.assertEqual(render_spec(name, 42, "p").loras,
+                                 (ps.STYLE_LORA,) + tuple(pose.loras))
 
     def test_dance_render_spec_matches_the_confirmed_render(self):
         spec = render_spec("dance", 42, "p", legwear="sheer-gloss")
@@ -887,9 +884,23 @@ class LegwearStateTest(unittest.TestCase):
         self.assertEqual(spec.prompts.positive, positive("stand"))
 
 
+def plain_spec(pose, seed, prefix, **kwargs):
+    return replace(render_spec(pose, seed, prefix, **kwargs), loras=())
+
+
 class GraphTest(unittest.TestCase):
-    def test_build_graph_node_shape(self):
+    def test_default_graph_loads_the_style_lora_before_the_sampler(self):
         spec = replace(render_spec("coffee", 42, "p"), guided_steps=None)
+        graph = anima_graph.build_graph(spec)
+        self.assertEqual(graph["10"]["class_type"], "LoraLoaderModelOnly")
+        self.assertEqual(graph["10"]["inputs"], {
+            "model": ["1", 0],
+            "lora_name": "yukari-style-v2.safetensors",
+            "strength_model": 0.7})
+        self.assertEqual(graph["3"]["inputs"]["model"], ["10", 0])
+
+    def test_build_graph_node_shape(self):
+        spec = replace(plain_spec("coffee", 42, "p"), guided_steps=None)
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph["1"]["class_type"], "UNETLoader")
         self.assertEqual(graph["1"]["inputs"]["unet_name"], st.MODEL)
@@ -923,9 +934,11 @@ class GraphTest(unittest.TestCase):
                          "anima_rgba_vae.safetensors")
 
     def test_empty_loras_leaves_the_graph_byte_identical(self):
-        spec = render_spec("coffee", 42, "p")
-        self.assertEqual(anima_graph.build_graph(spec),
-                         anima_graph.build_graph(replace(spec, loras=())))
+        spec = plain_spec("coffee", 42, "p")
+        graph = anima_graph.build_graph(spec)
+        self.assertEqual(graph, anima_graph.build_graph(replace(spec, loras=[])))
+        self.assertNotIn("LoraLoaderModelOnly",
+                         {node["class_type"] for node in graph.values()})
 
     def test_loras_chains_lora_loader_model_only_from_the_unet_loader(self):
         spec = replace(render_spec("coffee", 42, "p"),
@@ -939,7 +952,7 @@ class GraphTest(unittest.TestCase):
         self.assertEqual(graph["3"]["inputs"]["model"], ["10", 0])
 
     def test_zero_strength_loras_leave_the_graph_byte_identical(self):
-        spec = render_spec("coffee", 42, "p")
+        spec = plain_spec("coffee", 42, "p")
         zeroed = replace(spec, loras=(
             ("anima-sketch-style-chosen.safetensors", 0),))
         self.assertEqual(anima_graph.build_graph(spec),
@@ -967,7 +980,7 @@ class GraphTest(unittest.TestCase):
         self.assertEqual(graph["3"]["inputs"]["model"], ["11", 0])
 
     def test_hires_appends_a_latent_upscale_and_second_sampler(self):
-        spec = replace(render_spec("stand", 42, "p", hires=2048), guided_steps=None)
+        spec = replace(plain_spec("stand", 42, "p", hires=2048), guided_steps=None)
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph["10"]["class_type"], "LatentUpscale")
         self.assertEqual(graph["10"]["inputs"], {
@@ -1010,7 +1023,7 @@ class GuidedStepsTest(unittest.TestCase):
         self.assertEqual(spec.guided_steps, 4)
 
     def test_default_spec_builds_a_two_stage_graph(self):
-        spec = render_spec("coffee", 42, "p")
+        spec = plain_spec("coffee", 42, "p")
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph["10"]["class_type"], "KSamplerAdvanced")
         self.assertEqual(graph["10"]["inputs"]["add_noise"], "enable")
@@ -1067,7 +1080,7 @@ class GuidedStepsTest(unittest.TestCase):
         self.assertEqual(graph["3"]["inputs"]["latent_image"], ["11", 0])
 
     def test_guided_steps_with_hires_does_not_collide_ids(self):
-        spec = render_spec("stand", 42, "p", hires=2048)
+        spec = plain_spec("stand", 42, "p", hires=2048)
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph["10"]["class_type"], "KSamplerAdvanced")
         self.assertEqual(graph["11"]["class_type"], "LatentUpscale")

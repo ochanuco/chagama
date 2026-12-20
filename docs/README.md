@@ -13,6 +13,7 @@ tokens (`uv run scripts/atlas.py docs` prints the live numbers).
 | [findings/composition.md](findings/composition.md) | 1.1k | canvas, framing, pose structure |
 | [findings/delivery.md](findings/delivery.md) | 1.7k | deliver, matte, stroke, backdrop, repin |
 | [findings/checkpoints.md](findings/checkpoints.md) | 1.3k | Anima vs IL, LoRA, ControlNet / region tools, checking a new stage-1 model |
+| [findings/style-lora.md](findings/style-lora.md) | 0.8k | yukari's own style LoRA: training data, settings, strength |
 | [findings/evaluation.md](findings/evaluation.md) | 1.1k | metrics that failed, judging and process rules |
 
 Each line carries a scope tag:
@@ -45,6 +46,7 @@ the archive and lives on chimera or in the named PR.
 | [remote.md](remote.md) | 1.3k | the GPU box: setup, logon tasks, fetching models |
 | [models.md](models.md) | 2.2k | model files and provenance |
 | [architecture.md](architecture.md) | 1k | layer dependency rule |
+| [adr/0001-yukari-style-lora.md](adr/0001-yukari-style-lora.md) | 0.8k | decision: yukari's style from her own LoRA at 0.7, not artist tags |
 
 ## Archive
 
