@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from ..anima.character import Character
 from ..anima.expression import EyeQuality
+from ..anima.style import ARTIST_TAG
 from .costumes import WARDROBE
 from .looks import POSE_LOOKS
 from .prompt_style import (BODY, CHARACTER_TAG, EYE_BAN, EYE_SHAPE, EYES, FACE,
@@ -22,6 +23,8 @@ AKARI = Character(
     body=BODY,
     face=FACE,
     style=STYLE,
+    artist=ARTIST_TAG,
+    loras=(),
     wardrobe=WARDROBE,
     line_ban="",
     eye_ban=EYE_BAN,

@@ -80,6 +80,22 @@ class OutlinePatchTest(unittest.TestCase):
                 parse_patches([outline_patch(**bad)])
 
 
+STYLE_LORA_NAME = "yukari-style-v2.safetensors"
+
+
+def style_lora(graph):
+    (node_id,) = [node_id for node_id, node in graph.items()
+                  if node["inputs"].get("lora_name") == STYLE_LORA_NAME]
+    return node_id
+
+
+def resampler_of(graph):
+    upscale_id = find(graph, "LatentUpscale")
+    (resample,) = [node for node in graph.values()
+                   if node["inputs"].get("latent_image") == [upscale_id, 0]]
+    return resample
+
+
 class OutlineGraphTest(unittest.TestCase):
     def graph(self, hires=0):
         spec = render_spec("coffee", 7, "p", hires=hires)
@@ -90,7 +106,7 @@ class OutlineGraphTest(unittest.TestCase):
         apply_id = find(graph, "AnimaLLLiteApply")
         self.assertEqual(graph["3"]["inputs"]["model"], [apply_id, 0])
         inputs = graph[apply_id]["inputs"]
-        self.assertEqual(inputs["model"], ["1", 0])
+        self.assertEqual(inputs["model"], [style_lora(graph), 0])
         self.assertEqual(graph[inputs["model_patch"][0]]["inputs"]["name"],
                          anima_graph.OUTLINE_ADAPTER)
         picture = graph[inputs["image"][0]]
@@ -108,10 +124,8 @@ class OutlineGraphTest(unittest.TestCase):
     def test_a_redraw_hires_peels_the_lllite_off(self):
         graph = self.graph()
         result = hires_graph(graph, base_roles(graph), 2048 * 2048, 0.45, "p")
-        upscale_id = find(result, "LatentUpscale")
-        (resample,) = [node for node in result.values()
-                       if node["inputs"].get("latent_image") == [upscale_id, 0]]
-        self.assertEqual(resample["inputs"]["model"], ["1", 0])
+        self.assertEqual(resampler_of(result)["inputs"]["model"],
+                         [style_lora(result), 0])
 
 
 class DepthGraphTest(unittest.TestCase):
@@ -128,7 +142,7 @@ class DepthGraphTest(unittest.TestCase):
         self.assertEqual((apply["vae_optional"], apply["end_percent"]), (["4", 0], 0.8))
         remap = graph[apply["control_net"][0]]
         self.assertEqual(remap["class_type"], "YukariAnimaControlRemap")
-        self.assertEqual(remap["inputs"]["model"], ["1", 0])
+        self.assertEqual(remap["inputs"]["model"], [style_lora(graph), 0])
         self.assertEqual(graph[remap["inputs"]["control_net"][0]]["inputs"]["cnet"],
                          anima_graph.DEPTH_ADAPTER)
         self.assertEqual(graph[apply["image"][0]]["inputs"]["fill"], 0)
@@ -137,7 +151,7 @@ class DepthGraphTest(unittest.TestCase):
                         if node["class_type"].startswith("KSampler")]:
             self.assertEqual((sampler["inputs"]["positive"], sampler["inputs"]["negative"]),
                              ([apply_id, 0], [apply_id, 1]))
-            self.assertEqual(sampler["inputs"]["model"], ["1", 0])
+            self.assertEqual(sampler["inputs"]["model"], [style_lora(graph), 0])
 
     def test_the_prompts_are_read_through_the_controlnet(self):
         graph = self.graph()
@@ -304,7 +318,8 @@ class PoseGraphTest(unittest.TestCase):
         self.assertEqual(graph["3"]["inputs"]["model"], [apply_id, 0])
         lora_id = graph[apply_id]["inputs"]["model"][0]
         self.assertEqual(graph[lora_id]["inputs"]["lora_name"], anima_graph.POSE_ADAPTER)
-        self.assertEqual(graph[lora_id]["inputs"]["model"], ["1", 0])
+        self.assertEqual(graph[lora_id]["inputs"]["model"], [style_lora(graph), 0])
+        self.assertEqual(graph[style_lora(graph)]["inputs"]["model"], ["1", 0])
         encode_id = graph[apply_id]["inputs"]["control_latent"][0]
         skeleton = graph[graph[encode_id]["inputs"]["pixels"][0]]
         self.assertEqual(skeleton["class_type"], "YukariPoseSkeleton")
@@ -314,18 +329,14 @@ class PoseGraphTest(unittest.TestCase):
 
     def test_the_hires_pass_draws_without_the_adapter(self):
         graph = self.graph(hires=2048)
-        upscale_id = find(graph, "LatentUpscale")
-        (resample,) = [node for node in graph.values()
-                       if node["inputs"].get("latent_image") == [upscale_id, 0]]
-        self.assertEqual(resample["inputs"]["model"], ["1", 0])
+        self.assertEqual(resampler_of(graph)["inputs"]["model"],
+                         [style_lora(graph), 0])
 
     def test_a_redraw_hires_peels_the_adapter_off(self):
         graph = self.graph()
         result = hires_graph(graph, base_roles(graph), 2048 * 2048, 0.45, "p")
-        upscale_id = find(result, "LatentUpscale")
-        (resample,) = [node for node in result.values()
-                       if node["inputs"].get("latent_image") == [upscale_id, 0]]
-        self.assertEqual(resample["inputs"]["model"], ["1", 0])
+        self.assertEqual(resampler_of(result)["inputs"]["model"],
+                         [style_lora(result), 0])
 
     def test_no_pose_or_strength_zero_adds_nothing(self):
         unposed = render_spec("coffee", 7, "p")

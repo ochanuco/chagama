@@ -8,7 +8,8 @@ from .costumes import WARDROBE
 from .looks import EXPRESSION_LOOKS, POSE_LOOKS
 from .prompt_style import (BODY, CHARACTER_TAG, COLD_EYES, EYE_BAN, EYE_SHAPE,
                            FACE, IDENTITY, IDENTITY_TAG_NAMES, LINE_BAN,
-                           MECHANICAL_BAN, NAILS, SERIES_TAG, VIVID_BAN)
+                           MECHANICAL_BAN, NAILS, SERIES_TAG, STYLE_LORA,
+                           VIVID_BAN)
 
 YUKARI = Character(
     tag=CHARACTER_TAG,
@@ -22,6 +23,8 @@ YUKARI = Character(
     body=BODY,
     face=FACE,
     style="",
+    artist="",
+    loras=(STYLE_LORA,),
     wardrobe=WARDROBE,
     line_ban=LINE_BAN,
     eye_ban=EYE_BAN,

@@ -26,10 +26,11 @@ the exact prompt can be inspected with `get_catalog_pose` on the MCP or
 
 1. **Anima draws.** A new picture starts on `yukari` -- SilvermoonMix Anima
    Turbo (`silvermoonmixAnimaEvolved_v2329BTurbo`, 10 steps, CFG 2 for the
-   first 4 then 1.0) with the artist tags
-   `(@oshiki hitoshi:1.3), (@gomennasai:1.0)` and no style LoRA:
-   composition, proportion and hands obey the prompt there, and the artist
-   tags set the face and line.
+   first 4 then 1.0) with no artist tags and her own style LoRA
+   `yukari-style-v2.safetensors` at 0.7: composition, proportion and hands
+   obey the prompt there, and the LoRA sets the face and line. `akari`
+   still draws with the artist tags `(@oshiki hitoshi:1.3), (@gomennasai:1.0)`
+   and no LoRA.
 2. **Deliver cuts and decorates the raw pick.** `deliver` cuts a matte,
    composites the backdrop and the outline bands
    onto the Anima pick itself -- no redraw. The raw is drawn on white; the
@@ -73,10 +74,14 @@ the decision of the round that made it — a legwear rewrite, a ban, a
 canvas — so inheriting one silently applies a look nobody asked for this
 time. Read what comes along before you queue it.
 
-Where inherited patches load `anima-sketch-style-chosen.safetensors`
-(deleted from the worker), append `render.loras` at strength `0` (the patch
-rejects an empty list; a zero-strength LoRA is left out of the graph) and
-remove `(sketch style:1.2), ` from `prompt.positive.style`. The recipe's
+A `render.loras` patch replaces the whole list, the character's style LoRA
+included, so a yukari request that sets it lists her `STYLE_LORA`
+(`domain/yukari/prompt_style.py`) itself. Where inherited patches load
+`anima-sketch-style-chosen.safetensors` (deleted from the worker), append a
+`render.loras` set to that style LoRA alone and remove `(sketch style:1.2), `
+from `prompt.positive.style`. A parent's `prompt.positive.artist` patch that
+names the old artist tags no longer finds them on yukari and fails the
+request: drop it. The recipe's
 plain `stand` still wears the pre-official costume.
 
 Two recipes are live, `yukari` and `akari` under `src/chagama/domain/`:

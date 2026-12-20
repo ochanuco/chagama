@@ -114,6 +114,9 @@ class Character:
     face: str
     # Appended to the style's (or a pose's own) style block.
     style: str
+    # The artist part, and the LoRAs every render loads before a pose's own.
+    artist: str
+    loras: tuple[tuple[str, float], ...]
     wardrobe: Wardrobe
     # Negative tags in the order `Recipe.negative` places them: `line_ban`
     # after the style's line ban, `eye_ban` and `palette_ban` after its tail,

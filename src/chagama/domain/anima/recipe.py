@@ -17,7 +17,7 @@ from .framing import FRAMING, LEG_BAN, LEG_TAG_NAMES
 from .legwear import (OFF_LEGWEAR_BAN, REMOVING_LEGWEAR_BAN, SHEER_BAN,
                       SHEER_GLOSS_BAN, LegwearState)
 from .pose import Pose
-from .style import (ARTIST_TAG, BACKGROUND, CFG, COLORED_LINE_BAN, COUNT_TAG,
+from .style import (BACKGROUND, CFG, COLORED_LINE_BAN, COUNT_TAG,
                     DETAIL_BAN, DIGIT_BAN, GARMENT_GLOSS_TAGS, GRADIENT_BAN,
                     GUIDED_STEPS, HEIGHT, HIRES_DENOISE, MODEL, NEGATIVE_TAIL,
                     PROPORTION_BAN, QUALITY_TAG, SAMPLER, SCHEDULER, SCORE_BAN,
@@ -148,7 +148,7 @@ class Recipe:
             Component("count", Section.COUNT, M, COUNT_TAG),
             Component("character", Section.CHARACTER, M, ch.tag),
             Component("series", Section.SERIES, M, ch.series),
-            Component("artist", Section.ARTIST, M, ARTIST_TAG),
+            Component("artist", Section.ARTIST, M, ch.artist),
             Component("identity", G, L, ch.wardrobe.identity_text(
                 c, _own(p.identity, ch.identity))),
             Component("action", G, M, p.action),
@@ -292,5 +292,5 @@ class Recipe:
             part_groups=PART_GROUPS,
             width=width, height=height, seed=seed, steps=STEPS, cfg=CFG,
             sampler_name=SAMPLER, scheduler=SCHEDULER, denoise=1.0,
-            filename_prefix=prefix, hires=hires_spec, loras=p.loras,
+            filename_prefix=prefix, hires=hires_spec, loras=self.character.loras + p.loras,
             guided_steps=GUIDED_STEPS)
