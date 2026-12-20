@@ -6,9 +6,12 @@ Shared by `interfaces/cli.py`'s `work` command and `comfy_nodes/yukari_worker`
 
 from __future__ import annotations
 
+import json
 import os
 import socket
+import subprocess
 import sys
+import urllib.request
 import uuid
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
@@ -19,6 +22,7 @@ from ..application.dof import DofServices
 from ..application.lens import LensServices
 from ..application.photo import PhotoServices
 from ..application.stage import StageServices
+from ..application.train import ProcessResult, TrainPaths, TrainServices
 from ..application.redraw import RedrawServices
 from ..application.reference import ReferenceServices
 from ..application.generate import GenerateServices, request_graph
@@ -35,7 +39,7 @@ from ..infrastructure.imaging.delivery import graph_from_png_or_none, image_size
 from ..infrastructure.imaging.palette import summarize
 from ..infrastructure.notifications.discord import DiscordNotifier
 from ..infrastructure.persistence.run_state import JsonRunState
-from ..infrastructure.locations import data_dir
+from ..infrastructure.locations import config_dir, data_dir
 from ..infrastructure.repository import discover_repository, git_metadata, release_info
 from ..infrastructure.worker_status import status_writer
 
@@ -46,7 +50,7 @@ DRAIN_FILE = "worker/drain"
 # Must track the `work` subparser's own defaults in interfaces/cli.py by
 # hand -- no single source both can read.
 DEFAULT_KINDS = ("generate", "redraw", "deliver", "dof", "lens", "photo", "stage",
-                 "trail", "lighting", "saturation", "reference", "reference_render")
+                 "trail", "lighting", "saturation", "reference", "reference_render", "train")
 
 
 def default_worker_id() -> str:
@@ -204,6 +208,56 @@ def build_reference_services(chimera: ChimeraClient, comfyui: ComfyUIClient,
     )
 
 
+DEFAULT_TRAIN_ROOT = r"D:\lora-train"
+
+
+def _run_process(argv: list[str], *, cwd: Path | None = None, env: dict | None = None,
+                 log: Path | None = None) -> ProcessResult:
+    # ComfyUI's own interpreter settings must not reach the training venv.
+    child = {key: value for key, value in os.environ.items()
+             if key not in ("PYTHONHOME", "PYTHONPATH")}
+    child.update({"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", **(env or {})})
+    options = dict(cwd=cwd, env=child, stdin=subprocess.DEVNULL)
+    if log is not None:
+        with log.open("ab") as out:
+            return ProcessResult(subprocess.run(
+                argv, stdout=out, stderr=subprocess.STDOUT, **options).returncode)
+    done = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8",
+                          errors="replace", **options)
+    return ProcessResult(done.returncode, done.stdout + done.stderr)
+
+
+def _download(url: str, destination: Path, token: str) -> None:
+    request = urllib.request.Request(
+        url, headers={"Authorization": f"Bearer {token}", "User-Agent": USER_AGENT})
+    partial = destination.with_name(destination.name + ".part")
+    with urllib.request.urlopen(request, timeout=60) as response, partial.open("wb") as out:
+        while block := response.read(1 << 20):
+            out.write(block)
+    partial.replace(destination)
+
+
+def build_train_services(chimera: ChimeraClient, comfyui: ComfyUIClient, repository: Path,
+                         emit: Callable[[str], None] = print) -> TrainServices | None:
+    """None on a host whose `worker.json` names no ComfyUI to train beside."""
+    config = config_dir(repository)
+    try:
+        settings = json.loads((config / "worker.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    portable = settings.get("comfyui_portable_root")
+    if not portable:
+        return None
+    paths = TrainPaths(
+        root=Path(settings.get("lora_train_root") or DEFAULT_TRAIN_ROOT),
+        comfy_dir=Path(portable) / "ComfyUI", config=config,
+        scripts=repository / "scripts" / "style_lora")
+    return TrainServices(
+        management=chimera, fetch_image=chimera.fetch_generation_image,
+        free_comfyui=comfyui.free, run_process=_run_process, download=_download,
+        paths=paths, emit=emit)
+
+
 def wire_work_services(chimera: ChimeraClient, comfyui: ComfyUIClient, notifier: object,
                         repository: Path, repository_metadata, *, worker_id: str,
                         kinds: tuple[str, ...], hub: bool = True,
@@ -250,6 +304,7 @@ def wire_work_services(chimera: ChimeraClient, comfyui: ComfyUIClient, notifier:
         stage_services=build_stage_services(
             chimera, comfyui, notifier, repository, repository_metadata),
         reference_services=build_reference_services(chimera, comfyui, repository, emit),
+        train_services=build_train_services(chimera, comfyui, repository, emit),
         git_metadata=repository_metadata,
         worker_id=worker_id,
         version=release.get("version"),

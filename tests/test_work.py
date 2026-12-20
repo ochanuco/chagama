@@ -689,11 +689,18 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual(
             WorkServices.__dataclass_fields__["kinds"].default,
             ("generate", "redraw", "deliver", "dof", "lens", "photo", "stage",
-             "trail", "lighting", "saturation", "reference", "reference_render"))
+             "trail", "lighting", "saturation", "reference", "reference_render", "train"))
         self.assertEqual(
             DEFAULT_KINDS,
             ("generate", "redraw", "deliver", "dof", "lens", "photo", "stage",
-             "trail", "lighting", "saturation", "reference", "reference_render"))
+             "trail", "lighting", "saturation", "reference", "reference_render", "train"))
+
+    def test_train_without_services_fails(self):
+        with tempfile.TemporaryDirectory() as directory:
+            services = make_services(directory, ManagementFake())
+            with self.assertRaisesRegex(SystemExit, "no train services"):
+                execute(services, {"id": "r", "kind": "train",
+                                   "recipe_ref": "dev/requests-worker"})
 
     def test_unsupported_kind_fails(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -997,6 +1004,19 @@ class ReleaseClaimsTest(unittest.TestCase):
             ("/api/v1/requests/req-2",
              {"status": "queued", "worker_id": "test-worker"}),
         ])
+
+    def test_release_fails_a_train_row_and_requeues_the_rest(self):
+        management = ManagementFake()
+        management.running_items = [{"id": "req-1", "kind": "train"},
+                                    {"id": "req-2", "kind": "generate"}]
+        release_claims(self._services(management))
+        patched = [(path, payload["status"]) for method, path, payload, _ in management.calls
+                   if method == "PATCH"]
+        self.assertEqual(patched, [("/api/v1/requests/req-1", "failed"),
+                                   ("/api/v1/requests/req-2", "queued")])
+        failed = [payload for method, _, payload, _ in management.calls
+                  if method == "PATCH"][0]
+        self.assertIn("restarted during training", failed["error"])
 
     def test_release_asks_only_for_its_own_running_rows(self):
         management = ManagementFake()
