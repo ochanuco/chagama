@@ -31,6 +31,7 @@ from .reference import (
     reference,
     reference_render,
 )
+from .train import TrainServices, train
 from .request_options import (
     deliver_arguments,
     dof_arguments,
@@ -74,6 +75,7 @@ class WorkServices:
     version: str | None = None
     commit: str | None = None
     reference_services: ReferenceServices | None = None
+    train_services: TrainServices | None = None
     generate: Callable[..., dict | None] = generate
     deliver: Callable[..., dict] = deliver
     redraw: Callable[..., dict] = redraw
@@ -87,12 +89,13 @@ class WorkServices:
     saturate_drawing: Callable[..., dict] = saturate_drawing
     reference: Callable[..., dict] = reference
     reference_render: Callable[..., dict] = reference_render
+    train: Callable[..., dict] = train
     emit: Callable[[str], None] = print
     sleep: Callable[[float], None] = time.sleep
     heartbeat_interval: float = 30
     kinds: tuple[str, ...] = ("generate", "redraw", "deliver", "dof", "lens",
                               "photo", "stage", "trail", "lighting", "saturation",
-                              "reference", "reference_render")
+                              "reference", "reference_render", "train")
     heartbeat: Callable[..., Heartbeat] = Heartbeat
     keep_awake: Callable[[], AbstractContextManager] = nullcontext
     hub: Callable[[], Connection] | None = None
@@ -344,6 +347,12 @@ def _execute_reference_render(services: WorkServices, row: Mapping) -> dict:
     return services.reference_render(row, services.reference_services)
 
 
+def _execute_train(services: WorkServices, row: Mapping) -> dict:
+    if services.train_services is None:
+        raise SystemExit("this worker has no train services")
+    return services.train(row, services.train_services)
+
+
 def execute(services: WorkServices, row: Mapping) -> dict:
     ref = row.get("recipe_ref")
     if ref != services.git_metadata().get("branch"):
@@ -373,6 +382,8 @@ def execute(services: WorkServices, row: Mapping) -> dict:
         return _execute_reference(services, row)
     if kind == "reference_render":
         return _execute_reference_render(services, row)
+    if kind == "train":
+        return _execute_train(services, row)
     if kind == "finalize":
         raise SystemExit(
             "finalize requests are no longer supported; use redraw and deliver")
@@ -457,6 +468,30 @@ def work_once(services: WorkServices, *, dry_run: bool = False,
     return True
 
 
+def _is_train(services: WorkServices, row: Mapping) -> bool:
+    kind = row.get("kind")
+    if kind is None:
+        try:
+            kind = (services.management.request(
+                "GET", f"/api/v1/requests/{row['id']}") or {}).get("kind")
+        except (SystemExit, Exception):
+            return False
+    return kind == "train"
+
+
+def _fail_train(services: WorkServices, row: Mapping) -> None:
+    """A restart kills the trainer; a queued rerun would silently start from epoch 0."""
+    try:
+        services.management.request(
+            "PATCH", f"/api/v1/requests/{row['id']}",
+            {"status": "failed", "worker_id": services.worker_id,
+             "error": "the worker restarted during training; the run directory is kept"})
+    except (SystemExit, Exception) as error:
+        services.emit(f"! release failed for {row['id']}: {error}")
+        return
+    services.emit(f"failed {row['id']}: the worker restarted during training")
+
+
 def release_claims(services: WorkServices) -> None:
     """Hand back the rows this worker still holds from a killed process.
 
@@ -472,6 +507,9 @@ def release_claims(services: WorkServices) -> None:
         return
     for row in (response or {}).get("items", []):
         if not row.get("id"):
+            continue
+        if _is_train(services, row):
+            _fail_train(services, row)
             continue
         try:
             released = services.management.request(

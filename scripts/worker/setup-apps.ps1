@@ -49,8 +49,14 @@ if ($HfTokenFile) {
     "copied: hf-token"
 }
 
-$json = @{ comfyui_portable_root = $PortableRoot } | ConvertTo-Json
-[System.IO.File]::WriteAllText((Join-Path $config "worker.json"), $json, (New-Object System.Text.UTF8Encoding($false)))
+$workerJson = Join-Path $config "worker.json"
+$settings = @{}
+if (Test-Path $workerJson) {
+    (Get-Content -Raw -Encoding UTF8 $workerJson | ConvertFrom-Json).PSObject.Properties | ForEach-Object { $settings[$_.Name] = $_.Value }
+}
+$settings["comfyui_portable_root"] = $PortableRoot
+$json = $settings | ConvertTo-Json
+[System.IO.File]::WriteAllText($workerJson, $json, (New-Object System.Text.UTF8Encoding($false)))
 "wrote: $config\worker.json"
 
 & (Join-Path $PSScriptRoot "register-comfyui.ps1")
