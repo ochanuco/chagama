@@ -84,12 +84,12 @@
       enabled: false,
     },
     {
-      matchDepNames: ['diffusion_models/silvermoon-turbo.safetensors'],
+      matchDepNames: ['diffusion_models/silvermoon-turbo-v2.3.safetensors'],
       allowedVersions: '/ # .*2\\.9B.*Turbo/',
     },
     {
-      matchDepNames: ['diffusion_models/silvermoon.safetensors'],
-      allowedVersions: '/ # [^#]*2\\.9B Anima$/',
+      matchDepNames: ['diffusion_models/silvermoon-v2.3.safetensors'],
+      allowedVersions: '/ # [^#]*2\\.9B$/',
     },
   ],
 }

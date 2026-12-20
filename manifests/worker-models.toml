@@ -1,7 +1,8 @@
 # Model files the GPU worker needs that come from Hugging Face (pinned by repo
 # and commit) or Civitai (pinned by model version id). scripts/worker_models.py
 # puts each at models/<dest> under the ComfyUI root, checks it against the
-# SHA256 the source publishes for the file (the git blob SHA1 for a small file
+# SHA256 the source publishes for the file (the version's primary file on
+# Civitai unless `civitai_file` names another; the git blob SHA1 for a small file
 # Hugging Face keeps outside LFS, and `sha256` here when it is given), and leaves a file already there with that content alone
 # (`<dest>.sha256` records it). The "fetch worker models" workflow runs it
 # on the box. Files not listed here are fetched by hand (docs/remote.md).
@@ -66,11 +67,13 @@ civitai_model = 2639339
 civitai_version = 3335132 # v2.3_2.9B_Turbo
 
 # The same mix without Turbo distillation, chosen per request with render.model
-# when negatives must take effect.
+# when negatives must take effect, and the base a style LoRA is trained on. The
+# version's primary file is an INT8 copy that training cannot load.
 [[model]]
 dest = "diffusion_models/silvermoon-v2.3.safetensors"
 civitai_model = 2639339
-civitai_version = 3335132 # v2.3_2.9B_Turbo
+civitai_version = 3335123 # v2.3_2.9B
+civitai_file = "SilvermoonMix-Anima29B-Evolved-V2.3.safetensors"
 
 # Anima Turbo by circlestone-labs, tried per request with render.model.
 [[model]]

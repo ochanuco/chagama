@@ -46,6 +46,7 @@ class Model:
     sha256: str | None = None
     civitai_model: int | None = None
     civitai_version: int | None = None
+    civitai_file: str | None = None
 
     @property
     def is_civitai(self) -> bool:
@@ -65,6 +66,7 @@ class Upstream:
     size: int
     digest: str
     git_blob: bool = False
+    url: str | None = None
 
 
 class FetchError(RuntimeError):
@@ -73,6 +75,7 @@ class FetchError(RuntimeError):
 
 HF_KEYS = {"repo", "file", "revision"}
 CIVITAI_KEYS = {"civitai_model", "civitai_version"}
+CIVITAI_OPTIONAL = {"civitai_file"}
 
 
 def _entry_model(entry: dict) -> Model:
@@ -83,11 +86,15 @@ def _entry_model(entry: dict) -> Model:
     if hf and civitai:
         raise FetchError(f"{dest}: Hugging Face and Civitai keys are mixed")
     sha256 = entry.get("sha256") or None
+    chosen = CIVITAI_OPTIONAL & entry.keys()
+    if chosen and not civitai:
+        raise FetchError(f"{dest}: civitai_file needs civitai_model and civitai_version")
     if civitai:
         if civitai != CIVITAI_KEYS:
             raise FetchError(f"{dest}: needs civitai_model and civitai_version")
         return Model(dest=dest, sha256=sha256, civitai_model=int(entry["civitai_model"]),
-                     civitai_version=int(entry["civitai_version"]))
+                     civitai_version=int(entry["civitai_version"]),
+                     civitai_file=entry.get("civitai_file"))
     if not {"repo", "file"} <= hf:
         raise FetchError(f"{dest}: needs repo and file, or civitai_model and civitai_version")
     return Model(dest=dest, repo=entry["repo"], file=entry["file"],
@@ -141,17 +148,26 @@ def _resolve_civitai(model: Model, opener: Opener) -> Upstream:
     if info.get("modelId") != model.civitai_model:
         raise FetchError(f"{model.dest}: civitai version {model.civitai_version} belongs to "
                          f"model {info.get('modelId')}, not {model.civitai_model}")
-    primary = next((f for f in info.get("files", []) if f.get("primary")), None)
-    sha256 = ((primary or {}).get("hashes") or {}).get("SHA256")
-    if not primary or not sha256:
+    files = info.get("files", [])
+    if model.civitai_file:
+        chosen = next((f for f in files if f.get("name") == model.civitai_file), None)
+        wanted = f"no file {model.civitai_file}"
+    else:
+        chosen = next((f for f in files if f.get("primary")), None)
+        wanted = "no primary file"
+    sha256 = ((chosen or {}).get("hashes") or {}).get("SHA256")
+    if not chosen or not sha256:
         raise FetchError(f"{model.dest}: civitai version {model.civitai_version} "
-                         "has no primary file with a SHA256")
+                         f"has {wanted} with a SHA256")
     sha256 = sha256.lower()
     if model.sha256 and model.sha256.lower() != sha256:
         raise FetchError(f"{model.dest}: pinned sha256 {model.sha256[:12]} but civitai "
                          f"version {model.civitai_version} publishes {sha256[:12]}")
+    url = chosen.get("downloadUrl") if model.civitai_file else None
+    if model.civitai_file and not url:
+        raise FetchError(f"{model.dest}: civitai file {model.civitai_file} has no downloadUrl")
     return Upstream(commit=str(model.civitai_version),
-                    size=round(primary["sizeKB"] * 1024), digest=sha256)
+                    size=round(chosen["sizeKB"] * 1024), digest=sha256, url=url)
 
 
 def resolve(models: list[Model], opener: Opener) -> dict[str, Upstream]:
@@ -216,9 +232,9 @@ def download(model: Model, upstream: Upstream, target: Path, opener: Opener) -> 
         ranged = {"Range": f"bytes={have}-"} if have else None
         if model.is_civitai:
             token = urllib.parse.quote(os.environ["CIVITAI_TOKEN"], safe="")
-            request = _civitai_request(
-                f"{CIVITAI}/api/download/models/{model.civitai_version}?token={token}",
-                headers=ranged)
+            url = upstream.url or f"{CIVITAI}/api/download/models/{model.civitai_version}"
+            joiner = "&" if "?" in url else "?"
+            request = _civitai_request(f"{url}{joiner}token={token}", headers=ranged)
         else:
             file = urllib.parse.quote(model.file)
             request = _request(f"{HF}/{model.repo}/resolve/{upstream.commit}/{file}",
