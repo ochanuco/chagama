@@ -81,8 +81,7 @@ class Rig:
         self.emitted: list[str] = []
         self.config.mkdir(parents=True)
         if tokens:
-            (self.config / "hf-write-token").write_text(TOKEN + "\n")
-            (self.config / "hf-token").write_text("hf_read\n")
+            (self.config / "hf-token").write_text(TOKEN + "\n")
         for path in (self.paths.python, self.paths.sd_scripts / "anima_train_network.py",
                      self.paths.sample_prompts, self.paths.upload_script,
                      self.paths.models / sd_scripts.BASE_MODEL,
@@ -145,7 +144,7 @@ class TrainTest(unittest.TestCase):
         self.directory = Path(self._tmp.name)
 
     def test_preflight_failures_stop_before_the_gpu(self):
-        cases = {"no write token": dict(tokens=False), "no huggingface_hub": dict(import_ok=False)}
+        cases = {"no token": dict(tokens=False), "no huggingface_hub": dict(import_ok=False)}
         for label, options in cases.items():
             with self.subTest(label):
                 rig = Rig(self.directory / label.replace(" ", "-"), **options)
@@ -183,7 +182,7 @@ class TrainTest(unittest.TestCase):
         train(row(incremental()), rig.services())
         self.assertEqual(rig.downloads, [(
             "https://huggingface.co/ochanuco/yukari-style/resolve/c5db85b/"
-            "yukari-style-v2.safetensors", "hf_read")])
+            "yukari-style-v2.safetensors", TOKEN)])
         weights = [a for a in rig.train_calls()[0] if a.startswith("--network_weights=")][0]
         self.assertIn("attempt-1", weights)
 
@@ -243,7 +242,7 @@ class TrainTest(unittest.TestCase):
         self.assertEqual(len(result["comparison_request_ids"]), 4)
         self.assertEqual(result["hf_revision"], "abc1234567890")
 
-    def test_the_write_token_only_travels_in_the_environment(self):
+    def test_the_token_only_travels_in_the_environment(self):
         rig = Rig(self.directory)
         train(row(payload()), rig.services())
         for argv, options in rig.runs:

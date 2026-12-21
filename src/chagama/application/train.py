@@ -62,11 +62,7 @@ class TrainPaths:
         return self.models / "loras"
 
     @property
-    def write_token(self) -> Path:
-        return self.config / "hf-write-token"
-
-    @property
-    def read_token(self) -> Path:
+    def token(self) -> Path:
         return self.config / "hf-token"
 
     @property
@@ -166,7 +162,7 @@ def _resolve_parent(job: Job, run_dir: Path, services: TrainServices) -> Path:
            f"{result['hf_revision']}/{parent_name}.safetensors")
     fetched = run_dir / f"parent-{parent_name}.safetensors"
     services.emit(f"train: downloading parent {parent_name}")
-    services.download(url, fetched, _read_token(paths.read_token, "hf-token"))
+    services.download(url, fetched, _read_token(paths.token, "hf-token"))
     if file_sha256(fetched) != sha:
         raise SystemExit(f"parent {parent_name} downloaded with a different sha256")
     return fetched
@@ -175,7 +171,7 @@ def _resolve_parent(job: Job, run_dir: Path, services: TrainServices) -> Path:
 def preflight(job: Job, run_dir: Path, services: TrainServices) -> Path | None:
     """Everything that can be found missing without the GPU; returns the parent weights."""
     paths = services.paths
-    _read_token(paths.write_token, "hf-write-token")
+    _read_token(paths.token, "hf-token")
     required = [paths.python, paths.sd_scripts / "anima_train_network.py", paths.sample_prompts,
                 paths.upload_script, paths.models / sd_scripts.BASE_MODEL,
                 paths.models / sd_scripts.TEXT_ENCODER, paths.models / sd_scripts.VAE]
@@ -243,7 +239,7 @@ def _version_record(job: Job, request_id: str, sha256: str) -> dict:
 
 def _upload(job: Job, files: Sequence[Path], services: TrainServices) -> str:
     paths = services.paths
-    token = _read_token(paths.write_token, "hf-write-token")
+    token = _read_token(paths.token, "hf-token")
     argv = [str(paths.python), str(paths.upload_script), "--repo", f"{HF_ORG}/{job.lora}",
             "--branch", HF_BRANCH, "--message", f"{job.name}", *map(str, files)]
     problem = ""

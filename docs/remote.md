@@ -18,7 +18,7 @@ It creates the data directory `C:\apps\chagama\data` and the config
 directory `C:\ProgramData\chagama` (Modify for the user, Full for
 Administrators and SYSTEM, no inheritance), moves the old checkout's
 `.local\_nogit\*` into data, copies `chimera-token` and `discord-webhook`
-into config (plus `hf-token` when given; `hf-write-token`, the style-LoRA upload token, is placed by hand), writes `worker.json` with the
+into config (plus `hf-token` when given; the style-LoRA upload uses it too, so it needs write access to `ochanuco/yukari-style`), writes `worker.json` with the
 portable ComfyUI root, and runs `register-comfyui.ps1`. The secrets are never
 tracked.
 

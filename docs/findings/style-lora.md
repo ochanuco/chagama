@@ -36,10 +36,9 @@ current `lora:train` pick; the worker on the box runs it
 
 1. Once per box: `scripts/style_lora/setup.ps1` puts sd-scripts at its
    pinned commit in a venv at `D:\lora-train` (`lora_train_root` in
-   `worker.json` moves it). The owner places a fine-grained Hugging Face
-   write token scoped to `ochanuco/yukari-style` at
-   `C:\ProgramData\chagama\hf-write-token`; it is separate from the
-   read-only `hf-token`, and only the upload step reads it.
+   `worker.json` moves it). The box's `hf-token` must carry write access
+   to `ochanuco/yukari-style`: the worker reads the same token to fetch a
+   parent version and to upload the new one.
 2. The worker checks the tokens, the venv, the base model files and the
    parent version before it touches the GPU, then writes the dataset
    (`dataset.py` makes the same set by hand) and frees ComfyUI. An
