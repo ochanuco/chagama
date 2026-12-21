@@ -40,9 +40,9 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   corners turning 30 degrees or more (`#715172` for yukari), and the white's
   far edge (`#513754`); another rim colour scales both per channel (akari
   `#d57900` / `#995200`). The shadow runs three rim widths away from the
-  light, from 0.4 to none, in the backdrop palette's `deep_stroke`
-  (`#885b80`; akari, scaled the same way, `#ff8800`): black greyed the
-  lavender under it. Stage casts no second one. A
+  light, from 0.4 to none, in the purple the backdrops deepen toward, so
+  it keeps the backdrop's hue; another rim colour scales it like the
+  lines. Stage casts no second one. A
   request that names `outlines` is `flat` unless it says otherwise: the rows
   as given (yukari's white 0.8% and `#815f82` 1.04%, eps 0.5% hand-cut), and
   `stroke_light` `even` draws those too. The innermost band runs
