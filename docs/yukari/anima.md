@@ -17,7 +17,7 @@ uv run chagama yukari prompt --pose bust --costume standard --expression gao --j
 uv run chagama catalog                                            # every pose, part, dial
 ```
 
-On the MCP, `get_catalog_pose yukari <pose>` returns the same thing as the
+On the MCP, `get_pose yukari <pose>` returns the same thing as the
 production worker sees it.
 
 ## Where things are

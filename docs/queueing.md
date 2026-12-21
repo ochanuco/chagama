@@ -4,10 +4,8 @@
 > [Derivative work](../README.md#derivative-work) in the README.
 
 Every render is a row on chimera's `requests` queue, posted through the MCP
-(`derive_request`, `redraw_generation`, `deliver_generation`,
-`stage_generation`, `saturation_generation`, `create_request`) or
-`POST /api/v1/requests`. The `dof`, `lens`, `photo`, `trail` and `lighting`
-kinds are queued with `create_request`.
+(`derive_request` for a new picture, `create_request` for every step on one,
+as a kind with `{generation_id, options}`) or `POST /api/v1/requests`.
 `chagama work` on the GPU box claims a row, runs it, and ingests the
 result back into chimera. Nothing else submits to ComfyUI.
 
@@ -20,7 +18,7 @@ Options, defaults and ranges live here:
 |---|---|
 | The wire contract (claim, heartbeat, done/failed) | chimera `docs/worker-protocol.md` |
 | Every option of a kind, its default and range | `uv run chagama <generate\|work\|redraw\|deliver\|saturation\|stage\|lighting\|dof\|lens\|photo> --help`, `application/request_options.py` (`trail_arguments` for `trail`) |
-| Poses, costumes, parts, patch targets, dials, redraw, deliver, saturation, stage, trail, lighting, dof, lens and photo defaults | `list_catalog` / `get_catalog_pose` on the MCP, or `uv run chagama catalog` |
+| Poses, costumes, parts, patch targets, dials, redraw, deliver, saturation, stage, trail, lighting, dof, lens and photo defaults | `list_catalog` / `get_pose` on the MCP, or `uv run chagama catalog` |
 | Patch targets, their ops and the catalog `patches` grammar chimera validates | `domain/generation/patches.py`, `docs/architecture.md` |
 | What a request would render, without rendering | `uv run chagama generate --request r.json --dry-run` |
 
