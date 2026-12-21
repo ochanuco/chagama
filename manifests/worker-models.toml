@@ -128,6 +128,13 @@ file = "yukari-style-v2.safetensors"
 revision = "c5db85bc858d2818962b32820642d8fac793a586"
 sha256 = "77ea040363ecf112ae842ad05a527b44b097e874c1b05754383d709b1f894163"
 
+[[model]]
+dest = "loras/yukari-style-20261221.safetensors"
+repo = "ochanuco/yukari-style"
+file = "yukari-style-20261221.safetensors"
+revision = "a9f1f32fab2439f76edf46046d11cba226cc5ef9"
+sha256 = "fb928eb1b2faf35f787780471adf9e15b56e699bc77b4339c1bcc06d53bb63cc"
+
 # kohya-ss's Anima ControlNet-LLLite trained on mixed lineart, scribble and
 # grayscale (non-commercial weights, outputs unrestricted), read by ComfyUI
 # core's `AnimaLLLiteApply` when `render.pose` carries a silhouette or lineart.

@@ -27,7 +27,7 @@ the exact prompt can be inspected with `get_catalog_pose` on the MCP or
 1. **Anima draws.** A new picture starts on `yukari` -- SilvermoonMix Anima
    Turbo (`silvermoonmixAnimaEvolved_v2329BTurbo`, 10 steps, CFG 2 for the
    first 4 then 1.0) with no artist tags and her own style LoRA
-   `yukari-style-v2.safetensors` at 0.7: composition, proportion and hands
+   `yukari-style-20261221.safetensors` at 0.7: composition, proportion and hands
    obey the prompt there, and the LoRA sets the face and line. `akari`
    still draws with the artist tags `(@oshiki hitoshi:1.3), (@gomennasai:1.0)`
    and no LoRA.

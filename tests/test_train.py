@@ -23,7 +23,7 @@ PARENT_SHA = hashlib.sha256(PARENT_BYTES).hexdigest()
 
 
 def payload(**changes) -> dict:
-    base = {"lora": "yukari-style", "name": "yukari-style-20261221", "mode": "scratch",
+    base = {"lora": "yukari-style", "name": "yukari-style-20990101", "mode": "scratch",
             "parent": None, "generation_ids": ["g1", "g2"], "epochs": 3}
     return {**base, **changes}
 
@@ -206,15 +206,15 @@ class TrainTest(unittest.TestCase):
     def test_the_result_and_the_order_of_work(self):
         rig = Rig(self.directory)
         result = train(row(payload()), rig.services())
-        weights = rig.root / "runs" / "yukari-style-20261221" / "attempt-1" / "out" / (
-            "yukari-style-20261221.safetensors")
-        self.assertEqual(result["name"], "yukari-style-20261221")
+        weights = rig.root / "runs" / "yukari-style-20990101" / "attempt-1" / "out" / (
+            "yukari-style-20990101.safetensors")
+        self.assertEqual(result["name"], "yukari-style-20990101")
         self.assertEqual(result["hf_repo"], "ochanuco/yukari-style")
         self.assertEqual(result["hf_branch"], "nightly")
         self.assertEqual(result["hf_revision"], "abc1234567890")
         self.assertEqual(result["sha256"], file_sha256(weights))
         self.assertEqual(rig.events, ["free", "sleep", "train", "upload"])
-        installed = rig.paths.loras / "yukari-style-20261221.safetensors"
+        installed = rig.paths.loras / "yukari-style-20990101.safetensors"
         self.assertEqual(installed.read_bytes(), b"trained")
         record = json.loads(weights.with_suffix(".json").read_text(encoding="utf-8"))
         self.assertEqual((record["epochs"], record["sha256"], record["request_id"]),
@@ -229,7 +229,7 @@ class TrainTest(unittest.TestCase):
         posts = [body for method, _, body in rig.management.calls if method == "POST"]
         seen = {(post["payload"]["generation"]["parameters"]["pose"],
                  post["payload"]["generation"]["patches"][0]["value"][0][0]) for post in posts}
-        files = {"yukari-style-20261221.safetensors", STYLE_LORA[0]}
+        files = {"yukari-style-20990101.safetensors", STYLE_LORA[0]}
         self.assertEqual(seen, {(pose, file) for pose in ("anyo", "bust", "stand") for file in files})
         self.assertEqual({post["payload"]["generation"]["patches"][0]["value"][0][1] for post in posts}, {0.7})
         self.assertTrue(all(post["created_by"] == "system" and post["recipe_ref"] == "production"

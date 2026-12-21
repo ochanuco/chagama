@@ -10,7 +10,7 @@ CHARACTER_TAG = "yuzuki yukari, "
 SERIES_TAG = "vocaloid, voiceroid, "
 # Her drawn style, trained on her own renders; it stands in for artist tags.
 # Above 0.7 a face drawn from the front widens and reads younger.
-STYLE_LORA = ("yukari-style-v2.safetensors", 0.7)
+STYLE_LORA = ("yukari-style-20261221.safetensors", 0.7)
 IDENTITY = ("light purple hair, short hair with long locks, very long "
             "sidelocks, (dark greyish purple eyes:1.4), (dark irises:1.2), "
             "hair ornament, (small red pupils:1.3), (tiny pupils:1.1), "
