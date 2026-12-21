@@ -214,45 +214,6 @@ def validate_request(req: object) -> None:
             not isinstance(identity_override, str) or not identity_override):
         raise SystemExit(
             "generation.identity_override must be a non-empty string")
-    experiment = req.get("experiment")
-    if experiment is not None:
-        if not isinstance(experiment, Mapping):
-            raise SystemExit("experiment must be an object")
-        experiment_id = experiment.get("experiment_id")
-        if not isinstance(experiment_id, str) or not experiment_id:
-            raise SystemExit(
-                "experiment.experiment_id must be a non-empty string")
-        run_id = experiment.get("run_id")
-        if not isinstance(run_id, str) or not run_id:
-            raise SystemExit("experiment.run_id must be a non-empty string")
-        overrides = experiment.get("overrides")
-        if overrides is not None and not isinstance(overrides, Mapping):
-            raise SystemExit("experiment.overrides must be an object")
-        override_patches = overrides.get("patches") if overrides else None
-        if override_patches is not None:
-            if generation.get("patches") is not None:
-                raise SystemExit(
-                    "experiment.overrides.patches cannot combine with "
-                    "generation.patches -- two entrances to the same patch "
-                    "mechanism would leave ordering ambiguous"
-                )
-            if generation.get("graph"):
-                raise SystemExit(
-                    "experiment.overrides.patches cannot combine with "
-                    "generation.graph -- the explicit graph is already the "
-                    "whole spec"
-                )
-            if generation.get("prompt") or generation.get("negative_prompt"):
-                raise SystemExit(
-                    "experiment.overrides.patches cannot combine with "
-                    "generation.prompt or generation.negative_prompt -- "
-                    "ordering between a full override and a patch would be "
-                    "ambiguous"
-                )
-            try:
-                parse_patches(override_patches, _patch_dials(generation.get("recipe")))
-            except ValueError as error:
-                raise SystemExit(str(error))
     if not semantic.get("summary"):
         raise SystemExit(
             "request.semantic.summary is required: state this arm's intent "
@@ -292,21 +253,6 @@ def request_graph(generation: dict, seed: int, prefix: str,
         spec = apply_patches(spec, parse_patches(
             generation["patches"], _patch_dials(generation.get("recipe"))))
     return encode(spec)
-
-
-def request_generation(req: Mapping) -> dict:
-    """Resolve the generation view graph_builder sees, experiment override included.
-
-    experiment.overrides.patches and generation.patches are mutually
-    exclusive; validate_request enforces it.
-    """
-    generation = dict(req["generation"])
-    experiment = req.get("experiment")
-    if experiment and generation.get("patches") is None:
-        patches = (experiment.get("overrides") or {}).get("patches")
-        if patches is not None:
-            generation["patches"] = patches
-    return generation
 
 
 def apply_presets(generation: dict, fetch: PresetFetcher) -> dict:
@@ -528,7 +474,7 @@ def generate(request_path: Path, services: GenerateServices, *,
              request_id: str | None = None) -> dict | None:
     req = json.loads(request_path.read_text(encoding="utf-8"))
     validate_request(req)
-    generation = request_generation(req)
+    generation = dict(req["generation"])
     if generation.get("presets") and services.presets is None:
         raise SystemExit(
             "generation.presets pins a preset but this worker has no preset "
@@ -605,8 +551,7 @@ def generate(request_path: Path, services: GenerateServices, *,
         idempotency_key=state["idempotency_key"],
         resolution=resolution_payload(
             req, git, generation=generation, patches=request_patches,
-            pose_fingerprint=fingerprint),
-        run_id=(req.get("experiment") or {}).get("run_id"))
+            pose_fingerprint=fingerprint))
     state["request_id"] = request["id"]
     _adopt_resend_jobs(state, request.get("jobs"), key_prefix)
     state.setdefault("seeds", _seeds(req))

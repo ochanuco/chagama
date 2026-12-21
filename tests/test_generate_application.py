@@ -18,7 +18,6 @@ from chagama.application.generate import (
     _output_directory,
     apply_presets,
     generate,
-    request_generation,
     request_graph,
     resolution_payload,
     validate_request,
@@ -255,132 +254,12 @@ class GenerateApplicationTest(unittest.TestCase):
     def test_validate_request_accepts_identity_override(self):
         validate_request(base_request(identity_override="deliberate crop"))
 
-    def test_validate_request_accepts_experiment_block(self):
+    def test_resolution_payload_does_not_forward_refinement_or_story(self):
         request = base_request()
-        request["experiment"] = {"experiment_id": "exp-1", "run_id": "run-1"}
-        validate_request(request)
-        request["experiment"]["overrides"] = {"patches": [
-            {"target": "render.cfg", "op": "set", "value": 4.5,
-             "reason": "test"}]}
-        validate_request(request)
-
-    def test_validate_request_accepts_explicit_null_experiment(self):
-        request = base_request()
-        request["experiment"] = None
-        validate_request(request)
-
-    def test_validate_request_rejects_malformed_experiment(self):
-        invalid = [
-            {**base_request(), "experiment": []},
-            {**base_request(), "experiment": {"run_id": "run-1"}},
-            {**base_request(), "experiment": {
-                "experiment_id": "", "run_id": "run-1"}},
-            {**base_request(), "experiment": {
-                "experiment_id": 1, "run_id": "run-1"}},
-            {**base_request(), "experiment": {"experiment_id": "exp-1"}},
-            {**base_request(), "experiment": {
-                "experiment_id": "exp-1", "run_id": ""}},
-            {**base_request(), "experiment": {
-                "experiment_id": "exp-1", "run_id": 1}},
-            {**base_request(), "experiment": {
-                "experiment_id": "exp-1", "run_id": "run-1",
-                "overrides": []}},
-            {**base_request(), "experiment": {
-                "experiment_id": "exp-1", "run_id": "run-1",
-                "overrides": {"patches": [
-                    {"target": "nope", "op": "set", "value": 1,
-                     "reason": "test"}]}}},
-        ]
-        for request in invalid:
-            with self.subTest(request=request), self.assertRaises(SystemExit):
-                validate_request(request)
-
-    def test_validate_request_rejects_experiment_patches_with_generation_patches(self):
-        request = base_request(patches=[
-            {"target": "render.cfg", "op": "set", "value": 4.5,
-             "reason": "test"}])
-        request["experiment"] = {
-            "experiment_id": "exp-1", "run_id": "run-1",
-            "overrides": {"patches": [
-                {"target": "render.steps", "op": "set", "value": 20,
-                 "reason": "test"}]}}
-        with self.assertRaises(SystemExit):
-            validate_request(request)
-
-    def test_validate_request_rejects_experiment_patches_with_graph(self):
-        request = base_request(
-            graph={"a": {"class_type": "KSampler", "inputs": {}}})
-        request["experiment"] = {
-            "experiment_id": "exp-1", "run_id": "run-1",
-            "overrides": {"patches": [
-                {"target": "render.cfg", "op": "set", "value": 4.5,
-                 "reason": "test"}]}}
-        with self.assertRaises(SystemExit):
-            validate_request(request)
-
-    def test_validate_request_rejects_experiment_patches_with_prompt_override(self):
-        request = base_request(prompt="override")
-        request["experiment"] = {
-            "experiment_id": "exp-1", "run_id": "run-1",
-            "overrides": {"patches": [
-                {"target": "render.cfg", "op": "set", "value": 4.5,
-                 "reason": "test"}]}}
-        with self.assertRaises(SystemExit):
-            validate_request(request)
-
-    def test_request_generation_lifts_experiment_patches(self):
-        patches = [{"target": "render.cfg", "op": "set", "value": 4.5,
-                   "reason": "test"}]
-        request = base_request()
-        request["experiment"] = {
-            "experiment_id": "exp-1", "run_id": "run-1",
-            "overrides": {"patches": patches}}
-        generation = request_generation(request)
-        self.assertEqual(generation["patches"], patches)
-
-    def test_request_generation_leaves_existing_generation_patches_alone(self):
-        own_patches = [{"target": "render.steps", "op": "set", "value": 20,
-                        "reason": "test"}]
-        experiment_patches = [{"target": "render.cfg", "op": "set",
-                               "value": 4.5, "reason": "test"}]
-        request = base_request(patches=own_patches)
-        request["experiment"] = {
-            "experiment_id": "exp-1", "run_id": "run-1",
-            "overrides": {"patches": experiment_patches}}
-        generation = request_generation(request)
-        self.assertEqual(generation["patches"], own_patches)
-
-    def test_request_graph_applies_experiment_override_patches(self):
-        from chagama.domain.generation.models import PromptPair, RenderSpec
-
-        def builder(*args, **kwargs):
-            return RenderSpec(
-                model_path="m", prompts=PromptPair("base positive", "base neg"),
-                width=8, height=8, seed=42, steps=30, cfg=5.0,
-                sampler_name="s", scheduler="k", denoise=1.0,
-                filename_prefix="p")
-
-        def encode(spec):
-            return {"6": {"inputs": {"text": spec.prompts.positive}},
-                    "7": {"inputs": {"text": spec.prompts.negative}}}
-
-        request = base_request()
-        request["experiment"] = {
-            "experiment_id": "exp-1", "run_id": "run-1",
-            "overrides": {"patches": [
-                {"target": "prompt.positive", "op": "append",
-                 "value": ", extra tag", "reason": "test"}]}}
-        generation = request_generation(request)
-        graph = request_graph(generation, 42, "prefix", builder, encode)
-        self.assertEqual(graph["6"]["inputs"]["text"], "base positive, extra tag")
-
-    def test_resolution_payload_does_not_forward_experiment_refinement_or_story(self):
-        request = base_request()
-        request["experiment"] = {"experiment_id": "exp-1", "run_id": "run-1"}
         request["refinement"] = {"actor": "human"}
         request["story"] = {"title": "t"}
         payload = resolution_payload(request, {"commit": "c", "dirty": False})
-        for key in ("experiment", "refinement", "story", "idempotency_key"):
+        for key in ("refinement", "story", "idempotency_key"):
             self.assertNotIn(key, payload)
 
     def test_resolution_payload_carries_patches_and_pose_fingerprint(self):
@@ -848,29 +727,6 @@ class GenerateApplicationTest(unittest.TestCase):
             generate(path, services)
             self.assertEqual(state.state["jobs"][0]["status"], "ingested")
 
-    def test_generate_never_patches_experiment_runs(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "request.json"
-            request = base_request()
-            request["experiment"] = {"experiment_id": "exp-1", "run_id": "run-1"}
-            path.write_text(json.dumps(request), encoding="utf-8")
-            management = ManagementFake()
-            comfy = ComfyFake()
-            state = StateFake({
-                "idempotency_key": "fixed-key", "seeds": [42],
-                "jobs": [{"idempotency_key": "job-key", "job_id": "job-id",
-                          "comfy_prompt_id": "old-prompt", "status": "ingested"}],
-            })
-            services = GenerateServices(
-                management, comfy, state, NullNotifier(),
-                lambda generation, seed, prefix: {"6": {"inputs": {"text": "x"}}},
-                lambda: {"commit": "commit", "dirty": False}, lambda *_: [],
-                Path(directory), lambda message: None)
-            generate(path, services)
-            self.assertFalse(any(
-                call[1].startswith("/api/v1/experiment-runs/")
-                for call in management.calls))
-
     def test_generate_probe_stops_before_request_resolution(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "request.json"
@@ -1280,30 +1136,6 @@ class GenerateApplicationTest(unittest.TestCase):
                 if call[0] == "POST" and call[1].endswith("/jobs"))
             self.assertEqual(job_call[1], "/api/v1/requests/request-id/jobs")
             self.assertNotIn("source_generation_id", job_call[2])
-
-    def test_standalone_experiment_run_links_its_run_on_the_import_request(self):
-        request = {**base_request(),
-                   "experiment": {"experiment_id": "exp-1", "run_id": "run-1"}}
-        with tempfile.TemporaryDirectory() as directory:
-            management, _ = self._generate_once(directory, request=request)
-            create = next(
-                call for call in management.calls
-                if call[0] == "POST" and call[1] == "/api/v1/requests")
-            self.assertEqual(create[2]["run_id"], "run-1")
-            self.assertNotIn("experiment", create[2])
-            self.assertFalse(any(
-                call[1].startswith("/api/v1/experiment-runs")
-                for call in management.calls))
-
-    def test_worker_request_does_not_send_run_id(self):
-        request = {**base_request(),
-                   "experiment": {"experiment_id": "exp-1", "run_id": "run-1"}}
-        with tempfile.TemporaryDirectory() as directory:
-            management, _ = self._generate_once(
-                directory, request=request,
-                key_prefix="request:req-1", request_id="req-1")
-            put = next(call for call in management.calls if call[0] == "PUT")
-            self.assertNotIn("run_id", put[2])
 
     def test_output_directory_and_comfy_prefix_use_the_request_short_id(self):
         with tempfile.TemporaryDirectory() as directory:

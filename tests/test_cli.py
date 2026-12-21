@@ -50,17 +50,6 @@ class CliTest(unittest.TestCase):
         self.assertEqual(first.kwargs["idempotency_key"],
                          second.kwargs["idempotency_key"])
 
-    @patch.object(cli, "watch")
-    @patch.object(cli, "ChimeraClient")
-    def test_watch_dispatches_without_network(self, chimera_class, run_watch):
-        cli.main(["watch", "--interval", "5", "--once", "--dry-run"])
-        watch_services = run_watch.call_args.args[0]
-        self.assertIs(watch_services.management, chimera_class.return_value)
-        self.assertIs(
-            watch_services.generate_services.management, chimera_class.return_value)
-        self.assertEqual(run_watch.call_args.kwargs,
-                         {"interval": 5.0, "once": True, "dry_run": True})
-
     @patch.object(cli, "work")
     @patch.object(cli, "ChimeraClient")
     def test_work_dispatches_without_network(self, chimera_class, run_work):
@@ -321,10 +310,10 @@ class CliTest(unittest.TestCase):
         self.assertIn('"negative"', output.getvalue())
 
 
-class WatchIntervalTest(unittest.TestCase):
+class WorkIntervalTest(unittest.TestCase):
     def _parse(self, interval: str):
         with redirect_stderr(io.StringIO()):
-            return cli.parser().parse_args(["watch", "--interval", interval])
+            return cli.parser().parse_args(["work", "--interval", interval])
 
     def test_zero_is_rejected(self):
         with self.assertRaises(SystemExit):
@@ -349,12 +338,6 @@ class WatchIntervalTest(unittest.TestCase):
     def test_valid_value_is_accepted(self):
         args = self._parse("2.5")
         self.assertEqual(args.interval, 2.5)
-
-    @patch.object(cli, "watch")
-    @patch.object(cli, "ChimeraClient")
-    def test_valid_value_reaches_watch(self, chimera_class, run_watch):
-        cli.main(["watch", "--interval", "2.5", "--once"])
-        self.assertEqual(run_watch.call_args.kwargs["interval"], 2.5)
 
 
 if __name__ == "__main__":
