@@ -19,7 +19,7 @@ records a graph, submits it to ComfyUI, and ingests the result. Nothing renders
 from this Mac. A session here drives rounds through chimera's MCP (see
 "Renders reach the user through chimera") and edits the recipe in this repo.
 **The defaults are the recipe** — every preset was arrived at by rendering, and
-the exact prompt can be inspected with `get_catalog_pose` on the MCP or
+the exact prompt can be inspected with `get_pose` on the MCP or
 `chagama <recipe> prompt` locally.
 
 ## The pipeline is two stages, and it is the user's
@@ -38,7 +38,7 @@ the exact prompt can be inspected with `get_catalog_pose` on the MCP or
    then the purple stroke pushed away from the light with inked edges and a
    fading shadow), and inside the white band the drawing is used as drawn. It is the recipe default
    (`yukari/delivery_style.py`): the WebUI button and an
-   option-less `deliver_generation` both deliver this way.
+   option-less `deliver` request both deliver this way.
 
 A `redraw` (method `hires`) is a per-request opt-in the user names, and it
 makes a new picture that is delivered by a separate `deliver` request.
@@ -51,7 +51,9 @@ A new picture starts from the recipe, not from yesterday's render. Render
 the pose at its defaults with `derive_request` from the pin,
 `replace_patches: true`, the draft canvas patches below and only the
 patches this request asks for, and build the round from there.
-`plain_render` draws the default canvas, so it only reproduces a pin.
+Reproducing the pin itself is the same call with no patches, the pin's seed
+(`get_pose` `reference.seed`) in `seeds` and a `canvas_override` instead of
+the draft patches.
 
 A new picture an agent queues is a draft, whatever its pose or framing,
 unless the request names a `canvas_override` reason. A draft is about 1.3
@@ -178,7 +180,7 @@ repo:
 list_generations                      find a starting ID: published=true is every delivered
                                       look, each carrying its look:<pose> tag
 list_catalog                          every recipe's pose / costume names + patch/dial vocabulary (~2k)
-get_catalog_pose recipe pose          one pose: canvas, default costume, assembled prompts    (~1k)
+get_pose recipe pose                  one pose: canvas, default costume, assembled prompts    (~1k)
 get_generation <short_id>             rating, semantic, request prompt + parameters, seed, the request's other generations
 get_generation_lineage <short_id>     what it was derived, redrawn or delivered from, and what came after
 ```
@@ -237,23 +239,24 @@ derive_request        from a rated generation: same recipe, parameters and
                       appended or replaced). A delivered pick resolves to the
                       raw render it came from. Semantic summary is required.
                       → human rates on chimera →
-redraw_generation     optional: the pick re-rendered larger (`hires`); a new
-                      picture on white.
-deliver_generation    the pick, delivered: one ComfyUI graph that cuts a matte
-                      and composites the backdrop and outline bands; recorded
-                      as a request that refines the source, with its layers
-                      (`layer-figure`, `layer-outline`, `layer-backdrop`)
-                      as assets.
-stage_generation      optional: set a (transparent) delivery's layers on a
-                      backdrop pattern with its drop shadow, or in a photo
-                      uploaded on chimera, unblurred (kind `stage`).
+create_request        a step on a picture, as a kind with
+                      `{generation_id, options}`:
+                      redraw   optional: the pick re-rendered larger (`hires`);
+                               a new picture on white.
+                      deliver  the pick, delivered: one ComfyUI graph that cuts
+                               a matte and composites the backdrop and outline
+                               bands; recorded as a request that refines the
+                               source, with its layers (`layer-figure`,
+                               `layer-outline`, `layer-backdrop`) as assets.
+                      stage    optional: a (transparent) delivery's layers on a
+                               backdrop pattern with its drop shadow, or in a
+                               photo uploaded on chimera.
 get_request           status of any of the above; list_requests for the queue.
 ```
 
-`create_request` is the raw form of all of them (kind + payload), and the way
-to queue the kinds with no dedicated tool: `trail`, `lighting`, `dof`, `lens`
-and `photo`. Each takes `{generation_id, options}`; docs/queueing.md lists
-what each does and the order they run in (blur before bending). A round is not closed until the pick has
+The other steps (`saturation`, `trail`, `lighting`, `dof`, `lens`, `photo`)
+are kinds of `create_request` too; docs/queueing.md lists what each does and
+the order they run in (blur before bending). A round is not closed until the pick has
 been delivered: what `generate` and `redraw` leave is the
 pre-delivery SaveImage output, and the delivery identity is what `deliver`
 adds on top of it. The cutout (`alpha`, and the `depth` a `dof` builds) is
@@ -269,7 +272,7 @@ tracked file.
 
 - 生成の記録は chimera（https://chimera.chanu.co）。実行経路は chimera の
   requests 行を worker（GPU 機の `chagama work`）が実行する一本のみ。
-  Mac 側の入口は MCP（`derive_request` / `redraw_generation` / `deliver_generation` / `create_request`）か `POST /api/v1/requests`。
+  Mac 側の入口は MCP（`derive_request` / `create_request`）か `POST /api/v1/requests`。
   semantic 判断（prompt 組み立て、reference の意味付け、検品）は呼び出し元
   エージェントの仕事で、chimera と worker は実行と記録だけを担う。例外は
   参考画像で、worker が `reference` でタグを提案し、GUI で選ばれたタグから
@@ -306,7 +309,7 @@ tracked file.
   される。作業途中の評価はユーザーが chimera の semantics を見て行う。
   semantics/tag は AI が書いてよい（rating だけが人間専用）。
 - 納品した generation は `chagama metadata publish <generation_id>`
-  （MCP なら `record_publication`）で記録し、`look:<pose>` タグを付ける。次の
+  （MCP なら `create_publication`）で記録し、`look:<pose>` タグを付ける。次の
   セッションが起点 ID を引く索引は `list_generations published=true` と
   この `look:<pose>` タグで、prose とメモリは索引にならない。`look:` の値は
   レシピの pose 名（焼き込み前なら焼き込む予定の名前）。

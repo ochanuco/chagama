@@ -96,7 +96,7 @@ rollback always asks for approval.
 ### A new pose
 
 A pose added in code reaches `list_catalog` when the worker publishes the
-catalog, but `plain_render` and requests by pose name 404 until the pose is
+catalog, but requests by pose name 404 until the pose is
 imported as a preset: after the deploy, `POST /api/v1/presets/import` with
 `{"recipe_ref": "production"}` through `ChimeraClient` (idempotent).
 
