@@ -40,13 +40,15 @@ STROKE_CUT_EPS_PCT = 0.5
 OUTLINE_STYLES = ("extruded", "flat")
 # Widths in percent of the longest side; `white_width` widens the first
 # row's white uniformly all round; `near` / `far`, the outer band
-# facing / away from the light, and `shadow_reach` in outer widths. `edge` /
-# `crease` ink OUTLINES[-1]; another outer colour scales per channel.
+# facing / away from the light, and `shadow_reach` in outer widths. `edge`,
+# `crease` and `shadow` are the colours for OUTLINES[-1]; another outer colour
+# scales them per channel. `shadow` is BACKDROP_PALETTE.deep_stroke, so the
+# shadow takes the backdrop's hue.
 EXTRUDED_OUTLINE = {
     "white_width": 0.24, "outer_width": 2.29, "near": 0.3, "far": 1.0,
     "line_width": 0.15, "corner_turn": 30.0,
     "edge": "#715172", "crease": "#513754",
-    "shadow_reach": 3.0, "shadow_darken": 0.4,
+    "shadow_reach": 3.0, "shadow_darken": 0.4, "shadow": "#885b80",
 }
 
 # Drop shadow throw, in outermost band widths, straight away from the light
