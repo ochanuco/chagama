@@ -78,7 +78,7 @@ yukari recipe（chagama）の前提:
 1. 同 pose・同 seed で色違いを 2〜3 案並べて刷る（chimera の compare リンクで見る）。
 2. サムネイル（256px）で見て、髪の紫が服から分離して見えるか。分離しないなら服の紫を減らす。
 3. 差し色が 1 箇所に収まっているか。増えていたら negative に色名で ban。
-4. 決まった配色は costume として recipe に焼き込み、chimera に observation を残す。
+4. 決まった配色は costume として recipe に焼き込み、決めた理由を元の generation の semantic に書く。
 
 ## 参考にした配色の考え方
 
