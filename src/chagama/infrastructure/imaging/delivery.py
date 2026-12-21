@@ -664,8 +664,9 @@ def extruded_bands(outlines) -> list[dict]:
             {"color": bands[-1]["color"], "width": style["outer_width"]}]
 
 
-def _extruded_inks(outer: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
-    """The edge and crease line colours for the outer band colour `outer`."""
+def _extruded_inks(outer: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The edge line, crease line and shadow colours for the outer band
+    colour `outer`."""
     style = delivery_style.EXTRUDED_OUTLINE
     reference = np.array(parse_color(delivery_style.OUTLINES[-1]["color"]), dtype=float)
 
@@ -673,7 +674,7 @@ def _extruded_inks(outer: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         ratio = np.array(parse_color(colour), dtype=float) / reference
         return np.clip(outer * ratio, 0.0, 255.0)
 
-    return ink(style["edge"]), ink(style["crease"])
+    return ink(style["edge"]), ink(style["crease"]), ink(style["shadow"])
 
 
 def _thrown(mask: np.ndarray, vector: tuple[float, float],
@@ -716,7 +717,7 @@ def _extruded_layers(figure: np.ndarray, outlines, light: str
     away = (-light_vec[0], -light_vec[1])
     eps = delivery_style.STROKE_CUT_EPS_PCT
     white_colour, outer_colour = _band_colours(extruded_bands(outlines))
-    edge_colour, crease_colour = _extruded_inks(outer_colour)
+    edge_colour, crease_colour, shadow_colour = _extruded_inks(outer_colour)
     white_w = style["white_width"] * unit
     outer_w = style["outer_width"] * unit
     line_w = style["line_width"] * unit
@@ -758,7 +759,7 @@ def _extruded_layers(figure: np.ndarray, outlines, light: str
     first = np.where(figure, 1.0, white_a)
     alphas = [np.where(ndimage.binary_erosion(figure), 0.0, first),
               crease, edges, np.where(figure, 0.0, outer_a), shadow]
-    return alphas, [white_colour, crease_colour, edge_colour, outer_colour, np.zeros(3)]
+    return alphas, [white_colour, crease_colour, edge_colour, outer_colour, shadow_colour]
 
 
 def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,

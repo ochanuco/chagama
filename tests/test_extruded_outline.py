@@ -84,7 +84,6 @@ def test_the_lines_lie_only_away_from_the_light():
 def test_the_shadow_fades_along_its_throw_away_from_the_light():
     alphas, colours = _layers()
     shadow = alphas[-1]
-    assert np.array_equal(colours[-1], np.zeros(3))
     assert shadow[:, :CENTRE - 20].sum() == 0
     row = shadow[CENTRE, CENTRE:]
     lit = row[row > 0]
@@ -95,9 +94,10 @@ def test_the_shadow_fades_along_its_throw_away_from_the_light():
 def test_yukari_inks_are_the_agreed_colours():
     _, colours = _layers()
     hexes = ["#%02x%02x%02x" % tuple(int(round(v)) for v in colour)
-             for colour in colours[1:3]]
+             for colour in (colours[1], colours[2], colours[-1])]
     assert hexes == [delivery_style.EXTRUDED_OUTLINE["crease"],
-                     delivery_style.EXTRUDED_OUTLINE["edge"]]
+                     delivery_style.EXTRUDED_OUTLINE["edge"],
+                     delivery_style.EXTRUDED_OUTLINE["shadow"]]
 
 
 def test_extruded_takes_its_colours_from_the_first_and_last_rows():
