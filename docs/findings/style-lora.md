@@ -1,6 +1,6 @@
 # Yukari's style LoRA
 
-Yukari draws with `yukari-style-v2.safetensors` at 0.7 and no artist tags
+Yukari draws with `yukari-style-20261221.safetensors` at 0.7 and no artist tags
 (`domain/yukari/prompt_style.py` `STYLE_LORA`). It is trained on her own
 renders so that the style belongs to this repository, not to a mix of
 other artists' tags. Akari keeps the artist tags; the LoRA has not been
@@ -11,8 +11,9 @@ chimera semantic summary.
 
 - Training set: the user's pick of the oshiki + yoshikawa renders on
   SilvermoonMix from 2026-10 to 2026-12, minus every picture whose back hair
-  is drawn black. The pick is the chimera tag `lora:train` (66 pictures);
-  the rejects are `lora:exclude`. Captions are the request's positive
+  is drawn black. The pick is the chimera tag `lora:train`; the version
+  in use continues v2 (66 pictures) on 102 for 4 epochs, and the
+  rejects are `lora:exclude`. Captions are the request's positive
   prompt with weights stripped and the artist, style, quality and backdrop
   tags removed, so the LoRA carries those without being asked. `[Anima]`
 - Settings that work (sd-scripts): base is the non-Turbo
@@ -55,8 +56,12 @@ current `lora:train` pick; the worker on the box runs it
    (anyo, bust and stand at 0.7, the new file and the current
    `STYLE_LORA`), and reports their requests with the commit and sha256.
 5. A deploy during training kills the trainer, so the request fails and the
-   run directory stays. A version that wins on chimera goes into
-   `manifests/worker-models.toml` and `STYLE_LORA` in one PR.
+   run directory stays.
+6. A version that wins on chimera is committed from its run directory to
+   `main` of `ochanuco/yukari-style` and tagged with its name; that
+   commit's revision and sha256 go into `manifests/worker-models.toml`,
+   and the file into `STYLE_LORA`, in one PR. Earlier versions stay in
+   the manifest for renders derived from them.
 
 ## Does not work
 

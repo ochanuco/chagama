@@ -761,7 +761,7 @@ class RenderSpecTest(unittest.TestCase):
         spec = render_spec("bust", 7, "p")
         self.assertEqual((spec.width, spec.height), (1280, 2048))
         self.assertEqual(spec.loras, (ps.STYLE_LORA,))
-        self.assertEqual(spec.loras, (("yukari-style-v2.safetensors", 0.7),))
+        self.assertEqual(spec.loras, (("yukari-style-20261221.safetensors", 0.7),))
 
     def test_poses_render_spec_loras_are_the_style_lora_then_their_own(self):
         for name, pose in POSES.items():
@@ -895,7 +895,7 @@ class GraphTest(unittest.TestCase):
         self.assertEqual(graph["10"]["class_type"], "LoraLoaderModelOnly")
         self.assertEqual(graph["10"]["inputs"], {
             "model": ["1", 0],
-            "lora_name": "yukari-style-v2.safetensors",
+            "lora_name": "yukari-style-20261221.safetensors",
             "strength_model": 0.7})
         self.assertEqual(graph["3"]["inputs"]["model"], ["10", 0])
 

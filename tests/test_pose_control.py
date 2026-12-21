@@ -80,7 +80,7 @@ class OutlinePatchTest(unittest.TestCase):
                 parse_patches([outline_patch(**bad)])
 
 
-STYLE_LORA_NAME = "yukari-style-v2.safetensors"
+STYLE_LORA_NAME = "yukari-style-20261221.safetensors"
 
 
 def style_lora(graph):
