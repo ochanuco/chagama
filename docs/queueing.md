@@ -5,9 +5,9 @@
 
 Every render is a row on chimera's `requests` queue, posted through the MCP
 (`derive_request`, `redraw_generation`, `deliver_generation`,
-`dof_generation`, `lens_generation`, `photo_generation`, `stage_generation`,
-`lighting_generation`, `trail_generation`,
-`create_request`) or `POST /api/v1/requests`.
+`stage_generation`, `saturation_generation`, `create_request`) or
+`POST /api/v1/requests`. The `dof`, `lens`, `photo`, `trail` and `lighting`
+kinds are queued with `create_request`.
 `chagama work` on the GPU box claims a row, runs it, and ingests the
 result back into chimera. Nothing else submits to ComfyUI.
 
@@ -284,8 +284,6 @@ outlines. `photo` is the older one-step stage-and-blur.
   in the positive, compared bare. Otherwise the request fails, unless
   `generation.identity_override` gives a reason, which is recorded on the
   generation.
-- `experiment.overrides.patches` (from a chimera ExperimentRun) uses the
-  same vocabulary and is exclusive with `generation.patches`.
 
 ### Reference requests
 

@@ -30,7 +30,6 @@ from ..application.request_options import (
     saturation_arguments,
     redraw_arguments,
 )
-from ..application.watch import WatchServices, watch
 from ..application.work import work
 from ..domain.anima.angles import ANGLES
 from ..domain.anima.components import Framing
@@ -227,13 +226,6 @@ def parser() -> argparse.ArgumentParser:
     import_parser.add_argument(
         "--idempotency-key",
         help="defaults to a digest of the image bytes, so a resend registers nothing twice")
-
-    watch_parser = commands.add_parser(
-        "watch", help="poll chimera for pending ExperimentRuns and generate them")
-    watch_parser.add_argument(
-        "--interval", type=_positive_finite_seconds, default=30)
-    watch_parser.add_argument("--once", action="store_true")
-    watch_parser.add_argument("--dry-run", action="store_true")
 
     work_parser = commands.add_parser(
         "work", help="claim and execute rows from chimera's requests queue")
@@ -569,13 +561,6 @@ def main(argv: list[str] | None = None) -> None:
             chimera, print, images=args.images, resolution=resolution,
             idempotency_key=key, seed=args.seed)
         print(json.dumps(result, indent=2, ensure_ascii=False))
-        return
-    if args.command == "watch":
-        services = build_generate_services(
-            chimera, comfyui, notifier, repository, repository_metadata)
-        watch_services = WatchServices(management=chimera, generate_services=services)
-        watch(watch_services, interval=args.interval, once=args.once,
-              dry_run=args.dry_run)
         return
     if args.command == "work":
         work_services = wire_work_services(

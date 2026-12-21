@@ -117,7 +117,7 @@ opencv-python and scipy, and nothing here imports torch.
 ## Where information lives (hard rule)
 
 > The repository holds implementation and current conclusions. Data lives
-> on chimera, split into permanent and temporary records.
+> on chimera.
 
 ```text
 src/          current recipe (What). Comments hold only the non-obvious
@@ -129,13 +129,10 @@ docs/         conclusions, current state only. Lessons in
 tests/        invariants that must hold across models and seeds (prompt
               byte-stability is already pinned by the snapshot contract).
 
-chimera, permanent   every Generation: image, prompt, model, seed,
+chimera              every Generation: image, prompt, model, seed,
                      parameters, lineage, the semantic written at queue
-                     time and the human rating; pairwise judgments. This
-                     is the record of what was tried and how it went.
-chimera, temporary   Experiment / Run / Observation: a round's working
-                     memory. They expire 14 days after the last activity;
-                     the Generations they made stay.
+                     time and the human rating. This is the record of
+                     what was tried and how it went.
 ```
 
 Rules that follow from it — enforced by `tests/test_comment_discipline.py`,
@@ -155,7 +152,7 @@ comment blocks over 8 lines in `src/**`:
   seed), not as a universal rule; one made on a retired checkpoint is
   history, not evidence for today.
 - A conclusion worth keeping past a round goes into the recipe or
-  `docs/findings/`; everything else may expire with the round.
+  `docs/findings/`; everything else stays on chimera as the render's record.
 - The `PENDING_CLEANUP` list in the discipline test names the files written
   before this rule; it may only shrink.
 
@@ -250,29 +247,13 @@ deliver_generation    the pick, delivered: one ComfyUI graph that cuts a matte
 stage_generation      optional: set a (transparent) delivery's layers on a
                       backdrop pattern with its drop shadow, or in a photo
                       uploaded on chimera, unblurred (kind `stage`).
-trail_generation      optional: a shooting-star trail across a staged
-                      picture, behind the figure on some stretches and over
-                      it on others (kind `trail`; docs/trail.md).
-lighting_generation   optional: light a staged picture's figure and outline
-                      by its backdrop: exposure, colour cast, optional side
-                      shading (kind `lighting`).
-dof_generation        optional: depth of field over a delivered, staged or
-                      lit picture's layers (kind `dof`; a photo-set picture
-                      blurs by the photo's depth); its output is a delivered
-                      picture.
-lens_generation       optional: a fisheye (strength > 0) or inverse fisheye
-                      (< 0) over a delivered or dof picture, or with
-                      shape `sphere` a bulge / pinch of a disc in it (kind `lens`);
-                      its output is a delivered picture. Blur before bending:
-                      dof refuses a lens picture.
-photo_generation      optional: stand a delivery's figure and outline in a
-                      photo uploaded on chimera, like an acrylic stand, and
-                      blur the scene by depth (kind `photo`).
 get_request           status of any of the above; list_requests for the queue.
 ```
 
-`create_request` is the raw form of all of them (kind + payload) for anything
-the dedicated tools do not cover. A round is not closed until the pick has
+`create_request` is the raw form of all of them (kind + payload), and the way
+to queue the kinds with no dedicated tool: `trail`, `lighting`, `dof`, `lens`
+and `photo`. Each takes `{generation_id, options}`; docs/queueing.md lists
+what each does and the order they run in (blur before bending). A round is not closed until the pick has
 been delivered: what `generate` and `redraw` leave is the
 pre-delivery SaveImage output, and the delivery identity is what `deliver`
 adds on top of it. The cutout (`alpha`, and the `depth` a `dof` builds) is
@@ -311,7 +292,7 @@ tracked file.
 - graph モードは生 `.replace` の抜け道ではない。recipe が組んだ prompt に
   `.replace` を当ててから `generation.graph` に載せるのは、needle 不在で
   黙って外れる splice の再導入 -- departure は request の `patches`
-  （`generation.patches` / `experiment.overrides.patches`）にする。
+  （`generation.patches`）にする。
 - `generation.graph` 使用時、`generation.parameters` はビルドに使われず記録
   専用になる。graph に実在しない値を書くと chimera の記録だけが嘘になるので、
   graph に実際に入れた値だけを書く。
@@ -347,15 +328,6 @@ tracked file.
 - Service Token は 1Password `chimera-claude-agent`。取得後は untracked の
   `.local/chimera-token`（0600）にキャッシュされ、以後 Touch ID なしで動く。
   値をトラックされるファイルに書かない。
-- request JSON のトップレベル `experiment` ブロック（`experiment_id` / `run_id` / `overrides.patches`）は chimera の ExperimentRun 由来の上書きを
-  運ぶ経路。`overrides.patches` は `generation.patches` と同じ語彙・同じ
-  `validate_request` の検証を通り、`generation.patches` /
-  `generation.graph` / `generation.prompt`（`negative_prompt` も同様）とは
-  併用できない — 二つの入口で適用順序が曖昧になるため。上書きの正本は
-  chimera 側の ExperimentRun であり、worker は取り込んで既存の patch 機構に
-  流すだけ。ブロック自体は chimera へ転送しない。worker を通らない実行
-  （watch）では `run_id` だけを import Request の作成時に送り、Run との対応は
-  chimera が requests.run_id で持つ。
 
 ## The delivery identity is a contract, not a preference
 

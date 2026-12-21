@@ -118,8 +118,7 @@ def classify_cut_outputs(outputs: list) -> dict[str, list]:
 
 
 def open_request(management, *, request_id: str | None,
-                 idempotency_key: str, resolution: dict,
-                 run_id: str | None = None) -> dict:
+                 idempotency_key: str, resolution: dict) -> dict:
     """Report a request's resolved values, creating an import request when
     no worker-claimed request exists."""
     if request_id is not None:
@@ -127,8 +126,6 @@ def open_request(management, *, request_id: str | None,
             "PUT", f"/api/v1/requests/{request_id}/resolution", resolution)
     payload = {"kind": "import", "status": "done", "created_by": "system",
                "idempotency_key": idempotency_key, **resolution}
-    if run_id is not None:
-        payload["run_id"] = run_id
     return management.request("POST", "/api/v1/requests", payload)
 
 

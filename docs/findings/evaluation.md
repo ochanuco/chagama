@@ -60,8 +60,8 @@ Tags and `a<n> §` pointers: see [`docs/README.md`](../README.md).
   image. `[all]` (a2 §The cut edge)
 - A new look starts from the recipe defaults; derive only when continuing a
   picture, and read the inherited patches first. `[all]`
-- Every render is a chimera request with a semantic summary; A/B rounds are a
-  chimera Experiment/Run with blind pairwise judging and `render_facts`. `[all]` (a6 §What chimera gained)
+- Every render is a chimera request with a semantic summary; A/B rounds are
+  sibling derived requests, each with its own semantic summary. `[all]` (a6 §What chimera gained)
 
 ## Does not work
 
