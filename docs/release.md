@@ -175,7 +175,7 @@ heartbeat stale.
 | --- | --- |
 | Releases, and `current` pointing at the running one | `C:\apps\chagama\releases\<version>\`, `C:\apps\chagama\current` |
 | Data: render outputs, `models/wd-tagger`, worker logs, `drain`, `status.json` | `C:\apps\chagama\data` (`CHAGAMA_DATA`) |
-| Config and secrets: `chimera-token`, `discord-webhook`, `hf-token`, `hf-write-token`, `civitai-token`, `worker.json` (`comfyui_portable_root`, `lora_train_root`) | `C:\ProgramData\chagama` (`CHAGAMA_CONFIG`) |
+| Config and secrets: `chimera-token`, `discord-webhook`, `hf-token`, `civitai-token`, `worker.json` (`comfyui_portable_root`, `lora_train_root`) | `C:\ProgramData\chagama` (`CHAGAMA_CONFIG`) |
 
 Outside the box the defaults are `<repo>/.local/_nogit` for data and
 `<repo>/.local` for config (`src/chagama/infrastructure/locations.py`).

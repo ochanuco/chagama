@@ -1,6 +1,6 @@
 """Commit a trained version's weights and record to a branch of its Hugging Face repo.
 
-Runs in the training venv, which has huggingface_hub. The write token comes
+Runs in the training venv, which has huggingface_hub. The token comes
 from the HF_TOKEN environment variable, never from the command line. Prints
 one JSON line, {"oid": <commit>}.
 """
