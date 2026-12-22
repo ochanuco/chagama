@@ -21,7 +21,7 @@ from .style import (BACKGROUND, CFG, COLORED_LINE_BAN, COUNT_TAG,
                     DETAIL_BAN, DIGIT_BAN, GARMENT_GLOSS_TAGS, GRADIENT_BAN,
                     GUIDED_STEPS, HEIGHT, HIRES_DENOISE, MODEL, NEGATIVE_TAIL,
                     PROPORTION_BAN, QUALITY_TAG, SAMPLER, SCHEDULER, SCORE_BAN,
-                    SHINE_BAN, STEPS, STYLE, TEXT_BAN, THIN_BODY_BAN, WIDTH)
+                    SHINE_BAN, STEPS, TEXT_BAN, THIN_BODY_BAN, WIDTH)
 
 FRAMING_TAG_NAMES = frozenset(
     tag for spec in FRAMING.values() for tag in prompt_tags(spec.text))
@@ -172,7 +172,7 @@ class Recipe:
             Component("cutout", G, M, _own(p.background, BACKGROUND)),
             Component("face", G, T,
                       _drop_tags(_own(p.face, ch.face), e.face_drop)),
-            Component("style", G, T, _own(p.style, STYLE) + ch.style),
+            Component("style", G, T, _own(p.style, ch.style)),
         )
         return assemble(declared)
 

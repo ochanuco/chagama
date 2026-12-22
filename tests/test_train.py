@@ -231,7 +231,8 @@ class TrainTest(unittest.TestCase):
                  post["payload"]["generation"]["patches"][0]["value"][0][0]) for post in posts}
         files = {"yukari-style-20990101.safetensors", STYLE_LORA[0]}
         self.assertEqual(seen, {(pose, file) for pose in ("anyo", "bust", "stand") for file in files})
-        self.assertEqual({post["payload"]["generation"]["patches"][0]["value"][0][1] for post in posts}, {0.7})
+        self.assertEqual({post["payload"]["generation"]["patches"][0]["value"][0][1] for post in posts},
+                         {STYLE_LORA[1]})
         self.assertTrue(all(post["created_by"] == "system" and post["recipe_ref"] == "production"
                             for post in posts))
         self.assertEqual(len({post["idempotency_key"] for post in posts}), 6)

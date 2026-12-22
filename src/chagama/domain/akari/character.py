@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from ..anima.character import Character
 from ..anima.expression import EyeQuality
-from ..anima.style import ARTIST_TAG
 from .costumes import WARDROBE
 from .looks import POSE_LOOKS
-from .prompt_style import (BODY, CHARACTER_TAG, EYE_BAN, EYE_SHAPE, EYES, FACE,
-                           IDENTITY, IDENTITY_TAG_NAMES, PALETTE_BAN,
+from .prompt_style import (ARTIST_TAG, BODY, CHARACTER_TAG, EYE_BAN,
+                           EYE_SHAPE, EYES, FACE, IDENTITY,
+                           IDENTITY_TAG_NAMES, PALETTE_BAN,
                            SERIES_TAG, STYLE, TAIL_BAN)
 
 AKARI = Character(

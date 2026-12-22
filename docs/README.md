@@ -46,7 +46,8 @@ the archive and lives on chimera or in the named PR.
 | [remote.md](remote.md) | 1.3k | the GPU box: setup, logon tasks, fetching models |
 | [models.md](models.md) | 2.2k | model files and provenance |
 | [architecture.md](architecture.md) | 1k | layer dependency rule |
-| [adr/0001-yukari-style-lora.md](adr/0001-yukari-style-lora.md) | 0.8k | decision: yukari's style from her own LoRA at 0.7, not artist tags |
+| [adr/0001-yukari-style-lora.md](adr/0001-yukari-style-lora.md) | 0.8k | superseded by 0002: yukari's style from her own LoRA at 0.7, not artist tags |
+| [adr/0002-yukari-style-lora-with-artist-tags.md](adr/0002-yukari-style-lora-with-artist-tags.md) | 0.8k | decision: yukari's style from her own LoRA at 0.4 beside weak artist tags |
 
 ## Archive
 

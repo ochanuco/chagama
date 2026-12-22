@@ -1,5 +1,6 @@
 ---
-status: accepted
+status: superseded by ADR-0002
+superseded-by: ADR-0002
 date: 2026-12-20
 decision-makers:
   - ochanuco

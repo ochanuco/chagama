@@ -55,8 +55,10 @@ def _current_defaults(fixture):
     out["positive"] = _with_nails(
         fixture["positive"]
         .replace("masterpiece, best quality, score_7, ", "")
-        .replace("hitoshi:0.85)", "hitoshi:1.3)")
-        .replace("(@yoshikawa hideaki:0.5)", "(@gomennasai:1.0)")
+        .replace("voiceroid, light purple hair",
+                 "voiceroid, (@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3), "
+                 "light purple hair")
+        .replace("(flat color:1.3), ", "")
         .replace("seven heads tall, ", "seven heads tall, (collarbone:1.2), ")
         .replace("(dark irises:1.2), hair ornament, ", "(dark irises:1.2), hair ornament, "
                  "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), "
@@ -80,6 +82,7 @@ LEGWEAR_SHEER_GLOSS_FINAL = {pose: _current_defaults(f)
 
 COFFEE_POSITIVE = (
     "1girl, solo, yuzuki yukari, vocaloid, voiceroid, "
+    "(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3), "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -97,7 +100,7 @@ COFFEE_POSITIVE = (
     "visible through legwear:1.3), (pantyhose:1.4), (subtle sheen on "
     "legwear:1.05), (anime coloring:1.2), simple background, (white "
     "background:1.3), (large eyes:1.2), (round face:1.3), (tareme:1.2), "
-    "(thick eyelashes:1.3), (long eyelashes:1.15), (flat color:1.3), "
+    "(thick eyelashes:1.3), (long eyelashes:1.15), "
     "(sketch:1.3), "
     "(traditional media:1.2)"
 )
@@ -129,6 +132,7 @@ COFFEE_NEGATIVE = (
 
 AMAE_POSITIVE = (
     "1girl, solo, yuzuki yukari, vocaloid, voiceroid, "
+    "(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3), "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -146,7 +150,7 @@ AMAE_POSITIVE = (
     "through legwear:1.3), (pantyhose:1.4), (subtle sheen on legwear:1.05), (anime "
     "coloring:1.2), simple background, (white background:1.3), (large "
     "eyes:1.2), (round face:1.3), (tareme:1.2), (thick eyelashes:1.3), "
-    "(long eyelashes:1.15), (flat color:1.3), (sketch:1.3), "
+    "(long eyelashes:1.15), (sketch:1.3), "
     "(traditional media:1.2)"
 )
 
@@ -155,6 +159,7 @@ AMAE_NEGATIVE = COFFEE_NEGATIVE.replace(
 
 STAND_POSITIVE = (
     "1girl, solo, yuzuki yukari, vocaloid, voiceroid, "
+    "(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3), "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -174,7 +179,7 @@ STAND_POSITIVE = (
     "legwear:1.4), (skin visible through legwear:1.3), (pantyhose:1.4), (subtle "
     "sheen on legwear:1.05), (anime coloring:1.2), simple background, (white "
     "background:1.3), (large eyes:1.2), (round face:1.3), (tareme:1.2), "
-    "(thick eyelashes:1.3), (long eyelashes:1.15), (flat color:1.3), "
+    "(thick eyelashes:1.3), (long eyelashes:1.15), "
     "(sketch:1.3), "
     "(traditional media:1.2)"
 )
@@ -207,6 +212,7 @@ STAND_NEGATIVE = (
 BUST_POSITIVE = (
     "1girl, solo, yuzuki yukari, vocaloid, "
     "voiceroid, "
+    "(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3), "
     "light purple hair, short hair with long locks, very long sidelocks, "
     "(dark greyish purple eyes:1.4), (dark irises:1.2), hair ornament, "
     "(small red pupils:1.3), (tiny pupils:1.1), (vertical oval pupils:1.0), (concentric iris rings:0.9), (mechanical eyes:0.6), "
@@ -224,7 +230,7 @@ BUST_POSITIVE = (
     "simple background, (white background:1.3), "
     "(large eyes:1.2), (round face:1.3), (tareme:1.2), (thick eyelashes:1.3), "
     "(long eyelashes:1.15), "
-    "(flat color:1.3), (sketch:1.3), (traditional media:1.2)"
+    "(sketch:1.3), (traditional media:1.2)"
 )
 
 # The accepted render's negative, with the missing ", " between "(aged
@@ -255,6 +261,7 @@ BUST_NEGATIVE_TAG_SOURCE = (
 
 GAO_POSITIVE = (
     "1girl, solo, yuzuki yukari, vocaloid, voiceroid, "
+    "(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3), "
     "light purple hair, short hair "
     "with long locks, very long sidelocks, (dark greyish purple eyes:1.4), "
     "(dark irises:1.2), hair ornament, "
@@ -272,7 +279,7 @@ GAO_POSITIVE = (
     "(bare left wrist:1.35), "
     "simple background, (white background:1.3), (large "
     "eyes:1.15), (mature face:1.2), (tareme:1.2), "
-    "(thick eyelashes:1.3), (long eyelashes:1.15), (flat color:1.3), "
+    "(thick eyelashes:1.3), (long eyelashes:1.15), "
     "(sketch:1.3), (traditional media:1.2)"
 )
 
@@ -471,7 +478,7 @@ class PromptTest(unittest.TestCase):
     def test_dance_carries_its_own_expression_and_costume(self):
         text = positive("dance")
         self.assertTrue(text.startswith(st.QUALITY + ps.CHARACTER_TAG + ps.SERIES_TAG
-                                        + ps.IDENTITY))
+                                        + ps.ARTIST_TAG + ps.IDENTITY))
         self.assertIn("(:v:1.5)", text)
         self.assertIn(COSTUMES["standard"], text)
 
@@ -761,7 +768,7 @@ class RenderSpecTest(unittest.TestCase):
         spec = render_spec("bust", 7, "p")
         self.assertEqual((spec.width, spec.height), (1280, 2048))
         self.assertEqual(spec.loras, (ps.STYLE_LORA,))
-        self.assertEqual(spec.loras, (("yukari-style-20261221.safetensors", 0.7),))
+        self.assertEqual(spec.loras, (("yukari-style-20261221.safetensors", 0.4),))
 
     def test_poses_render_spec_loras_are_the_style_lora_then_their_own(self):
         for name, pose in POSES.items():
@@ -896,7 +903,7 @@ class GraphTest(unittest.TestCase):
         self.assertEqual(graph["10"]["inputs"], {
             "model": ["1", 0],
             "lora_name": "yukari-style-20261221.safetensors",
-            "strength_model": 0.7})
+            "strength_model": 0.4})
         self.assertEqual(graph["3"]["inputs"]["model"], ["10", 0])
 
     def test_build_graph_node_shape(self):

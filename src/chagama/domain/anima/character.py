@@ -112,7 +112,7 @@ class Character:
     nails: str
     body: str
     face: str
-    # Appended to the style's (or a pose's own) style block.
+    # The whole style block; a pose's own replaces it.
     style: str
     # The artist part, and the LoRAs every render loads before a pose's own.
     artist: str

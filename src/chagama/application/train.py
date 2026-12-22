@@ -32,7 +32,6 @@ NAME = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 MODES = ("incremental", "scratch")
 UPLOAD_ATTEMPTS = 3
 UPLOAD_RETRY_SECONDS = 30.0
-COMPARISON_STRENGTH = 0.7
 # The three poses the style is judged on, each at its own seed.
 COMPARISON_DRAWS = (("anyo", 20260926), ("bust", 7), ("stand", 141414141))
 LOG_TAIL_LINES = 20
@@ -269,11 +268,11 @@ def comparison_body(pose: str, seed: int, lora_file: str, name: str) -> dict:
         "generation": {
             "recipe": "yukari", "parameters": {"pose": pose},
             "patches": [{"target": "render.loras", "op": "set",
-                         "value": [[lora_file, COMPARISON_STRENGTH]],
+                         "value": [[lora_file, STYLE_LORA[1]]],
                          "reason": f"{name} の学習結果の比較"}]},
         "semantic": {"summary": (
             f"{name} の学習の比較。{pose}、seed {seed}、画風 LoRA は {lora_file} を "
-            f"{COMPARISON_STRENGTH} で掛ける。")},
+            f"{STYLE_LORA[1]} で掛ける。")},
     }
 
 
