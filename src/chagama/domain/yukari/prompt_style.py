@@ -8,9 +8,11 @@ from __future__ import annotations
 
 CHARACTER_TAG = "yuzuki yukari, "
 SERIES_TAG = "vocaloid, voiceroid, "
-# Her drawn style, trained on her own renders; it stands in for artist tags.
-# Above 0.7 a face drawn from the front widens and reads younger.
-STYLE_LORA = ("yukari-style-20261221.safetensors", 0.7)
+# Her drawn style, trained on her own renders. Stronger, or with a
+# `flat color` tag, the line evens out and the hair loses its highlights.
+STYLE_LORA = ("yukari-style-20261221.safetensors", 0.4)
+# Without yoshikawa, oshiki fills the back hair black.
+ARTIST_TAG = "(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3), "
 IDENTITY = ("light purple hair, short hair with long locks, very long "
             "sidelocks, (dark greyish purple eyes:1.4), (dark irises:1.2), "
             "hair ornament, (small red pupils:1.3), (tiny pupils:1.1), "

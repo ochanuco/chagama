@@ -99,9 +99,10 @@ class AkariLegwearTest(unittest.TestCase):
 
 
 class AkariStyleTest(unittest.TestCase):
-    def test_her_1990s_tag_rides_on_the_shared_style(self):
+    def test_her_style_is_flat_with_the_1990s_tag(self):
         style = dict(RECIPE.positive_parts("stand"))["style"]
-        self.assertEqual(style, st.STYLE + r", (1990s \(style\):0.7)")
+        self.assertEqual(style, "(flat color:1.3), " + st.STYLE
+                         + r", (1990s \(style\):0.7)")
 
     def test_yukari_style_is_the_shared_style(self):
         self.assertEqual(dict(YUKARI_RECIPE.positive_parts("stand"))["style"],

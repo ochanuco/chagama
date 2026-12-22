@@ -1,9 +1,9 @@
 # Yukari's style LoRA
 
-Yukari draws with `yukari-style-20261221.safetensors` at 0.7 and no artist tags
-(`domain/yukari/prompt_style.py` `STYLE_LORA`). It is trained on her own
-renders so that the style belongs to this repository, not to a mix of
-other artists' tags. Akari keeps the artist tags; the LoRA has not been
+Yukari draws with `yukari-style-20261221.safetensors` at 0.4 beside
+`(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3)`, without `flat color`
+(`domain/yukari/prompt_style.py` `STYLE_LORA`, `ARTIST_TAG`). It is trained
+on her own renders. Akari keeps her own artist tags; the LoRA has not been
 judged on her. The renders behind each line carry a 【label】 in their
 chimera semantic summary.
 
@@ -20,9 +20,16 @@ chimera semantic summary.
   SilvermoonMix v2.3 in bf16, network dim 16 / alpha 2, lr 1e-4,
   resolution 1152 with bucket steps 32 so 896x1440 trains at its own size,
   2 repeats, 10 epochs. The result draws on the Turbo base. `[Anima]`
-- Strength 0.7: from the front, 1.0 widens the face and reads younger
-  (bust, Live2D-style straight-on); 0.7 and 0.5 both fix it, and 0.7 keeps
-  the style on stand, anyo, pillow and the other shared poses. `[Anima]`
+- Strength 0.4 without `flat color`: 0.7 with it draws an even, thick
+  outline, a flatter fill, fewer hair highlights and loose strands, and
+  tights that are darker and less sheer. 1.0 and 1.3 go further that way,
+  and widen the face and read younger from the front. Judged on bust, anyo
+  and a lying persona draft, one seed each. `[Anima]`
+- `yoshikawa` at 0.3 holds back the black back hair `oshiki` at 0.7 draws
+  alone. `oshiki` 1.3 + `yoshikawa` 0.7 gives more highlights on bust and
+  brings the black back. `[Anima]`
+- `redraw` brings back line weight and cloth shadow at any strength; after it
+  the weak tags are hard to tell from no tags at 0.4. `[Anima]`
 - Full-body stand draws shorter than with the artist tags. Most of that
   comes from removing the tags, not from the LoRA; `(tall female:1.2)` in
   `body_build` barely moves it. Accepted. `[Anima]`
@@ -53,7 +60,7 @@ current `lora:train` pick; the worker on the box runs it
 4. The weights and `<name>.json` (the version record) go in one commit to
    branch `nightly` of `ochanuco/yukari-style`, and the weights into
    ComfyUI's `loras`. The worker then queues six comparison renders
-   (anyo, bust and stand at 0.7, the new file and the current
+   (anyo, bust and stand at the recipe's strength, the new file and the current
    `STYLE_LORA`), and reports their requests with the commit and sha256.
 5. A deploy during training kills the trainer, so the request fails and the
    run directory stays.
@@ -65,6 +72,7 @@ current `lora:train` pick; the worker on the box runs it
 
 ## Does not work
 
+- `gomennasai` at 0.3 on top of the two tags: no visible change in style.
 - Training on the Turbo base with alpha 8: the LoRA moves the style away
   from its own training pictures, more so at higher strength.
 - `(black hair:1.3), (dark hair:1.2)` in the negative against black back

@@ -6,6 +6,8 @@ does not, starts with it), as in `anima/style.py`.
 
 from __future__ import annotations
 
+from ..anima.style import STYLE as ANIMA_STYLE
+
 CHARACTER_TAG = "kizuna akari, "
 SERIES_TAG = "vocaloid, voiceroid, "
 IDENTITY = ("(white hair:1.3), (very long hair:1.2), (twin braids:1.4), "
@@ -29,8 +31,9 @@ EYES = ("(half-closed eyes:1.25), (gentle eyes:1.1), (smiling eyes:1.3), "
         "(outer corners of eyes pointing down:1.6), "
         "(thick lower eyelid line:1.5), (defined lower eyelashes:1.2), ")
 FACE = "(mature face:1.2), (oval face:1.1), "
-# Carries the droopy-eye identity; appended to the style block.
-STYLE = r", (1990s \(style\):0.7)"
+ARTIST_TAG = "(@oshiki hitoshi:1.3), (@gomennasai:1.0), "
+# The 1990s tag carries the droopy-eye identity.
+STYLE = "(flat color:1.3), " + ANIMA_STYLE + r", (1990s \(style\):0.7)"
 
 EYE_BAN = ("(wide-open eyes:1.3), (tsurime:1.4), (sanpaku:1.3), "
            "(white below iris:1.3), (small irises:1.2), "

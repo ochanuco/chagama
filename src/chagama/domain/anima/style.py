@@ -3,8 +3,8 @@ and the render constants.
 
 Every block that is concatenated mid-prompt ends with its own ", " -- the
 assembly in `recipe.py` only ever joins strings end to end, never inserts a
-separator of its own. `STYLE` is the exception: it is always the tail of the
-positive prompt, so it carries no trailing comma.
+separator of its own. `STYLE` is the exception: it closes the positive
+prompt, so it carries no trailing comma.
 """
 
 from __future__ import annotations
@@ -13,9 +13,8 @@ QUALITY_TAG = ""
 COUNT_TAG = "1girl, solo, "
 QUALITY = QUALITY_TAG + COUNT_TAG
 
-ARTIST_TAG = "(@oshiki hitoshi:1.3), (@gomennasai:1.0), "
 BACKGROUND = "simple background, (white background:1.3), "
-STYLE = "(flat color:1.3), (sketch:1.3), (traditional media:1.2)"
+STYLE = "(sketch:1.3), (traditional media:1.2)"
 
 DIGIT_BAN = "(extra digits:1.5), bad anatomy, bad hands, "
 DETAIL_BAN = ("(detailed:1.3), (intricate:1.3), (highly detailed:1.3), "

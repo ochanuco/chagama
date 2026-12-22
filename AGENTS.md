@@ -26,11 +26,13 @@ the exact prompt can be inspected with `get_pose` on the MCP or
 
 1. **Anima draws.** A new picture starts on `yukari` -- SilvermoonMix Anima
    Turbo (`silvermoonmixAnimaEvolved_v2329BTurbo`, 10 steps, CFG 2 for the
-   first 4 then 1.0) with no artist tags and her own style LoRA
-   `yukari-style-20261221.safetensors` at 0.7: composition, proportion and hands
-   obey the prompt there, and the LoRA sets the face and line. `akari`
-   still draws with the artist tags `(@oshiki hitoshi:1.3), (@gomennasai:1.0)`
-   and no LoRA.
+   first 4 then 1.0) with her own style LoRA
+   `yukari-style-20261221.safetensors` at 0.4 and the artist tags
+   `(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3)`, without `flat color`:
+   composition, proportion and hands obey the prompt there, and the LoRA and
+   the tags set the face and line. `akari`
+   draws with the artist tags `(@oshiki hitoshi:1.3), (@gomennasai:1.0)`,
+   `flat color` and no LoRA.
 2. **Deliver cuts and decorates the raw pick.** `deliver` cuts a matte,
    composites the backdrop and the outline bands
    onto the Anima pick itself -- no redraw. The raw is drawn on white; the
@@ -81,9 +83,10 @@ included, so a yukari request that sets it lists her `STYLE_LORA`
 (`domain/yukari/prompt_style.py`) itself. Where inherited patches load
 `anima-sketch-style-chosen.safetensors` (deleted from the worker), append a
 `render.loras` set to that style LoRA alone and remove `(sketch style:1.2), `
-from `prompt.positive.style`. A parent's `prompt.positive.artist` patch that
-names the old artist tags no longer finds them on yukari and fails the
-request: drop it. The recipe's
+from `prompt.positive.style`. On yukari, drop a parent's
+`prompt.positive.artist` patches (one that names other weights fails the
+request, one that appends the tags doubles them) and a patch that removes
+`(flat color:1.3), ` from `prompt.positive.style`, which fails. The recipe's
 plain `stand` still wears the pre-official costume.
 
 Two recipes are live, `yukari` and `akari` under `src/chagama/domain/`:

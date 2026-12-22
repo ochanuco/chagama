@@ -30,8 +30,8 @@ a character; `Recipe.drawing` lays the character's own looks over them.
 
 | File | Holds |
 |---|---|
-| `style.py` | quality/count tags, the artist tags akari wears, the green cut-out backdrop, `STYLE`, the structural negative bans (digits, detail, coloured line, thin body, shine, gradient, eye sparkle and motion lines, score, proportion, text), render constants (model, canvas, steps, cfg, sampler) |
-| `character.py` | `Character` (character/series tags, identity and its guarded tag names, default costume, eye shape, eye quality per `EyeQuality`, nails, body, face, a style suffix, the artist part and the LoRAs every render loads, the character's own negative bans, persona pose name, its looks), `PoseLook` / `ExpressionLook` (a character's own blocks for one shared pose or expression) and `Wardrobe` (costume blocks, from-behind swaps, per-costume bans, hood ban, legwear blocks) |
+| `style.py` | quality/count tags, the green cut-out backdrop, `STYLE` (the style tags both characters share), the structural negative bans (digits, detail, coloured line, thin body, shine, gradient, eye sparkle and motion lines, score, proportion, text), render constants (model, canvas, steps, cfg, sampler) |
+| `character.py` | `Character` (character/series tags, identity and its guarded tag names, default costume, eye shape, eye quality per `EyeQuality`, nails, body, face, the style block, the artist part and the LoRAs every render loads, the character's own negative bans, persona pose name, its looks), `PoseLook` / `ExpressionLook` (a character's own blocks for one shared pose or expression) and `Wardrobe` (costume blocks, from-behind swaps, per-costume bans, hood ban, legwear blocks) |
 | `recipe.py` | `Recipe(character, poses, expressions)` and `Recipe.drawing`, which dresses the shared poses and expressions in the character's looks: assembly, negative order, `render_spec`, identity tags, the persona pose |
 | `poses.py` | `POSES`, every shared pose (action, mood, gesture, framing, angle, default expression, negative), `POSE_LABELS` (the Japanese display name every pose must have, published as the catalog pose's `label`), and the bangs-up and bare-face words a character's look builds on |
 | `expressions.py` | `EXPRESSIONS`, every shared expression's mouth and character-neutral eyes |
@@ -48,7 +48,7 @@ a character; `Recipe.drawing` lays the character's own looks over them.
 | File | Holds |
 |---|---|
 | `character.py` | `YUKARI`, the `Character` the recipe draws |
-| `prompt_style.py` | her blocks: `STYLE_LORA` (her style LoRA and its strength), character/series tags, identity, eye shapes, cold eyes, face, body, nails, hair-ornament swaps, her negative bans (purple line, eye colour, vivid palette, hood, black garment, sheer tone, mechanical body) |
+| `prompt_style.py` | her blocks: `STYLE_LORA` (her style LoRA and its strength), `ARTIST_TAG`, character/series tags, identity, eye shapes, cold eyes, face, body, nails, hair-ornament swaps, her negative bans (purple line, eye colour, vivid palette, hood, black garment, sheer tone, mechanical body) |
 | `costumes.py` | garment block per costume, `LEGWEAR` per costume, the sheer blocks, assembled into `WARDROBE` |
 | `looks.py` | her looks: the adult body and close face of `bust` / `gao` / `avatar`, the `nomakeup` poses (roomwear, no hair ornament, bare face), and the ジト目 eyes of `disdain` / `dubious` / `jitome` / `neutral`, the soft eye shape of `annoyed`, the face words `closed` drops |
 | `poses.py` / `expressions.py` | `POSES` / `EXPRESSIONS` as she wears them; `yukari_persona` (`PERSONA_POSE`) is kept out of `POSES` |
