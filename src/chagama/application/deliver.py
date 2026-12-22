@@ -101,8 +101,7 @@ def _request_parameters(generation_id: str, *,
                         outlines: list[dict], light: Light | None,
                         see_through: float = 1.0, saturation: float = 0.0,
                         magenta: float = 0.0,
-                        outline_style: str | None = None,
-                        recut: bool = False) -> dict:
+                        outline_style: str | None = None) -> dict:
     return {
         "kind": "deliver",
         "base_generation": generation_id,
@@ -117,7 +116,6 @@ def _request_parameters(generation_id: str, *,
         **({"see_through": see_through} if see_through != 1.0 else {}),
         **({"saturation": saturation} if saturation > 0.0 else {}),
         **({"magenta": magenta} if magenta > 0.0 else {}),
-        **({"recut": True} if recut else {}),
     }
 
 
@@ -167,27 +165,25 @@ def deliver(generation_id: str, services: DeliverServices, *,
             light: Light | None = None, see_through: float = 1.0,
             saturation: float = delivery_style.DELIVER_DEFAULTS["saturation"],
             magenta: float | None = None,
-            outline_style: str | None = None, recut: bool = False,
+            outline_style: str | None = None,
             key_prefix: str | None = None, request_id: str | None = None,
             context: dict | None = None) -> dict:
     """Cut the picture out, compress its figure's saturation and draw the
     outlines around it. A saturation of a drawing is delivered from that
     drawing at the saturation's strength, whatever `saturation` says.
-    `magenta` None takes the drawn costume's default (`default_magenta`).
-    `recut` ignores every stored or carried alpha and cuts again."""
+    `magenta` None takes the drawn costume's default (`default_magenta`)."""
     return _deliver(generation_id, services, keep_scene=keep_scene,
                     transparent=transparent, backdrop=backdrop,
                     stroke_light=stroke_light, outlines=outlines, light=light,
                     see_through=see_through, saturation=saturation,
                     magenta=magenta,
-                    outline_style=outline_style, recut=recut,
+                    outline_style=outline_style,
                     key_prefix=key_prefix, request_id=request_id,
                     context=context, as_saturation=False)
 
 
 def saturate_drawing(generation_id: str, services: DeliverServices, *,
-                     strength: float, recut: bool = False,
-                     key_prefix: str | None = None,
+                     strength: float, key_prefix: str | None = None,
                      request_id: str | None = None,
                      context: dict | None = None) -> dict:
     """The saturation step before the outlines: cut the drawing out with no
@@ -196,7 +192,7 @@ def saturate_drawing(generation_id: str, services: DeliverServices, *,
     return _deliver(generation_id, services, keep_scene=False, transparent=True,
                     backdrop=None, stroke_light=None, outlines=[], light=None,
                     see_through=1.0, saturation=strength, magenta=None,
-                    outline_style=None, recut=recut,
+                    outline_style=None,
                     key_prefix=key_prefix, request_id=request_id,
                     context=context, as_saturation=True)
 
@@ -207,8 +203,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
              light: Light | None, see_through: float, saturation: float,
              magenta: float | None,
              outline_style: str | None, key_prefix: str | None, request_id: str | None,
-             context: dict | None, as_saturation: bool,
-             recut: bool = False) -> dict:
+             context: dict | None, as_saturation: bool) -> dict:
     state_path = operation_state_path(
         services.output_root, "saturation" if as_saturation else "deliver", key_prefix)
     if state_path:
@@ -248,15 +243,14 @@ def _deliver(generation_id: str, services: DeliverServices, *,
     prefix = f"dlv-{generation_id}"
     current = current_cut()
     stored, roles = stored_cut(services, drawing_id)
-    alpha_bytes = (None if recut else
-                   reusable(services, drawing_id, ALPHA_ROLE, stored, roles, current))
+    alpha_bytes = reusable(services, drawing_id, ALPHA_ROLE, stored, roles, current)
 
     token = uuid.uuid4().hex[:8]
     source_image = services.comfyui.upload_image(f"{prefix}-source-{token}.png", picked)
     alpha_image = (services.comfyui.upload_image(f"{prefix}-alpha-in-{token}.png", alpha_bytes)
                    if alpha_bytes is not None else None)
     carried_image = None
-    if alpha_image is None and not recut:
+    if alpha_image is None:
         carried = own_alpha(picked)
         if carried is not None:
             carried_image = services.comfyui.upload_image(
@@ -314,8 +308,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
     if as_saturation:
         parameters = {"kind": "saturation", "base_generation": generation_id,
                       "strength": saturation,
-                      **({"magenta": magenta} if magenta > 0.0 else {}),
-                      **({"recut": True} if recut else {})}
+                      **({"magenta": magenta} if magenta > 0.0 else {})}
         raw_instruction, instruction = (f"{generation_id} の彩度を調整",
                                         "この絵の人物を切り抜いて彩度を調整する")
     else:
@@ -325,7 +318,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
             backdrop=backdrop, stroke_light=stroke_light,
             outlines=outlines, light=light, see_through=see_through,
             saturation=saturation, magenta=magenta,
-            outline_style=outline_style, recut=recut)
+            outline_style=outline_style)
         raw_instruction, instruction = f"{generation_id} を納品", "この絵の納品"
     request = open_request(
         management, request_id=request_id,
@@ -352,10 +345,8 @@ def _deliver(generation_id: str, services: DeliverServices, *,
                      idempotency_key=asset_key(key_prefix, 0, role))
         services.emit(f"{name} -> {role} on {rendered['id']}")
 
-    cut_owner, cut_stored, cut_known = (
-        (rendered["id"], {}, set()) if recut else (drawing_id, stored, roles))
-    attach_cut(management, services.emit, cut_owner, key_prefix=key_prefix,
-               fetched=fetched, stored=cut_stored, roles=cut_known, current=current,
+    attach_cut(management, services.emit, drawing_id, key_prefix=key_prefix,
+               fetched=fetched, stored=stored, roles=roles, current=current,
                cut_roles=cut_roles)
 
     management.request("PATCH", f"/api/v1/jobs/{job['id']}", {"status": "ingested"})

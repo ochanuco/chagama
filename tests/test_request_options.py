@@ -67,14 +67,6 @@ class SaturationArgumentsTest(unittest.TestCase):
     def test_strength_is_a_number_from_zero_to_one(self):
         self.assertEqual(saturation_arguments({"strength": 0}), {"strength": 0.0})
         self.assertEqual(saturation_arguments({"strength": 0.4}), {"strength": 0.4})
-        self.assertEqual(saturation_arguments({"recut": True}),
-                         {"strength": 1.0, "recut": True})
-        with self.assertRaises(ValueError):
-            saturation_arguments({"recut": "yes"})
-        self.assertEqual(deliver_arguments({"recut": True})["recut"], True)
-        self.assertNotIn("recut", deliver_arguments({}))
-        with self.assertRaises(ValueError):
-            deliver_arguments({"recut": 1})
         for bad in (1.1, -0.1, "1", True, None):
             with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "strength"):
                 saturation_arguments({"strength": bad})

@@ -343,41 +343,6 @@ class DeliverUseCaseTest(unittest.TestCase):
         self.assertFalse(any("/generations/src/" in call[1]
                              for call in management.asset_uploads()))
 
-    def test_recut_ignores_the_stored_alpha_and_cuts_again(self):
-        management = ManagementFake(assets={
-            "alpha": b"alpha-png", "cut": cut_asset()})
-        svc, _ = self.run_deliver(management, recut=True)
-        graph = svc.comfyui.submitted[0]
-        self.assertIn("YukariMatting", classes(graph))
-        self.assertNotIn(b"alpha-png", [data for _, data in svc.comfyui.uploaded])
-        self.assertEqual({name.split("-")[2] for name, _ in svc.comfyui.uploaded},
-                         {"source"})
-        self.assertEqual(source_uploads(management), [])
-        fresh = [call for call in management.asset_uploads()
-                 if call[1] == "/api/v1/generations/delivered-1/assets"
-                 and call[3][0]["role"] in ("alpha", "cut")]
-        self.assertEqual([call[3][0]["role"] for call in fresh], ["alpha", "cut"])
-        parameters = [call[2] for call in management.calls
-                      if call[2] and "parameters" in call[2]]
-        self.assertTrue(any(p["parameters"].get("recut") for p in parameters))
-
-    def test_without_recut_the_stored_alpha_is_still_reused(self):
-        management = ManagementFake(assets={
-            "alpha": b"alpha-png", "cut": cut_asset()})
-        svc, _ = self.run_deliver(management)
-        self.assertNotIn("YukariMatting", classes(svc.comfyui.submitted[0]))
-        self.assertIn(b"alpha-png", [data for _, data in svc.comfyui.uploaded])
-
-    def test_saturation_recut_cuts_again_and_records_it(self):
-        management = ManagementFake(assets={
-            "alpha": b"alpha-png", "cut": cut_asset()})
-        with tempfile.TemporaryDirectory() as directory:
-            svc = services(directory, management=management)
-            saturate_drawing("src", svc, strength=0.4, recut=True)
-        self.assertIn("YukariMatting", classes(svc.comfyui.submitted[0]))
-        self.assertNotIn(b"alpha-png", [data for _, data in svc.comfyui.uploaded])
-        self.assertEqual(source_uploads(management), [])
-
     def test_a_changed_cut_recipe_recomputes_only_what_changed(self):
         stale_alpha = {**current_cut()["alpha"], "trimap_px": 3}
         management = ManagementFake(assets={
