@@ -102,7 +102,7 @@ def _request_parameters(generation_id: str, *,
                         see_through: float = 1.0, saturation: float = 0.0,
                         magenta: float = 0.0,
                         outline_style: str | None = None,
-                        recut: bool = False) -> dict:
+                        matte: str | None = None) -> dict:
     return {
         "kind": "deliver",
         "base_generation": generation_id,
@@ -117,7 +117,7 @@ def _request_parameters(generation_id: str, *,
         **({"see_through": see_through} if see_through != 1.0 else {}),
         **({"saturation": saturation} if saturation > 0.0 else {}),
         **({"magenta": magenta} if magenta > 0.0 else {}),
-        **({"recut": True} if recut else {}),
+        **({"matte": matte} if matte else {}),
     }
 
 
@@ -167,26 +167,27 @@ def deliver(generation_id: str, services: DeliverServices, *,
             light: Light | None = None, see_through: float = 1.0,
             saturation: float = delivery_style.DELIVER_DEFAULTS["saturation"],
             magenta: float | None = None,
-            outline_style: str | None = None, recut: bool = False,
+            outline_style: str | None = None, matte: str | None = None,
             key_prefix: str | None = None, request_id: str | None = None,
             context: dict | None = None) -> dict:
     """Cut the picture out, compress its figure's saturation and draw the
     outlines around it. A saturation of a drawing is delivered from that
     drawing at the saturation's strength, whatever `saturation` says.
     `magenta` None takes the drawn costume's default (`default_magenta`).
-    `recut` ignores every stored or carried alpha and cuts again."""
+    `matte` (a key of `delivery_style.MATTE_MODELS`) ignores every stored or
+    carried alpha and cuts again with that model."""
     return _deliver(generation_id, services, keep_scene=keep_scene,
                     transparent=transparent, backdrop=backdrop,
                     stroke_light=stroke_light, outlines=outlines, light=light,
                     see_through=see_through, saturation=saturation,
                     magenta=magenta,
-                    outline_style=outline_style, recut=recut,
+                    outline_style=outline_style, matte=matte,
                     key_prefix=key_prefix, request_id=request_id,
                     context=context, as_saturation=False)
 
 
 def saturate_drawing(generation_id: str, services: DeliverServices, *,
-                     strength: float, recut: bool = False,
+                     strength: float, matte: str | None = None,
                      key_prefix: str | None = None,
                      request_id: str | None = None,
                      context: dict | None = None) -> dict:
@@ -196,7 +197,7 @@ def saturate_drawing(generation_id: str, services: DeliverServices, *,
     return _deliver(generation_id, services, keep_scene=False, transparent=True,
                     backdrop=None, stroke_light=None, outlines=[], light=None,
                     see_through=1.0, saturation=strength, magenta=None,
-                    outline_style=None, recut=recut,
+                    outline_style=None, matte=matte,
                     key_prefix=key_prefix, request_id=request_id,
                     context=context, as_saturation=True)
 
@@ -208,7 +209,11 @@ def _deliver(generation_id: str, services: DeliverServices, *,
              magenta: float | None,
              outline_style: str | None, key_prefix: str | None, request_id: str | None,
              context: dict | None, as_saturation: bool,
-             recut: bool = False) -> dict:
+             matte: str | None = None) -> dict:
+    if matte is not None and matte not in delivery_style.MATTE_MODELS:
+        raise SystemExit(f"matte は {list(delivery_style.MATTE_MODELS)} のどれかです: {matte!r}")
+    recut = matte is not None
+    matte_model = delivery_style.MATTE_MODELS[matte] if recut else delivery_style.MATTE_MODEL
     state_path = operation_state_path(
         services.output_root, "saturation" if as_saturation else "deliver", key_prefix)
     if state_path:
@@ -246,7 +251,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
         magenta = 0.0
 
     prefix = f"dlv-{generation_id}"
-    current = current_cut()
+    current = current_cut(matte_model)
     stored, roles = stored_cut(services, drawing_id)
     alpha_bytes = (None if recut else
                    reusable(services, drawing_id, ALPHA_ROLE, stored, roles, current))
@@ -262,7 +267,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
             carried_image = services.comfyui.upload_image(
                 f"{prefix}-carried-{token}.png", carried)
     graph = services.deliver_graph(
-        source_image, delivery_style.MATTE_MODEL, prefix,
+        source_image, matte_model, prefix,
         alpha_image=alpha_image,
         carried_image=carried_image,
         keep_scene=keep_scene,
@@ -315,7 +320,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
         parameters = {"kind": "saturation", "base_generation": generation_id,
                       "strength": saturation,
                       **({"magenta": magenta} if magenta > 0.0 else {}),
-                      **({"recut": True} if recut else {})}
+                      **({"matte": matte} if recut else {})}
         raw_instruction, instruction = (f"{generation_id} の彩度を調整",
                                         "この絵の人物を切り抜いて彩度を調整する")
     else:
@@ -325,7 +330,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
             backdrop=backdrop, stroke_light=stroke_light,
             outlines=outlines, light=light, see_through=see_through,
             saturation=saturation, magenta=magenta,
-            outline_style=outline_style, recut=recut)
+            outline_style=outline_style, matte=matte)
         raw_instruction, instruction = f"{generation_id} を納品", "この絵の納品"
     request = open_request(
         management, request_id=request_id,
