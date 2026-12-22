@@ -15,12 +15,11 @@ DEPTH_ROLE = "depth"
 CUTOUT_ROLE = "cutout"
 
 
-def current_cut(matte_model: str = delivery_style.MATTE_MODEL) -> dict:
-    """How this checkout makes the alpha and depth cut assets, with the alpha
-    cut by `matte_model`."""
+def current_cut() -> dict:
+    """How this checkout makes the alpha and depth cut assets."""
     return {
         "alpha": {
-            "matte_model": matte_model,
+            "matte_model": delivery_style.MATTE_MODEL,
             "matting_model": delivery_style.MATTING_MODEL,
             "matting_revision": delivery_style.MATTING_REVISION,
             "trimap_px": delivery_style.MATTING_TRIMAP_PX,

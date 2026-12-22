@@ -116,12 +116,7 @@ outlines. `photo` is the older one-step stage-and-blur.
   upscaled). A later deliver loads an asset when
   its `cut` entry equals the worker's current values, and cuts again (and
   replaces the asset) when it differs or the asset is missing. The
-  foreground colour is estimated again each time. `matte` (`general`, `toonout`, `hr`,
-  `hr-matting`; deliver and saturation of a drawing) ignores the stored alpha
-  and the picture's own alpha, cuts again with that model, and attaches the
-  new alpha and `cut` to the new output; the source's assets stay as they
-  were. A deliver of a saturation output reads the base drawing's stored
-  alpha, so it needs its own `matte`.
+  foreground colour is estimated again each time.
 - The delivered Generation refines the source and carries its layers as
   PNG assets at the delivered size: `layer-figure` (RGBA, the
   figure with the matte as alpha), `layer-outline` (RGBA, bands and drop
