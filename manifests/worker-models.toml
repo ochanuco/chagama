@@ -81,6 +81,14 @@ dest = "diffusion_models/anima-turbo-v1.2b.safetensors"
 civitai_model = 2458426
 civitai_version = 3499121 # turbo-v1.2b
 
+# A SilvermoonMix v2.3 descendant without Turbo distillation, tried per request
+# with render.model. The version's primary file is an INT8 copy.
+[[model]]
+dest = "diffusion_models/anima-gem-2.9b-v3.safetensors"
+civitai_model = 3086582
+civitai_version = 3525849 # v3:2.9B
+civitai_file = "Anima-Gem-2.9B-v3.safetensors"
+
 # Anima's text encoder and VAE, which the yukari graph loads by name.
 [[model]]
 dest = "text_encoders/qwen_3_06b_base.safetensors"
