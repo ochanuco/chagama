@@ -20,10 +20,10 @@ chimera semantic summary.
   SilvermoonMix v2.3 in bf16, network dim 16 / alpha 2, lr 1e-4,
   resolution 1152 with bucket steps 32 so 896x1440 trains at its own size,
   2 repeats, 10 epochs. The result draws on the Turbo base. `[Anima]`
-- Strength 0.4 without `flat color`: 0.7 with it draws an even, thick
-  outline, a flatter fill, fewer hair highlights and loose strands, and
-  tights that are darker and less sheer. 1.0 and 1.3 go further that way,
-  and widen the face and read younger from the front. Judged on bust, anyo
+- Strength 0.4 without `flat color`: a stronger LoRA, or the tag, evens and
+  thickens the outline, flattens the fill, takes hair highlights and loose
+  strands away and darkens the tights. From 1.0 the face also widens and
+  reads younger from the front. Judged on bust, anyo
   and a lying persona draft, one seed each. `[Anima]`
 - `yoshikawa` at 0.3 holds back the black back hair `oshiki` at 0.7 draws
   alone. `oshiki` 1.3 + `yoshikawa` 0.7 gives more highlights on bust and
