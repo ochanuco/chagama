@@ -316,8 +316,8 @@ def _execute_saturation(services: WorkServices, row: Mapping) -> dict:
         raise SystemExit(str(error)) from error
     # A drawing is cut out here, before any outline; a delivery's layers are recoloured.
     if is_delivered(context["request"]):
-        if arguments.get("matte"):
-            raise SystemExit("matte は納品済みの絵の彩度には使えません")
+        if arguments.get("recut"):
+            raise SystemExit("recut は納品済みの絵の彩度には使えません")
         result = services.saturation(generation_id, services.stage_services,
                                      key_prefix=f"request:{row['id']}",
                                      request_id=row["id"], context=context, **arguments)

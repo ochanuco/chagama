@@ -343,14 +343,12 @@ class DeliverUseCaseTest(unittest.TestCase):
         self.assertFalse(any("/generations/src/" in call[1]
                              for call in management.asset_uploads()))
 
-    def test_matte_ignores_the_stored_alpha_and_cuts_again(self):
+    def test_recut_ignores_the_stored_alpha_and_cuts_again(self):
         management = ManagementFake(assets={
             "alpha": b"alpha-png", "cut": cut_asset()})
-        svc, _ = self.run_deliver(management, matte="toonout")
+        svc, _ = self.run_deliver(management, recut=True)
         graph = svc.comfyui.submitted[0]
         self.assertIn("YukariMatting", classes(graph))
-        [(_, birefnet)] = nodes_of(graph, "BiRefNetRMBG")
-        self.assertEqual(birefnet["inputs"]["model"], "BiRefNet_toonout")
         self.assertNotIn(b"alpha-png", [data for _, data in svc.comfyui.uploaded])
         self.assertEqual({name.split("-")[2] for name, _ in svc.comfyui.uploaded},
                          {"source"})
@@ -359,29 +357,23 @@ class DeliverUseCaseTest(unittest.TestCase):
                  if call[1] == "/api/v1/generations/delivered-1/assets"
                  and call[3][0]["role"] in ("alpha", "cut")]
         self.assertEqual([call[3][0]["role"] for call in fresh], ["alpha", "cut"])
-        recorded = json.loads(fresh[1][3][3])
-        self.assertEqual(recorded["alpha"]["matte_model"], "rmbg:BiRefNet_toonout")
         parameters = [call[2] for call in management.calls
                       if call[2] and "parameters" in call[2]]
-        self.assertTrue(any(p["parameters"].get("matte") == "toonout" for p in parameters))
+        self.assertTrue(any(p["parameters"].get("recut") for p in parameters))
 
-    def test_an_unknown_matte_is_refused(self):
-        with self.assertRaises(SystemExit):
-            self.run_deliver(matte="nope")
-
-    def test_without_matte_the_stored_alpha_is_still_reused(self):
+    def test_without_recut_the_stored_alpha_is_still_reused(self):
         management = ManagementFake(assets={
             "alpha": b"alpha-png", "cut": cut_asset()})
         svc, _ = self.run_deliver(management)
         self.assertNotIn("YukariMatting", classes(svc.comfyui.submitted[0]))
         self.assertIn(b"alpha-png", [data for _, data in svc.comfyui.uploaded])
 
-    def test_saturation_matte_cuts_again_and_records_it(self):
+    def test_saturation_recut_cuts_again_and_records_it(self):
         management = ManagementFake(assets={
             "alpha": b"alpha-png", "cut": cut_asset()})
         with tempfile.TemporaryDirectory() as directory:
             svc = services(directory, management=management)
-            saturate_drawing("src", svc, strength=0.4, matte="toonout")
+            saturate_drawing("src", svc, strength=0.4, recut=True)
         self.assertIn("YukariMatting", classes(svc.comfyui.submitted[0]))
         self.assertNotIn(b"alpha-png", [data for _, data in svc.comfyui.uploaded])
         self.assertEqual(source_uploads(management), [])

@@ -27,7 +27,6 @@ from ..domain.yukari.delivery_style import (
     LENS_CENTER_DEFAULT,
     LENS_RADIUS,
     LENS_SHAPE,
-    MATTE_MODELS,
     LENS_STRENGTH,
     LIGHT_FROM_DEFAULT,
     LIGHT_SCENES,
@@ -58,7 +57,7 @@ from .redraw import HIRES_DENOISE
 _KNOWN_DELIVER_OPTIONS = frozenset({
     "keep_scene", "transparent", "backdrop", "stroke_light", "outlines",
     "outline_style", "light",
-    "see_through", "saturation", "magenta", "matte",
+    "see_through", "saturation", "magenta", "recut",
 })
 # The see-through gain's range; 1 is the cut as solved.
 _SEE_THROUGH_RANGE = (1.0, 5.0)
@@ -81,7 +80,7 @@ _KNOWN_FRAME_KEYS = frozenset({"box", "sides", "line", "rim", "paper", "canvas",
                                "strokes"})
 
 _KNOWN_LIGHTING_OPTIONS = frozenset({"direction", "strength", "scene"})
-_KNOWN_SATURATION_OPTIONS = frozenset({"strength", "matte"})
+_KNOWN_SATURATION_OPTIONS = frozenset({"strength", "recut"})
 _KNOWN_TRAIL_OPTIONS = frozenset({
     "template", "points", "front", "path", "rule", "width", "color", "head",
     "head_at_end", "in_frame", "seed"})
@@ -404,7 +403,7 @@ def deliver_arguments(options: Mapping) -> dict:
         **({"magenta": 0.0 if keep_scene else magenta}
            if magenta is not None else {}),
         **({"see_through": float(see_through)} if see_through != 1.0 else {}),
-        **_matte_argument(options),
+        **({"recut": True} if boolean("recut") else {}),
     }
 
 
@@ -725,13 +724,10 @@ def saturation_arguments(options: Mapping) -> dict:
     unknown = sorted(set(options) - _KNOWN_SATURATION_OPTIONS)
     if unknown:
         raise ValueError(f"saturation が受け付けない option です: {', '.join(unknown)}")
+    recut = options.get("recut", False)
+    if not isinstance(recut, bool):
+        raise ValueError(f"recut must be a boolean, got {type(recut).__name__}")
     return {"strength": _ranged(options, "strength", SATURATION_STRENGTH),
-            **_matte_argument(options)}
-
-
-def _matte_argument(options: Mapping) -> dict:
-    if "matte" not in options:
-        return {}
-    return {"matte": _choice(options, "matte", tuple(MATTE_MODELS), None)}
+            **({"recut": True} if recut else {})}
 
 
