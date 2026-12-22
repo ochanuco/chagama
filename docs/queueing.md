@@ -116,7 +116,10 @@ outlines. `photo` is the older one-step stage-and-blur.
   upscaled). A later deliver loads an asset when
   its `cut` entry equals the worker's current values, and cuts again (and
   replaces the asset) when it differs or the asset is missing. The
-  foreground colour is estimated again each time.
+  foreground colour is estimated again each time. `recut: true` (deliver and
+  saturation of a drawing) ignores the stored alpha and the picture's own
+  alpha, cuts again, and attaches the new alpha and `cut` to the new output;
+  the source's assets stay as they were.
 - The delivered Generation refines the source and carries its layers as
   PNG assets at the delivered size: `layer-figure` (RGBA, the
   figure with the matte as alpha), `layer-outline` (RGBA, bands and drop
