@@ -3,9 +3,9 @@
 > Yuzuki Yukari belongs to her original creators and rights holders -- see
 > [Derivative work](../../README.md#derivative-work) in the README.
 
-The first of the two recipes on SilvermoonMix Anima Turbo
-(`silvermoon-turbo-v2.3.safetensors`); the other is
-[akari](../akari/anima.md), drawn in the same style and poses.
+Drawn on Anima-Gem 2.9B v3 and redrawn by SilvermoonMix Anima Turbo; the
+other recipe, [akari](../akari/anima.md), shares the style and poses and
+draws on SilvermoonMix.
 The code is the description. This page maps where things are; the reasons
 behind the values are in [`docs/findings/`](../findings/).
 
@@ -30,8 +30,9 @@ a character; `Recipe.drawing` lays the character's own looks over them.
 
 | File | Holds |
 |---|---|
-| `style.py` | quality/count tags, the green cut-out backdrop, `STYLE` (the style tags both characters share), the structural negative bans (digits, detail, coloured line, thin body, shine, gradient, eye sparkle and motion lines, score, proportion, text), render constants (model, canvas, steps, cfg, sampler) |
-| `character.py` | `Character` (character/series tags, identity and its guarded tag names, default costume, eye shape, eye quality per `EyeQuality`, nails, body, face, the style block, the artist part and the LoRAs every render loads, the character's own negative bans, persona pose name, its looks), `PoseLook` / `ExpressionLook` (a character's own blocks for one shared pose or expression) and `Wardrobe` (costume blocks, from-behind swaps, per-costume bans, hood ban, legwear blocks) |
+| `style.py` | quality/count tags, the green cut-out backdrop, `STYLE` (the style tags both characters share), the structural negative bans (digits, detail, coloured line, thin body, shine, gradient, eye sparkle and motion lines, score, proportion, text), the canvas and SilvermoonMix's sampling constants |
+| `drawing.py` | `Drawing` (model, steps, CFG, guided steps, sampler, scheduler, the model's own LoRAs): SilvermoonMix, Gem turbo, Gem full, and `GEM_FINISH`, the second pass of a Gem draft |
+| `character.py` | `Character` (character/series tags, identity and its guarded tag names, default costume, eye shape, eye quality per `EyeQuality`, nails, body, face, the style block, the artist part and the LoRAs every render loads, the `Drawing` per `quality`, the character's own negative bans, persona pose name, its looks), `PoseLook` / `ExpressionLook` (a character's own blocks for one shared pose or expression) and `Wardrobe` (costume blocks, from-behind swaps, per-costume bans, hood ban, legwear blocks) |
 | `recipe.py` | `Recipe(character, poses, expressions)` and `Recipe.drawing`, which dresses the shared poses and expressions in the character's looks: assembly, negative order, `render_spec`, identity tags, the persona pose |
 | `poses.py` | `POSES`, every shared pose (action, mood, gesture, framing, angle, default expression, negative), `POSE_LABELS` (the Japanese display name every pose must have, published as the catalog pose's `label`), and the bangs-up and bare-face words a character's look builds on |
 | `expressions.py` | `EXPRESSIONS`, every shared expression's mouth and character-neutral eyes |
@@ -93,5 +94,11 @@ refining request records when its source names none, and the recipe the
 - Canvas precedence is `pose.canvas`, then the framing's canvas, then
   `1024x1640`. A request's `framing` skips `pose.canvas`. `hires` scales that canvas to the given long side (multiple
   of 8), and `denoise` needs `hires`.
+- `quality` names one of the character's `drawings`; `turbo` is the default.
+  A `render.loras` patch replaces the style LoRAs and leaves the drawing's
+  own; a `render.model` patch drops them.
+- `finish_pass` (`anima_graph.py`) picks the second pass's model for both a
+  request's `hires` and a `redraw`: a Gem UNET becomes `GEM_FINISH` with the
+  draft's LoRAs minus the Turbo LoRA, anything else keeps its own.
 - `redraw` takes only an Anima source (a `UNETLoader` in its base graph).
   Other sources are delivered as drawn.

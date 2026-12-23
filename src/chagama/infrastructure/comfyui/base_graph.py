@@ -12,7 +12,7 @@ import math
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from .anima_graph import POSE_ADAPTER
+from .anima_graph import POSE_ADAPTER, finish_pass
 
 # Nodes a finished picture can pass through, unmodified, between decode and
 # SaveImage. Excludes a delivery's own matte/delivered branches, so they never
@@ -336,9 +336,11 @@ def hires_graph(graph: Mapping, roles: BaseRoles, pixels: int, denoise: float,
         upscale_id = alpha_encode_nodes(
             result, allocate, source_image, target_width, target_height,
             result[roles.decode_id]["inputs"]["vae"])
+    model, settings = finish_pass(
+        result, uncontrolled_model(result, sampler_inputs["model"]), settings, allocate)
     resample_id = allocate()
     result[resample_id] = {"class_type": "KSampler", "inputs": {
-        "model": uncontrolled_model(result, sampler_inputs["model"]),
+        "model": model,
         "positive": positive, "negative": negative,
         "latent_image": [upscale_id, 0], "seed": settings["seed"],
         "steps": settings["steps"], "cfg": settings["cfg"],

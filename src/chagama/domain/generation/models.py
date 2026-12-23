@@ -58,6 +58,9 @@ class RenderSpec:
     filename_prefix: str
     hires: HiresSpec | None = None
     loras: tuple[tuple[str, float], ...] = ()
+    # LoRAs the model itself needs; a `render.loras` patch leaves them, a
+    # `render.model` patch drops them.
+    model_loras: tuple[tuple[str, float], ...] = ()
     # The VAE file the graph loads; a request swaps it with `render.vae`
     # (the RGBA VAE is how a generation carries its own alpha).
     vae_name: str = "qwen_image_vae.safetensors"

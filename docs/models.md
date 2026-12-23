@@ -11,7 +11,8 @@ The code names the files; this is where to look.
 
 | Role | File | Named in |
 |---|---|---|
-| Stage 1 | `diffusion_models/silvermoon-turbo-v2.3.safetensors` (SilvermoonMix-Anima-Evolved v2.3_2.9B_Turbo) + `qwen_3_06b_base` + `qwen_image_vae` (the manifest fetches all three) | `domain/anima/style.py` `MODEL`, `GUIDED_STEPS` |
+| Yukari's drafts | `diffusion_models/anima-gem-2.9b-v3.safetensors` (Anima-Gem-2.9B v3), with `loras/Anima-Gem-2.9B-Turbo-LoRA.safetensors` (aivv73/Anima-Gem-2.9B) unless `quality` is `full` | `domain/anima/drawing.py` `GEM_TURBO`, `GEM_FULL` |
+| Akari's drafts, and the redraw of a Gem draft | `diffusion_models/silvermoon-turbo-v2.3.safetensors` (SilvermoonMix-Anima-Evolved v2.3_2.9B_Turbo) + `qwen_3_06b_base` + `qwen_image_vae` (the manifest fetches all three) | `domain/anima/drawing.py` `SILVERMOON`, `GEM_FINISH` |
 | Yukari's style, at 0.4 beside weak artist tags | `loras/yukari-style-20261221.safetensors`, trained here on her own renders ([findings/style-lora.md](findings/style-lora.md)); the manifest fetches it from `ochanuco/yukari-style` | `domain/yukari/prompt_style.py` `STYLE_LORA` |
 | Stage 1 reserve, opt-in by `render.model` patch | `diffusion_models/fnMomentAnimaTurbo_v20.safetensors` | — |
 | Pixal3D / TRELLIS.2 image-to-3D (ComfyUI core template, run by hand) | Comfy-Org Pixal3D, TRELLIS.2, MoGe and BiRefNet files | `manifests/worker-models.toml` |

@@ -24,15 +24,19 @@ the exact prompt can be inspected with `get_pose` on the MCP or
 
 ## The pipeline is two stages, and it is the user's
 
-1. **Anima draws.** A new picture starts on `yukari` -- SilvermoonMix Anima
-   Turbo (`silvermoonmixAnimaEvolved_v2329BTurbo`, 10 steps, CFG 2 for the
-   first 4 then 1.0) with her own style LoRA
+1. **Anima draws.** A new picture on `yukari` starts on Anima-Gem 2.9B v3
+   (`anima-gem-2.9b-v3.safetensors`) with her own style LoRA
    `yukari-style-20261221.safetensors` at 0.4 and the artist tags
    `(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3)`, without `flat color`:
    composition, proportion and hands obey the prompt there, and the LoRA and
-   the tags set the face and line. `akari`
-   draws with the artist tags `(@oshiki hitoshi:1.3), (@gomennasai:1.0)`,
-   `flat color` and no LoRA.
+   the tags set the face and line. The `quality` parameter picks how it is
+   sampled: `turbo` (the default: Gem's Turbo LoRA at 0.6, 12 steps, CFG 3
+   for the first 6 then 1.0, ~25 s) or `full` (no Turbo LoRA, 30 steps,
+   CFG 4.5, ~70 s). `akari` draws on SilvermoonMix Anima Turbo
+   (`silvermoon-turbo-v2.3.safetensors`, 10 steps, CFG 2 for the first 4
+   then 1.0) with the artist tags `(@oshiki hitoshi:1.3), (@gomennasai:1.0)`,
+   `flat color` and no LoRA, and has no `quality`.
+   `domain/anima/drawing.py` holds these settings.
 2. **Deliver cuts and decorates the raw pick.** `deliver` cuts a matte,
    composites the backdrop and the outline bands
    onto the Anima pick itself -- no redraw. The raw is drawn on white; the
@@ -43,7 +47,9 @@ the exact prompt can be inspected with `get_pose` on the MCP or
    option-less `deliver` request both deliver this way.
 
 A `redraw` (method `hires`) is a per-request opt-in the user names, and it
-makes a new picture that is delivered by a separate `deliver` request.
+makes a new picture that is delivered by a separate `deliver` request. A
+Gem draft of either quality is redrawn by SilvermoonMix with the draft's
+style LoRA (10 steps, CFG 1); any other draft by its own model and settings.
 
 Which model draws, which model redraws, and whether a picture is redrawn
 at all are the user's decisions. To change one: ask, then change the recipe default
@@ -80,7 +86,9 @@ time. Read what comes along before you queue it.
 
 A `render.loras` patch replaces the whole list, the character's style LoRA
 included, so a yukari request that sets it lists her `STYLE_LORA`
-(`domain/yukari/prompt_style.py`) itself. Where inherited patches load
+(`domain/yukari/prompt_style.py`) itself; the Turbo LoRA belongs to the
+model and stays. A `render.model` patch drops the Turbo LoRA but keeps the
+recipe's steps, CFG and scheduler, so set those with it. Where inherited patches load
 `anima-sketch-style-chosen.safetensors` (deleted from the worker), append a
 `render.loras` set to that style LoRA alone and remove `(sketch style:1.2), `
 from `prompt.positive.style`. On yukari, drop a parent's

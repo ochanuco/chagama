@@ -4,10 +4,12 @@ import base64
 import io
 import json
 import unittest
+from dataclasses import replace
 
 import numpy as np
 from PIL import Image
 
+from chagama.domain.anima.style import MODEL
 from chagama.domain.generation import anima_blocks
 from chagama.domain.generation.patches import apply_patches, parse_patches
 from chagama.domain.yukari.recipe import render_spec
@@ -45,7 +47,7 @@ def find(graph, class_type):
 
 class PosePatchTest(unittest.TestCase):
     def test_parses_into_the_spec(self):
-        spec = apply_patches(render_spec("coffee", 7, "p"), parse_patches([pose_patch()]))
+        spec = apply_patches(silvermoon_spec("coffee", 7, "p"), parse_patches([pose_patch()]))
         self.assertEqual(len(spec.pose.points), 133)
         self.assertEqual((spec.pose.aspect, spec.pose.strength), (0.5, 1.0))
 
@@ -68,7 +70,7 @@ def outline_patch(**value):
 
 class OutlinePatchTest(unittest.TestCase):
     def test_parses_into_the_spec(self):
-        spec = apply_patches(render_spec("coffee", 7, "p"),
+        spec = apply_patches(silvermoon_spec("coffee", 7, "p"),
                              parse_patches([outline_patch()]))
         self.assertEqual((spec.pose.control, spec.pose.picture, spec.pose.points),
                          ("silhouette", PICTURE, ()))
@@ -81,6 +83,11 @@ class OutlinePatchTest(unittest.TestCase):
 
 
 STYLE_LORA_NAME = "yukari-style-20261221.safetensors"
+
+
+def silvermoon_spec(pose, seed, prefix, **kwargs):
+    return replace(render_spec(pose, seed, prefix, **kwargs),
+                   model_path=MODEL, model_loras=())
 
 
 def style_lora(graph):
@@ -98,7 +105,7 @@ def resampler_of(graph):
 
 class OutlineGraphTest(unittest.TestCase):
     def graph(self, hires=0):
-        spec = render_spec("coffee", 7, "p", hires=hires)
+        spec = silvermoon_spec("coffee", 7, "p", hires=hires)
         return anima_graph.build_graph(apply_patches(spec, parse_patches([outline_patch()])))
 
     def test_the_sampler_draws_through_the_lllite(self):
@@ -116,7 +123,7 @@ class OutlineGraphTest(unittest.TestCase):
         self.assertEqual(inputs["end_percent"], 1.0)
 
     def test_end_stops_the_lllite_partway(self):
-        spec = apply_patches(render_spec("coffee", 7, "p"),
+        spec = apply_patches(silvermoon_spec("coffee", 7, "p"),
                              parse_patches([outline_patch(end=0.5)]))
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph[find(graph, "AnimaLLLiteApply")]["inputs"]["end_percent"], 0.5)
@@ -130,7 +137,7 @@ class OutlineGraphTest(unittest.TestCase):
 
 class DepthGraphTest(unittest.TestCase):
     def graph(self, hires=0):
-        spec = render_spec("coffee", 7, "p", hires=hires)
+        spec = silvermoon_spec("coffee", 7, "p", hires=hires)
         patch = outline_patch(control="depth", end=0.8)
         return anima_graph.build_graph(apply_patches(spec, parse_patches([patch])))
 
@@ -179,7 +186,7 @@ class DepthGraphTest(unittest.TestCase):
 
 class FreeHeadTest(unittest.TestCase):
     def graph(self, **value):
-        spec = render_spec("coffee", 7, "p")
+        spec = silvermoon_spec("coffee", 7, "p")
         patch = outline_patch(control="depth", **value)
         return anima_graph.build_graph(apply_patches(spec, parse_patches([patch])))
 
@@ -293,7 +300,7 @@ class OutlineCanvasTest(unittest.TestCase):
 
     def test_a_depth_blur_reaches_the_canvas_and_is_bounded(self):
         patch = outline_patch(control="depth", blur=0.015)
-        graph = anima_graph.build_graph(apply_patches(render_spec("coffee", 7, "p"),
+        graph = anima_graph.build_graph(apply_patches(silvermoon_spec("coffee", 7, "p"),
                                                       parse_patches([patch])))
         outline_id = find(graph, "YukariPoseOutline")
         self.assertEqual(graph[outline_id]["inputs"]["blur"], 0.015)
@@ -309,7 +316,7 @@ class OutlineCanvasTest(unittest.TestCase):
 
 class PoseGraphTest(unittest.TestCase):
     def graph(self, hires=0):
-        spec = render_spec("coffee", 7, "p", hires=hires)
+        spec = silvermoon_spec("coffee", 7, "p", hires=hires)
         return anima_graph.build_graph(apply_patches(spec, parse_patches([pose_patch()])))
 
     def test_the_sampler_draws_through_the_adapter(self):
@@ -339,7 +346,7 @@ class PoseGraphTest(unittest.TestCase):
                          [style_lora(result), 0])
 
     def test_no_pose_or_strength_zero_adds_nothing(self):
-        unposed = render_spec("coffee", 7, "p")
+        unposed = silvermoon_spec("coffee", 7, "p")
         for spec in (unposed, apply_patches(unposed, parse_patches([pose_patch(strength=0)]))):
             with self.subTest(pose=spec.pose):
                 self.assertEqual(anima_graph.build_graph(spec),

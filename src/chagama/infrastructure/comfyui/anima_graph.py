@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable, Mapping
 
+from ...domain.anima.drawing import GEM_FINISH, GEM_MODEL, GEM_TURBO
 from ...domain.generation.models import PoseControl, RenderSpec
 
 CLIP_NAME = "qwen_3_06b_base.safetensors"
@@ -11,6 +13,34 @@ CLIP_NAME = "qwen_3_06b_base.safetensors"
 POSE_ADAPTER = "anima_pose_preview2.safetensors"
 OUTLINE_ADAPTER = "anima-lllite-any-test-like-v2.safetensors"
 DEPTH_ADAPTER = "anima-vace-depth.safetensors"
+
+
+def finish_pass(graph: dict, model_ref: list, settings: Mapping,
+                allocate: Callable[[], str]) -> tuple[list, dict]:
+    """The model and sampler settings a second pass over `model_ref` runs on.
+    A Gem draft is finished by `GEM_FINISH`, wearing the draft's own LoRAs
+    but Gem's; any other model finishes its own draft."""
+    loras, ref = [], model_ref
+    while graph[ref[0]].get("class_type") == "LoraLoaderModelOnly":
+        loras.append(graph[ref[0]]["inputs"])
+        ref = loras[-1]["model"]
+    if graph[ref[0]].get("inputs", {}).get("unet_name") != GEM_MODEL:
+        return model_ref, dict(settings)
+    model_id = allocate()
+    graph[model_id] = {"class_type": "UNETLoader", "inputs": {
+        **graph[ref[0]]["inputs"], "unet_name": GEM_FINISH.model}}
+    finish_ref = [model_id, 0]
+    gem_loras = {name for name, _ in GEM_TURBO.model_loras}
+    for inputs in reversed(loras):
+        if inputs["lora_name"] in gem_loras:
+            continue
+        lora_id = allocate()
+        graph[lora_id] = {"class_type": "LoraLoaderModelOnly", "inputs": {
+            **inputs, "model": finish_ref}}
+        finish_ref = [lora_id, 0]
+    return finish_ref, {
+        **settings, "steps": GEM_FINISH.steps, "cfg": GEM_FINISH.cfg,
+        "sampler_name": GEM_FINISH.sampler, "scheduler": GEM_FINISH.scheduler}
 
 
 def _pose_nodes(graph: dict, model_ref: list, pose: PoseControl, width: int,
@@ -101,7 +131,8 @@ def build_graph(spec: RenderSpec) -> dict[str, dict]:
             "images": ["8", 0], "filename_prefix": spec.filename_prefix}},
     }
     loader_id = 10
-    loras = [(name, weight) for name, weight in spec.loras if weight]
+    loras = [(name, weight) for name, weight in (*spec.loras, *spec.model_loras)
+             if weight]
     if loras:
         model_ref = ["1", 0]
         for lora_name, weight in loras:
@@ -145,8 +176,12 @@ def build_graph(spec: RenderSpec) -> dict[str, dict]:
             "start_at_step": spec.guided_steps, "end_at_step": 10000,
             "return_with_leftover_noise": "disable"}}
     if spec.hires is not None:
-        model_ref = free_model
         upscale_id, sampler_id = str(loader_id), str(loader_id + 1)
+        next_id = iter(range(loader_id + 2, loader_id + 100))
+        model_ref, settings = finish_pass(graph, free_model, {
+            "steps": spec.steps, "cfg": spec.cfg,
+            "sampler_name": spec.sampler_name, "scheduler": spec.scheduler,
+        }, lambda: str(next(next_id)))
         graph[upscale_id] = {"class_type": "LatentUpscale", "inputs": {
             "samples": ["3", 0], "upscale_method": "bicubic",
             "width": spec.hires.width, "height": spec.hires.height,
@@ -154,8 +189,6 @@ def build_graph(spec: RenderSpec) -> dict[str, dict]:
         graph[sampler_id] = {"class_type": "KSampler", "inputs": {
             "model": model_ref, "positive": ["6", 0], "negative": ["7", 0],
             "latent_image": [upscale_id, 0], "seed": spec.seed,
-            "steps": spec.steps, "cfg": spec.cfg,
-            "sampler_name": spec.sampler_name, "scheduler": spec.scheduler,
-            "denoise": spec.hires.denoise}}
+            **settings, "denoise": spec.hires.denoise}}
         graph["8"]["inputs"]["samples"] = [sampler_id, 0]
     return graph

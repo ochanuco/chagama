@@ -55,6 +55,7 @@ def _request(recipe: str, parameters: dict) -> dict:
 # One legal dummy value per KNOWN_PARAMETERS key, used to probe whether
 # validate_request accepts or rejects it for a given recipe.
 _DUMMY_VALUES = {
+    "quality": "full",
     "hires": 1024, "denoise": 0.5, "costume": "default",
     "arm": "a", "expression": "doya",
     "legwear": "sheer-gloss", "legwear_state": "removing",
@@ -119,6 +120,17 @@ class BuildCatalogTest(unittest.TestCase):
         catalog = build_catalog(GIT)
         by_name = {recipe["name"]: recipe for recipe in catalog["recipes"]}
         self.assertIn("expressions", by_name["yukari"])
+
+    def test_only_yukari_offers_a_choice_of_quality(self):
+        by_name = {recipe["name"]: recipe for recipe in build_catalog(GIT)["recipes"]}
+        self.assertEqual(by_name["yukari"]["qualities"], ["turbo", "full"])
+        self.assertEqual(by_name["akari"]["qualities"], ["turbo"])
+        self.assertIn("quality", by_name["akari"]["parameters"]["rejected"])
+
+    def test_an_unknown_quality_is_refused_before_it_renders(self):
+        for bad in ("best", ["full"], None):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                validate_request(_request("yukari", {"pose": "bust", "quality": bad}))
 
     def test_recipe_parameters_agree_with_validate_request(self):
         catalog = build_catalog(GIT)

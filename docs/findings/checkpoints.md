@@ -6,7 +6,14 @@ Anima recipe itself in [`docs/yukari/anima.md`](../yukari/anima.md). Tags and
 
 ## Holds
 
-- Stage 1 is SilvermoonMix-Anima-Evolved 2.9B Turbo: 10 steps, euler, CFG 2
+- Yukari drafts on Anima-Gem 2.9B v3 and SilvermoonMix redraws: Gem's own
+  redraw leaves the line less hand-drawn, whatever its CFG. A draft and its
+  redraw take ~60 s together with the Turbo LoRA and ~105 s without. `[Anima]`
+- Gem's Turbo LoRA at 0.6, 12 steps, CFG 3 for the first 6 comes near enough
+  to Gem without it. At 1.0, 6 steps and CFG 1 the negative is off, the
+  tights change texture and the drawing gets coarse. `[Anima]`
+- Reference pose control (skeleton, silhouette or lineart, depth) runs on Gem. `[Anima]`
+- SilvermoonMix-Anima-Evolved 2.9B Turbo draws akari: 10 steps, euler, CFG 2
   for the first 4 steps and CFG 1 after (~35 s a picture). CFG 1 switches
   the negative off; CFG 2 on all 10 steps draws nearly the same picture. `[Anima]`
 - On SilvermoonMix the hair gloss comes from `masterpiece, best quality,
@@ -94,6 +101,9 @@ control re-rendered in the same ComfyUI process:
   Stacked synonyms for one idea draw a multi-panel sheet. `[Anima]`
 - Anima Turbo v1.2b as stage 1 (same settings as v1.2): on `anyo` it draws
   far below SilvermoonMix, with or without the artist tags. `[Anima]`
+- Redrawing on Gem at a higher CFG for a stronger line: the best CFG differs
+  by pose, and on anyo 7.5 already blows out the tights' highlights. `CFGNorm`
+  and `APG` hold the highlights but do not reach SilvermoonMix's line. `[Anima]`
 - Detail Daemon: numbers rise, the picture does not improve. `[IL]` (a1 §Detail Daemon)
 - SilvermoonMix gloss through words: flat color 1.6 or at the head, cel /
   minimal / two-tone shading, no highlights / matte hair, a stronger shiny-hair

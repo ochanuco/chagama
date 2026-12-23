@@ -43,7 +43,9 @@ class RecipeEntry:
 
 RECIPES: Mapping[str, RecipeEntry] = {
     "yukari": RecipeEntry(YUKARI, POSE_LABELS, DIALS),
-    "akari": RecipeEntry(AKARI, POSE_LABELS, DIALS, outlines=AKARI_OUTLINES,
+    "akari": RecipeEntry(AKARI, POSE_LABELS, DIALS,
+                         rejected_parameters=frozenset({"quality"}),
+                         outlines=AKARI_OUTLINES,
                          backdrop_palette=AKARI_BACKDROP_PALETTE,
                          frame_line=AKARI_FRAME_LINE, frame_rim=AKARI_FRAME_RIM),
 }

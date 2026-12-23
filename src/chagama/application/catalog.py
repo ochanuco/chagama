@@ -138,6 +138,7 @@ def _recipe(recipe_name: str, entry: RecipeEntry) -> dict:
         "name": recipe_name,
         "model": model,
         "parameters": _parameters(recipe_name),
+        "qualities": list(recipe.character.drawings),
         "costumes": sorted(recipe.character.wardrobe.costumes),
         "legwear": list(LEGWEARS),
         "legwear_state": list(LEGWEAR_STATES),

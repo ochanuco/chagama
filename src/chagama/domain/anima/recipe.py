@@ -12,16 +12,17 @@ from .angles import angle_text, shows_back
 from .character import Character, ExpressionLook, PoseLook
 from .components import (PART_GROUPS, Component, Framing, Priority, Section,
                          assemble)
+from .drawing import DEFAULT_QUALITY
 from .expression import BLANK, Expression
 from .framing import FRAMING, LEG_BAN, LEG_TAG_NAMES
 from .legwear import (OFF_LEGWEAR_BAN, REMOVING_LEGWEAR_BAN, SHEER_BAN,
                       SHEER_GLOSS_BAN, LegwearState)
 from .pose import Pose
-from .style import (BACKGROUND, CFG, COLORED_LINE_BAN, COUNT_TAG,
+from .style import (BACKGROUND, COLORED_LINE_BAN, COUNT_TAG,
                     DETAIL_BAN, DIGIT_BAN, GARMENT_GLOSS_TAGS, GRADIENT_BAN,
-                    GUIDED_STEPS, HEIGHT, HIRES_DENOISE, MODEL, NEGATIVE_TAIL,
-                    PROPORTION_BAN, QUALITY_TAG, SAMPLER, SCHEDULER, SCORE_BAN,
-                    SHINE_BAN, STEPS, TEXT_BAN, THIN_BODY_BAN, WIDTH)
+                    HEIGHT, HIRES_DENOISE, NEGATIVE_TAIL,
+                    PROPORTION_BAN, QUALITY_TAG, SCORE_BAN,
+                    SHINE_BAN, TEXT_BAN, THIN_BODY_BAN, WIDTH)
 
 FRAMING_TAG_NAMES = frozenset(
     tag for spec in FRAMING.values() for tag in prompt_tags(spec.text))
@@ -256,9 +257,15 @@ class Recipe:
                     legwear: str | None = None,
                     legwear_state: str | None = None,
                     angle: str | list[str] | None = None,
-                    framing: str | None = None) -> RenderSpec:
+                    framing: str | None = None,
+                    quality: str = DEFAULT_QUALITY) -> RenderSpec:
         if not hires and denoise is not None:
             raise ValueError("denoise needs hires")
+        drawings = self.character.drawings
+        if quality not in drawings:
+            raise ValueError(
+                f"unknown quality {quality!r}, must be one of {sorted(drawings)}")
+        drawing = drawings[quality]
         p = self.pose(pose)
         pose_canvas = p.canvas if framing is None else None
         resolved = _framing(p, framing)
@@ -286,11 +293,12 @@ class Recipe:
                 negative=base_negative,
             )
         return RenderSpec(
-            model_path=MODEL,
+            model_path=drawing.model,
             prompts=PromptPair("".join(text for _, text in parts), base_negative),
             positive_parts=parts,
             part_groups=PART_GROUPS,
-            width=width, height=height, seed=seed, steps=STEPS, cfg=CFG,
-            sampler_name=SAMPLER, scheduler=SCHEDULER, denoise=1.0,
+            width=width, height=height, seed=seed,
+            steps=drawing.steps, cfg=drawing.cfg,
+            sampler_name=drawing.sampler, scheduler=drawing.scheduler, denoise=1.0,
             filename_prefix=prefix, hires=hires_spec, loras=self.character.loras + p.loras,
-            guided_steps=GUIDED_STEPS)
+            model_loras=drawing.model_loras, guided_steps=drawing.guided_steps)

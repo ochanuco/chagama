@@ -6,6 +6,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from .drawing import Drawing
 from .expression import EyeQuality
 from .legwear import OFF_LEGWEAR, REMOVING_LEGWEAR, LegwearState
 
@@ -117,6 +118,8 @@ class Character:
     # The artist part, and the LoRAs every render loads before a pose's own.
     artist: str
     loras: tuple[tuple[str, float], ...]
+    # By the request's `quality`; `DEFAULT_QUALITY` is always one of them.
+    drawings: Mapping[str, Drawing]
     wardrobe: Wardrobe
     # Negative tags in the order `Recipe.negative` places them: `line_ban`
     # after the style's line ban, `eye_ban` and `palette_ban` after its tail,
