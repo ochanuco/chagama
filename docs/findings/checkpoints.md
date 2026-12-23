@@ -12,7 +12,6 @@ Anima recipe itself in [`docs/yukari/anima.md`](../yukari/anima.md). Tags and
 - Gem's Turbo LoRA at 0.6, 12 steps, CFG 3 for the first 6 comes near enough
   to Gem without it. At 1.0, 6 steps and CFG 1 the negative is off, the
   tights change texture and the drawing gets coarse. `[Anima]`
-- Reference pose control (skeleton, silhouette or lineart, depth) runs on Gem. `[Anima]`
 - SilvermoonMix-Anima-Evolved 2.9B Turbo draws akari: 10 steps, euler, CFG 2
   for the first 4 steps and CFG 1 after (~35 s a picture). CFG 1 switches
   the negative off; CFG 2 on all 10 steps draws nearly the same picture. `[Anima]`
