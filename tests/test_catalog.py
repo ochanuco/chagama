@@ -123,7 +123,12 @@ class BuildCatalogTest(unittest.TestCase):
 
     def test_only_yukari_offers_a_choice_of_quality(self):
         by_name = {recipe["name"]: recipe for recipe in build_catalog(GIT)["recipes"]}
-        self.assertEqual(by_name["yukari"]["qualities"], ["turbo", "full"])
+        self.assertEqual(by_name["yukari"]["qualities"], ["turbo", "full", "silvermoon"])
+        self.assertEqual(list(by_name["yukari"]["quality_labels"]),
+                         by_name["yukari"]["qualities"])
+        self.assertEqual(by_name["akari"]["quality_labels"], {})
+        self.assertEqual(by_name["yukari"]["model_loras"],
+                         ["Anima-Gem-2.9B-Turbo-LoRA.safetensors"])
         self.assertEqual(by_name["akari"]["qualities"], ["turbo"])
         self.assertIn("quality", by_name["akari"]["parameters"]["rejected"])
 

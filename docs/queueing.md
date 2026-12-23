@@ -266,8 +266,8 @@ outlines. `photo` is the older one-step stage-and-blur.
 
 ### Generate requests
 
-- `generation.parameters` is a closed set. `quality` (yukari only) is `turbo`
-  or `full`; the catalog lists them as `qualities`. Annotations go in
+- `generation.parameters` is a closed set. `quality` (yukari only) is `turbo`,
+  `full` or `silvermoon`; the catalog lists them as `qualities`. Annotations go in
   `semantic.attributes`, and diffs go in `generation.patches`.
   `semantic.summary` is required.
 - Patches apply in order after the recipe compiles, and each needs a

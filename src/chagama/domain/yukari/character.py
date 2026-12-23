@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from ..anima.character import Character
-from ..anima.drawing import DEFAULT_QUALITY, GEM_FULL, GEM_TURBO
+from ..anima.drawing import DEFAULT_QUALITY, GEM_FULL, GEM_TURBO, SILVERMOON
 from ..anima.expression import EyeQuality
 from ..anima.style import STYLE
 from .costumes import WARDROBE
@@ -27,7 +27,8 @@ YUKARI = Character(
     style=STYLE,
     artist=ARTIST_TAG,
     loras=(STYLE_LORA,),
-    drawings={DEFAULT_QUALITY: GEM_TURBO, "full": GEM_FULL},
+    drawings={DEFAULT_QUALITY: GEM_TURBO, "full": GEM_FULL,
+              "silvermoon": SILVERMOON},
     wardrobe=WARDROBE,
     line_ban=LINE_BAN,
     eye_ban=EYE_BAN,

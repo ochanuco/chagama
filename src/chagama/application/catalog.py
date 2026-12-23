@@ -22,6 +22,7 @@ from ..domain.generation.patches import (
 )
 from ..domain.anima.angles import ANGLE_LABELS, ANGLES
 from ..domain.anima.components import PART_GROUPS, Framing
+from ..domain.anima.drawing import MODEL_LORAS, QUALITY_LABELS
 from ..domain.anima.framing import FRAMING, FRAMING_LABELS
 from ..domain.anima.legwear import LEGWEAR_STATES, LEGWEARS
 from ..domain.anima.style import HEIGHT, WIDTH
@@ -139,6 +140,9 @@ def _recipe(recipe_name: str, entry: RecipeEntry) -> dict:
         "model": model,
         "parameters": _parameters(recipe_name),
         "qualities": list(recipe.character.drawings),
+        "quality_labels": {} if "quality" in entry.rejected_parameters else {
+            name: QUALITY_LABELS[name] for name in recipe.character.drawings},
+        "model_loras": list(MODEL_LORAS),
         "costumes": sorted(recipe.character.wardrobe.costumes),
         "legwear": list(LEGWEARS),
         "legwear_state": list(LEGWEAR_STATES),

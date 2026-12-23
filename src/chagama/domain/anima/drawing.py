@@ -33,3 +33,10 @@ GEM_FULL = Drawing(GEM_MODEL, 30, 4.5, 0, "euler", "sgm_uniform")
 GEM_FINISH = Drawing(MODEL, STEPS, 1.0, 0, SAMPLER, SCHEDULER)
 
 DEFAULT_QUALITY = "turbo"
+
+# The name a `quality` is offered under on chimera.
+QUALITY_LABELS = {"turbo": "Gem Turbo", "full": "Gem NonTurbo",
+                  "silvermoon": "SilvermoonMix"}
+
+# A `render.loras` patch naming one of these ties the request to its model.
+MODEL_LORAS = tuple(name for name, _ in GEM_TURBO.model_loras)
