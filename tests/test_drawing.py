@@ -73,6 +73,14 @@ class FinishTest(unittest.TestCase):
         self.assertEqual(sampler["model"], draft["3"]["inputs"]["model"])
         self.assertEqual((sampler["steps"], sampler["cfg"]), (10, 2.0))
 
+    def test_silvermoon_draws_and_redraws_yukari_on_its_own_settings(self):
+        draft = anima_graph.build_graph(render_spec("gao", 7, "p", quality="silvermoon"))
+        self.assertEqual(chain(draft, draft["3"]["inputs"]["model"]), (MODEL, [STYLE]))
+        sampler = second_pass(redrawn(draft))
+        self.assertEqual(chain(draft, sampler["model"]), (MODEL, [STYLE]))
+        self.assertEqual((sampler["steps"], sampler["cfg"], sampler["scheduler"]),
+                         (10, 2.0, "normal"))
+
     def test_the_quality_parameter_reaches_the_spec(self):
         spec = request_graph(
             {"recipe": "yukari", "parameters": {"pose": "bust", "quality": "full"}},

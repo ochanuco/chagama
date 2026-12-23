@@ -30,8 +30,8 @@ the exact prompt can be inspected with `get_pose` on the MCP or
    `(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3)`, without `flat color`:
    composition, proportion and hands obey the prompt there, and the LoRA and
    the tags set the face and line. The `quality` parameter picks how it is
-   sampled: `turbo` (the default, with Gem's Turbo LoRA) or `full` (without
-   it, about three times slower). `akari` draws on SilvermoonMix Anima Turbo
+   sampled: `turbo` (the default, with Gem's Turbo LoRA) `full` (without
+   it, about three times slower) or `silvermoon` (SilvermoonMix, as akari). `akari` draws on SilvermoonMix Anima Turbo
    (`silvermoon-turbo-v2.3.safetensors`) with the artist tags `(@oshiki hitoshi:1.3), (@gomennasai:1.0)`,
    `flat color` and no LoRA, and has no `quality`.
    `domain/anima/drawing.py` holds the steps, CFG and LoRA strengths.
