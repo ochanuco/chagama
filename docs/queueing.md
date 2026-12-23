@@ -68,8 +68,7 @@ outlines. `photo` is the older one-step stage-and-blur.
   `method`, `base_generation` and the resolved options; `seed` is the sampler seed.
 - `hires` takes `hires` (the long side in px of the area a 1024x1640 canvas
   has) and `denoise` (0 < d <= 1, default 0.45). It re-samples the stored
-  graph of the Anima generate output (an Anima-Gem draft on SilvermoonMix at
-  CFG 1, any other on its own model and settings), so a `repair`, `masked_redraw` or
+  graph of the Anima generate output, so a `repair`, `masked_redraw` or
   `redraw` output and a stitched base are refused.
 - A source is refused when it is a delivered picture (the same set deliver refuses)
   or a LayerDiffuse picture. The graph is read from the original generate
