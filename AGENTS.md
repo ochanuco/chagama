@@ -30,13 +30,11 @@ the exact prompt can be inspected with `get_pose` on the MCP or
    `(@oshiki hitoshi:0.7), (@yoshikawa hideaki:0.3)`, without `flat color`:
    composition, proportion and hands obey the prompt there, and the LoRA and
    the tags set the face and line. The `quality` parameter picks how it is
-   sampled: `turbo` (the default: Gem's Turbo LoRA at 0.6, 12 steps, CFG 3
-   for the first 6 then 1.0, ~25 s) or `full` (no Turbo LoRA, 30 steps,
-   CFG 4.5, ~70 s). `akari` draws on SilvermoonMix Anima Turbo
-   (`silvermoon-turbo-v2.3.safetensors`, 10 steps, CFG 2 for the first 4
-   then 1.0) with the artist tags `(@oshiki hitoshi:1.3), (@gomennasai:1.0)`,
+   sampled: `turbo` (the default, with Gem's Turbo LoRA) or `full` (without
+   it, about three times slower). `akari` draws on SilvermoonMix Anima Turbo
+   (`silvermoon-turbo-v2.3.safetensors`) with the artist tags `(@oshiki hitoshi:1.3), (@gomennasai:1.0)`,
    `flat color` and no LoRA, and has no `quality`.
-   `domain/anima/drawing.py` holds these settings.
+   `domain/anima/drawing.py` holds the steps, CFG and LoRA strengths.
 2. **Deliver cuts and decorates the raw pick.** `deliver` cuts a matte,
    composites the backdrop and the outline bands
    onto the Anima pick itself -- no redraw. The raw is drawn on white; the
@@ -49,7 +47,7 @@ the exact prompt can be inspected with `get_pose` on the MCP or
 A `redraw` (method `hires`) is a per-request opt-in the user names, and it
 makes a new picture that is delivered by a separate `deliver` request. A
 Gem draft of either quality is redrawn by SilvermoonMix with the draft's
-style LoRA (10 steps, CFG 1); any other draft by its own model and settings.
+style LoRA; any other draft by its own model and settings.
 
 Which model draws, which model redraws, and whether a picture is redrawn
 at all are the user's decisions. To change one: ask, then change the recipe default

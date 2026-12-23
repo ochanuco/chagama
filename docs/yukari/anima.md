@@ -95,10 +95,7 @@ refining request records when its source names none, and the recipe the
   `1024x1640`. A request's `framing` skips `pose.canvas`. `hires` scales that canvas to the given long side (multiple
   of 8), and `denoise` needs `hires`.
 - `quality` names one of the character's `drawings`; `turbo` is the default.
-  A `render.loras` patch replaces the style LoRAs and leaves the drawing's
-  own; a `render.model` patch drops them.
-- `finish_pass` (`anima_graph.py`) picks the second pass's model for both a
-  request's `hires` and a `redraw`: a Gem UNET becomes `GEM_FINISH` with the
-  draft's LoRAs minus the Turbo LoRA, anything else keeps its own.
+- A request's `hires` and a `redraw` share `finish_pass` (`anima_graph.py`)
+  for the second pass's model.
 - `redraw` takes only an Anima source (a `UNETLoader` in its base graph).
   Other sources are delivered as drawn.
