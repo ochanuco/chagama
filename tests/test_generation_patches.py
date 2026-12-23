@@ -410,23 +410,29 @@ class ApplyPatchesTest(unittest.TestCase):
         self.assertEqual(
             anima_graph.build_graph(patched), anima_graph.build_graph(spec))
 
-    def test_render_loras_patch_encodes_a_lora_loader_model_only_chain(self):
+    def test_render_loras_patch_keeps_the_model_loras_behind_it(self):
         spec = anima_render_spec("coffee", 7, "prefix")
         patches = parse_patches([_patch(
             target="render.loras", op="set",
             value=[["anima-sketch-style-chosen.safetensors", 0.8]],
             reason="r")])
-        patched = apply_patches(spec, patches)
-        graph = anima_graph.build_graph(patched)
-        loader_ids = [node_id for node_id, node in graph.items()
-                     if node.get("class_type") == "LoraLoaderModelOnly"]
-        self.assertEqual(len(loader_ids), 1)
+        graph = anima_graph.build_graph(apply_patches(spec, patches))
+        turbo = graph[graph["3"]["inputs"]["model"][0]]
         self.assertEqual(
-            graph[loader_ids[0]]["inputs"],
+            (turbo["inputs"]["lora_name"], turbo["inputs"]["strength_model"]),
+            spec.model_loras[0])
+        self.assertEqual(
+            graph[turbo["inputs"]["model"][0]]["inputs"],
             {"model": ["1", 0],
              "lora_name": "anima-sketch-style-chosen.safetensors",
              "strength_model": 0.8})
-        self.assertEqual(graph["3"]["inputs"]["model"], [loader_ids[0], 0])
+
+    def test_render_model_patch_drops_the_model_loras(self):
+        spec = anima_render_spec("coffee", 7, "prefix")
+        patched = apply_patches(spec, parse_patches([_patch(
+            target="render.model", op="set", value="other.safetensors", reason="r")]))
+        self.assertEqual(patched.model_loras, ())
+        self.assertEqual(patched.loras, spec.loras)
 
 
 class PartTargetPatchTest(unittest.TestCase):

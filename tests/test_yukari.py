@@ -719,9 +719,25 @@ class PoseTableTest(unittest.TestCase):
 class RenderSpecTest(unittest.TestCase):
     def test_render_spec_fields(self):
         spec = render_spec("coffee", 42, "p")
-        self.assertEqual(spec.model_path, st.MODEL)
+        self.assertEqual(spec.model_path, "anima-gem-2.9b-v3.safetensors")
         self.assertEqual((spec.width, spec.height), (1024, 1640))
-        self.assertEqual(spec.steps, 10)
+        self.assertEqual((spec.steps, spec.cfg, spec.guided_steps), (12, 3.0, 6))
+        self.assertEqual((spec.sampler_name, spec.scheduler), ("euler", "simple"))
+        self.assertEqual(spec.model_loras,
+                         (("Anima-Gem-2.9B-Turbo-LoRA.safetensors", 0.6),))
+
+    def test_quality_full_draws_without_the_turbo_lora(self):
+        spec = render_spec("coffee", 42, "p", quality="full")
+        self.assertEqual(spec.model_path, "anima-gem-2.9b-v3.safetensors")
+        self.assertEqual((spec.steps, spec.cfg, spec.guided_steps), (30, 4.5, 0))
+        self.assertEqual((spec.sampler_name, spec.scheduler), ("euler", "sgm_uniform"))
+        self.assertEqual(spec.model_loras, ())
+        self.assertEqual(spec.loras, (ps.STYLE_LORA,))
+        self.assertEqual(spec.prompts, render_spec("coffee", 42, "p").prompts)
+
+    def test_an_unknown_quality_is_rejected(self):
+        with self.assertRaises(ValueError):
+            render_spec("coffee", 42, "p", quality="best")
 
     def test_pose_canvas_overrides_the_default(self):
         wide = replace(POSES["stand"], canvas=(2048, 1280))
@@ -729,11 +745,8 @@ class RenderSpecTest(unittest.TestCase):
             spec = render_spec("_wide", 7, "p")
         self.assertEqual((spec.width, spec.height), (2048, 1280))
 
-    def test_render_spec_default_canvas(self):
+    def test_render_spec_default_has_no_hires(self):
         spec = render_spec("stand", 42, "p")
-        self.assertEqual(spec.cfg, 2.0)
-        self.assertEqual(spec.sampler_name, "euler")
-        self.assertEqual(spec.scheduler, "normal")
         self.assertIsNone(spec.hires)
 
     def test_hires_computes_a_proportional_second_pass(self):
@@ -891,13 +904,18 @@ class LegwearStateTest(unittest.TestCase):
         self.assertEqual(spec.prompts.positive, positive("stand"))
 
 
+def silvermoon_spec(pose, seed, prefix, **kwargs):
+    return replace(render_spec(pose, seed, prefix, **kwargs),
+                   model_path=st.MODEL, model_loras=())
+
+
 def plain_spec(pose, seed, prefix, **kwargs):
-    return replace(render_spec(pose, seed, prefix, **kwargs), loras=())
+    return replace(silvermoon_spec(pose, seed, prefix, **kwargs), loras=())
 
 
 class GraphTest(unittest.TestCase):
     def test_default_graph_loads_the_style_lora_before_the_sampler(self):
-        spec = replace(render_spec("coffee", 42, "p"), guided_steps=None)
+        spec = replace(silvermoon_spec("coffee", 42, "p"), guided_steps=None)
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph["10"]["class_type"], "LoraLoaderModelOnly")
         self.assertEqual(graph["10"]["inputs"], {
@@ -931,7 +949,7 @@ class GraphTest(unittest.TestCase):
         self.assertEqual(graph["9"]["inputs"]["filename_prefix"], "p")
 
     def test_vae_name_comes_from_the_spec(self):
-        spec = render_spec("coffee", 42, "p")
+        spec = silvermoon_spec("coffee", 42, "p")
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph["4"]["inputs"]["vae_name"],
                          "qwen_image_vae.safetensors")
@@ -948,7 +966,7 @@ class GraphTest(unittest.TestCase):
                          {node["class_type"] for node in graph.values()})
 
     def test_loras_chains_lora_loader_model_only_from_the_unet_loader(self):
-        spec = replace(render_spec("coffee", 42, "p"),
+        spec = replace(silvermoon_spec("coffee", 42, "p"),
                        loras=(("anima-sketch-style-chosen.safetensors", 0.8),))
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph["10"]["class_type"], "LoraLoaderModelOnly")
@@ -966,7 +984,7 @@ class GraphTest(unittest.TestCase):
                          anima_graph.build_graph(zeroed))
 
     def test_zero_strength_lora_drops_out_of_the_chain(self):
-        spec = replace(render_spec("coffee", 42, "p"), loras=(
+        spec = replace(silvermoon_spec("coffee", 42, "p"), loras=(
             ("anima-sketch-style-chosen.safetensors", 0),
             ("anima-handdrawn-feel-chosen.safetensors", 0.6)), guided_steps=None)
         graph = anima_graph.build_graph(spec)
@@ -976,7 +994,7 @@ class GraphTest(unittest.TestCase):
         self.assertNotIn("11", graph)
 
     def test_two_loras_chain_in_order(self):
-        spec = replace(render_spec("coffee", 42, "p"), loras=(
+        spec = replace(silvermoon_spec("coffee", 42, "p"), loras=(
             ("anima-sketch-style-chosen.safetensors", 0.8),
             ("anima-handdrawn-feel-chosen.safetensors", 0.6)))
         graph = anima_graph.build_graph(spec)
@@ -1005,7 +1023,7 @@ class GraphTest(unittest.TestCase):
         self.assertEqual(graph["9"]["inputs"]["images"], ["8", 0])
 
     def test_hires_with_a_lora_pose_does_not_collide_ids(self):
-        spec = replace(render_spec("bust", 7, "p", hires=2048),
+        spec = replace(silvermoon_spec("bust", 7, "p", hires=2048),
                        loras=(("anima-sketch-style-chosen.safetensors", 0.8),),
                        guided_steps=None)
         graph = anima_graph.build_graph(spec)
@@ -1019,17 +1037,9 @@ class GraphTest(unittest.TestCase):
         self.assertEqual(graph["8"]["inputs"]["samples"], ["12", 0])
 
 class GuidedStepsTest(unittest.TestCase):
-    """`render_spec`'s default now draws on SilvermoonMix with `guided_steps`
-    set, sampling the leading steps at CFG and the rest at CFG 1.0."""
+    """`guided_steps` samples the leading steps at CFG and the rest at CFG 1.0."""
 
-    def test_default_spec_is_silvermoon_with_guided_steps(self):
-        spec = render_spec("coffee", 42, "p")
-        self.assertEqual(spec.model_path, st.MODEL)
-        self.assertEqual(spec.model_path,
-                         "silvermoon-turbo-v2.3.safetensors")
-        self.assertEqual(spec.guided_steps, 4)
-
-    def test_default_spec_builds_a_two_stage_graph(self):
+    def test_guided_steps_build_a_two_stage_graph(self):
         spec = plain_spec("coffee", 42, "p")
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph["10"]["class_type"], "KSamplerAdvanced")
@@ -1055,19 +1065,19 @@ class GuidedStepsTest(unittest.TestCase):
         self.assertEqual(graph["8"]["inputs"]["samples"], ["3", 0])
 
     def test_guided_steps_none_matches_todays_plain_graph(self):
-        spec = render_spec("coffee", 42, "p")
+        spec = silvermoon_spec("coffee", 42, "p")
         guided = anima_graph.build_graph(spec)
         plain = anima_graph.build_graph(replace(spec, guided_steps=None))
         self.assertEqual(plain["3"]["class_type"], "KSampler")
         self.assertNotEqual(guided, plain)
 
     def test_guided_steps_zero_is_byte_identical_to_none(self):
-        spec = replace(render_spec("coffee", 42, "p"), guided_steps=None)
+        spec = replace(silvermoon_spec("coffee", 42, "p"), guided_steps=None)
         self.assertEqual(anima_graph.build_graph(spec),
                          anima_graph.build_graph(replace(spec, guided_steps=0)))
 
     def test_guided_steps_at_or_above_total_steps_is_byte_identical_to_none(self):
-        spec = replace(render_spec("coffee", 42, "p"), guided_steps=None)
+        spec = replace(silvermoon_spec("coffee", 42, "p"), guided_steps=None)
         for guided_steps in (spec.steps, spec.steps + 4):
             with self.subTest(guided_steps=guided_steps):
                 self.assertEqual(
@@ -1075,7 +1085,7 @@ class GuidedStepsTest(unittest.TestCase):
                     anima_graph.build_graph(replace(spec, guided_steps=guided_steps)))
 
     def test_guided_steps_with_lora_does_not_collide_ids(self):
-        spec = replace(render_spec("coffee", 42, "p"), loras=(
+        spec = replace(silvermoon_spec("coffee", 42, "p"), loras=(
             ("anima-sketch-style-chosen.safetensors", 0.8),))
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph["10"]["class_type"], "LoraLoaderModelOnly")
@@ -1098,7 +1108,7 @@ class GuidedStepsTest(unittest.TestCase):
         self.assertEqual(graph["8"]["inputs"]["samples"], ["12", 0])
 
     def test_guided_steps_with_lora_and_hires_does_not_collide_ids(self):
-        spec = replace(render_spec("bust", 7, "p", hires=2048),
+        spec = replace(silvermoon_spec("bust", 7, "p", hires=2048),
                        loras=(("anima-sketch-style-chosen.safetensors", 0.8),))
         graph = anima_graph.build_graph(spec)
         self.assertEqual(graph["10"]["class_type"], "LoraLoaderModelOnly")
@@ -1116,7 +1126,7 @@ class GuidedStepsTest(unittest.TestCase):
         from chagama.domain.generation.patches import (
             apply_patches, parse_patches,
         )
-        spec = render_spec("coffee", 42, "p")
+        spec = silvermoon_spec("coffee", 42, "p")
         patches = parse_patches([
             {"target": "render.guided_steps", "op": "set", "value": 0,
              "reason": "disable"}])
@@ -1257,11 +1267,11 @@ class AngleFramingOverrideTest(unittest.TestCase):
             "(full body:1.45), (wide shot:1.3), "))
 
     def test_framing_takes_its_own_canvas_over_the_pose_canvas(self):
-        self.assertEqual((render_spec("gao", 7, "p").width,
-                          render_spec("gao", 7, "p").height), (1024, 1280))
-        spec = render_spec("gao", 7, "p", framing="full")
+        self.assertEqual((silvermoon_spec("gao", 7, "p").width,
+                          silvermoon_spec("gao", 7, "p").height), (1024, 1280))
+        spec = silvermoon_spec("gao", 7, "p", framing="full")
         self.assertEqual((spec.width, spec.height), (st.WIDTH, st.HEIGHT))
-        spec = render_spec("stand", 7, "p", framing="bust")
+        spec = silvermoon_spec("stand", 7, "p", framing="bust")
         self.assertEqual((spec.width, spec.height), (1280, 2048))
 
     def test_framing_drops_the_pose_negative_shot_bans(self):
@@ -1271,7 +1281,7 @@ class AngleFramingOverrideTest(unittest.TestCase):
         self.assertEqual(
             overridden,
             default.replace("(cowboy shot:1.2), (upper body:1.2), ", ""))
-        self.assertEqual(render_spec("stand", 7, "p", framing="cowboy")
+        self.assertEqual(silvermoon_spec("stand", 7, "p", framing="cowboy")
                          .prompts.negative, overridden)
 
     def test_framing_equal_to_the_pose_keeps_the_negative(self):
@@ -1299,7 +1309,7 @@ if __name__ == "__main__":
 
 class LeverDefaultsTest(unittest.TestCase):
     def test_requested_close_framing_is_square_and_drops_the_legs(self):
-        spec = render_spec("stand", 1, "x", framing="close")
+        spec = silvermoon_spec("stand", 1, "x", framing="close")
         self.assertEqual((spec.width, spec.height), (1152, 1152))
         parts = dict(spec.positive_parts)
         self.assertEqual(parts["legwear"], "")
@@ -1337,7 +1347,7 @@ class LeverDefaultsTest(unittest.TestCase):
                 self.assertEqual(parts["nails"], "(natural nails:1.2), ")
                 self.assertNotIn("eyelashes", parts["face"])
                 self.assertIn(ps.HAIR_ORNAMENT_BAN,
-                              render_spec(pose, 1, "x").prompts.negative)
+                              silvermoon_spec(pose, 1, "x").prompts.negative)
         self.assertIn("(bangs pinned back:1.2), ",
                       dict(positive_parts("nomakeup-bangs-up"))["identity"])
 

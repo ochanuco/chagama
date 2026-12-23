@@ -346,7 +346,7 @@ def _apply_one(spec: RenderSpec, patch: Patch) -> RenderSpec:
     if patch.target == "render.height":
         return replace(spec, height=patch.value)
     if patch.target == "render.model":
-        return replace(spec, model_path=patch.value)
+        return replace(spec, model_path=patch.value, model_loras=())
     if patch.target == "render.sampler":
         return replace(spec, sampler_name=patch.value)
     if patch.target == "render.scheduler":

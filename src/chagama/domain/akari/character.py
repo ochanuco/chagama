@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from ..anima.character import Character
+from ..anima.drawing import DEFAULT_QUALITY, SILVERMOON
 from ..anima.expression import EyeQuality
 from .costumes import WARDROBE
 from .looks import POSE_LOOKS
@@ -25,6 +26,7 @@ AKARI = Character(
     style=STYLE,
     artist=ARTIST_TAG,
     loras=(),
+    drawings={DEFAULT_QUALITY: SILVERMOON},
     wardrobe=WARDROBE,
     line_ban="",
     eye_ban=EYE_BAN,

@@ -63,7 +63,8 @@ ConflictFinder = Callable[[str, str], list[tuple[str, str, str]]]
 
 KNOWN_PARAMETERS = frozenset(
     {"pose", "costume", "hires", "denoise",
-     "arm", "expression", "legwear", "legwear_state", "angle", "framing"})
+     "arm", "expression", "legwear", "legwear_state", "angle", "framing",
+     "quality"})
 
 # Read by validate_request and by the published catalog.
 RECIPE_REJECTED_PARAMETERS: dict[str, frozenset[str]] = {
@@ -154,6 +155,12 @@ def validate_request(req: object) -> None:
         raise SystemExit(
             f"generation.parameters {rejected} not supported for "
             f"{generation['recipe']}")
+    elif "quality" in parameters:
+        qualities = RECIPES[generation["recipe"]].recipe.character.drawings
+        if parameters["quality"] not in tuple(qualities):
+            raise SystemExit(
+                f"generation.parameters.quality must be one of "
+                f"{sorted(qualities)}, got {parameters['quality']!r}")
     if generation.get("patches") is not None:
         if generation.get("graph"):
             raise SystemExit(
@@ -242,7 +249,7 @@ def request_graph(generation: dict, seed: int, prefix: str,
     params = generation.get("parameters", {})
     kwargs = {key: params[key] for key in
              ("hires", "denoise", "costume", "expression", "legwear",
-              "legwear_state", "angle", "framing")
+              "legwear_state", "angle", "framing", "quality")
              if key in params}
     spec = spec_builder(params["pose"], seed, prefix, **kwargs)
     if generation.get("prompt") or generation.get("negative_prompt"):
@@ -668,7 +675,8 @@ def generate(request_path: Path, services: GenerateServices, *,
                     {"seed": seed, **{key: value for key, value in params.items()
                                       if key in ("arm", "pose", "costume",
                                                  "legwear", "legwear_state",
-                                                 "angle", "framing")}})
+                                                 "angle", "framing",
+                                                 "quality")}})
                 if generation.get("patches"):
                     semantic["attributes"]["patches"] = generation["patches"]
                 if identity_removed:
