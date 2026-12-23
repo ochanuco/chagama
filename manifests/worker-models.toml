@@ -145,7 +145,7 @@ sha256 = "fb928eb1b2faf35f787780471adf9e15b56e699bc77b4339c1bcc06d53bb63cc"
 
 # Turbo LoRA for Anima-Gem-2.9B v3: strength 1.0, 4-8 steps, CFG 1, euler + simple.
 [[model]]
-dest = "loras/anima-gem-2.9b-turbo.safetensors"
+dest = "loras/Anima-Gem-2.9B-Turbo-LoRA.safetensors"
 repo = "aivv73/Anima-Gem-2.9B"
 file = "Anima-Gem-2.9B-Turbo-LoRA.safetensors"
 revision = "7c9168dc94e6934c6f6f4bb3e5bbd090770056ca"
