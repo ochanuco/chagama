@@ -3,9 +3,9 @@
 transformers==5.27.1
 timm==1.0.32
 safetensors==0.8.0
-pyyaml==6.0.4
+pyyaml==6.0.5
 rtmlib==0.0.16
 onnxruntime==1.32.0
 opencv-python==5.1.0.95
 opencv-contrib-python==5.1.0.95
-tqdm==4.70.1
+tqdm==4.70.2
