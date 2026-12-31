@@ -9,7 +9,9 @@ from __future__ import annotations
 import base64
 import io
 import re
+import tomllib
 import unittest
+from pathlib import Path
 
 from PIL import Image
 
@@ -20,6 +22,8 @@ from chagama.application.request_options import (
     deliver_arguments,
     redraw_arguments,
 )
+from chagama.domain.anima.drawing import MODEL_LORAS
+from chagama.domain.anima.loras import PATCH_LORAS
 from chagama.domain.generation.fingerprint import prompt_fingerprint
 from chagama.domain.recipes import RECIPES
 from chagama.domain.generation.patches import (
@@ -31,7 +35,10 @@ from chagama.domain.generation.patches import (
     parse_patches,
 )
 from chagama.domain.yukari.delivery_style import BACKDROP_LABELS
+from chagama.infrastructure.comfyui.anima_graph import POSE_ADAPTER
 from chagama.infrastructure.imaging.backdrops import PATTERNS as BACKDROP_PATTERNS
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
 
 GIT = {"commit": "abc123", "branch": "dev/catalog-publish", "dirty": False}
 
@@ -178,8 +185,7 @@ class BuildCatalogTest(unittest.TestCase):
             **dict.fromkeys(patches["pose"], "pose"),
         }
         self.assertEqual(published, TARGET_KINDS)
-        self.assertEqual(patches["loras"],
-                         {target: {"op": "set"} for target in LORAS_TARGETS})
+        self.assertEqual(set(patches["loras"]), set(LORAS_TARGETS))
         part_target = patches["text"]["part_target"].replace("<part>", "costume")
         for target in [*published, part_target]:
             with self.subTest(target=target):
@@ -187,6 +193,34 @@ class BuildCatalogTest(unittest.TestCase):
                     parse_patches([{"target": target, "op": "no-such-op",
                                     "reason": "r"}])
                 self.assertNotIn("unknown target", str(caught.exception))
+
+    def test_published_loras_are_values_parse_patches_accepts(self):
+        for target, spec in build_catalog(GIT)["patches"]["loras"].items():
+            strengths = spec["strength"].values()
+            values = [spec["example"], *filter(None, spec["defaults"].values()),
+                      *([[lora["name"], strength]] for lora in spec["available"]
+                        for strength in strengths)]
+            for value in values:
+                with self.subTest(target=target, value=value):
+                    parse_patches([{"target": target, "op": spec["op"],
+                                    "value": value, "reason": "r"}])
+
+    def test_published_loras_cover_each_recipe_default(self):
+        spec = build_catalog(GIT)["patches"]["loras"]["render.loras"]
+        self.assertEqual(set(spec["defaults"]), set(RECIPES))
+        names = {lora["name"] for lora in spec["available"]}
+        for recipe, loras in spec["defaults"].items():
+            with self.subTest(recipe=recipe):
+                self.assertLessEqual({name for name, _ in loras}, names)
+
+    def test_published_loras_are_the_ones_the_manifest_installs(self):
+        manifest = tomllib.loads(
+            (REPO_ROOT / "manifests" / "worker-models.toml").read_text("utf-8"))
+        installed = {model["dest"].removeprefix("loras/")
+                     for model in manifest["model"]
+                     if model["dest"].startswith("loras/")}
+        self.assertEqual(set(PATCH_LORAS),
+                         installed - set(MODEL_LORAS) - {POSE_ADAPTER})
 
     def test_patches_block_text_ops_are_the_keys_each_op_requires(self):
         ops = build_catalog(GIT)["patches"]["text"]["ops"]

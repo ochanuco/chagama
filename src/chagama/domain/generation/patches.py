@@ -18,6 +18,7 @@ NUMBER_TARGETS = ("render.cfg", "render.steps", "render.width",
 STRING_TARGETS = ("render.model", "render.sampler", "render.scheduler",
                   "render.vae")
 LORAS_TARGETS = ("render.loras",)
+LORA_STRENGTH_RANGE = (0, 2)
 POSE_TARGETS = ("render.pose",)
 POSE_POINTS = 133
 POSE_PICTURES = ("silhouette", "lineart", "depth")
@@ -141,8 +142,10 @@ def _parse_loras_patch(patch: dict, target: str) -> Patch:
                   f".safetensors, got {name!r}")
         if isinstance(strength, bool) or not isinstance(strength, (int, float)):
             _fail(target, f"lora strength must be a number, got {strength!r}")
-        if not (0 <= strength <= 2):
-            _fail(target, f"lora strength must be between 0 and 2, got {strength!r}")
+        low, high = LORA_STRENGTH_RANGE
+        if not (low <= strength <= high):
+            _fail(target, f"lora strength must be between {low} and {high}, "
+                          f"got {strength!r}")
         parsed.append((name, float(strength)))
     return Patch(target, op, tuple(parsed), None, reason)
 

@@ -69,7 +69,9 @@ of `value` / `old` that op takes: each listed key must be a non-empty string,
 and the unlisted one is rejected. Every patch needs a non-empty `reason`.
 `number`, `string` and `loras` targets take `op: "set"`; the value itself is
 checked only here (`number[target].constraints` describes the range for
-people).
+people). `loras[target]` also carries the value's shape, each recipe's
+default list and the LoRAs a patch can name (`domain/anima/loras.py`); a
+`loras/` file added to `manifests/worker-models.toml` gets a line there.
 
 ## Application
 
