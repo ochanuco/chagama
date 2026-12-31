@@ -9,7 +9,7 @@ from chagama.infrastructure.comfyui.deliver_graph import cut_graph, deliver_grap
 
 from test_deliver_application import GRAPH_KWARGS
 
-MATTE = delivery_style.MATTE_MODEL
+MATTE = delivery_style.MATTE_MODELS["birefnet"]
 
 
 def classes(graph: dict) -> set:

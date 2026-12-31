@@ -29,6 +29,7 @@ from ..domain.yukari.delivery_style import (
     LENS_SHAPE,
     LENS_STRENGTH,
     LIGHT_FROM_DEFAULT,
+    MATTE_MODELS,
     LIGHT_SCENES,
     LIGHTING_STRENGTH,
     MAGENTA_STRENGTH,
@@ -57,7 +58,7 @@ from .redraw import HIRES_DENOISE
 
 _KNOWN_DELIVER_OPTIONS = frozenset({
     "keep_scene", "transparent", "backdrop", "stroke_light", "outlines",
-    "outline_style", "light",
+    "outline_style", "matte", "light",
     "see_through", "saturation", "magenta",
 })
 # The see-through gain's range; 1 is the cut as solved.
@@ -81,7 +82,7 @@ _KNOWN_FRAME_KEYS = frozenset({"box", "sides", "line", "rim", "paper", "canvas",
                                "strokes"})
 
 _KNOWN_LIGHTING_OPTIONS = frozenset({"direction", "strength", "scene"})
-_KNOWN_SATURATION_OPTIONS = frozenset({"strength"})
+_KNOWN_SATURATION_OPTIONS = frozenset({"strength", "matte"})
 _KNOWN_TRAIL_OPTIONS = frozenset({
     "template", "points", "front", "path", "rule", "width", "color", "head",
     "head_at_end", "in_frame", "seed"})
@@ -281,7 +282,7 @@ def redraw_arguments(options: Mapping) -> dict:
     """Validate a redraw request's `options` and map it to redraw() kwargs.
 
     `method` selects which options are accepted, and every method takes
-    `cut` (false when absent); unknown keys or a wrong type raise ValueError
+    `cut` (false when absent) and, with `cut`, `matte`; unknown keys or a wrong type raise ValueError
     naming the offending key.
     """
     if not isinstance(options, Mapping):
@@ -291,13 +292,16 @@ def redraw_arguments(options: Mapping) -> dict:
     if method not in _KNOWN_REDRAW_OPTIONS:
         raise ValueError(
             f"method must be one of {sorted(_KNOWN_REDRAW_OPTIONS)}, got {method!r}")
-    unknown = sorted(set(options) - _KNOWN_REDRAW_OPTIONS[method] - {"method", "cut"})
+    unknown = sorted(set(options) - _KNOWN_REDRAW_OPTIONS[method] - {"method", "cut", "matte"})
     if unknown:
         raise ValueError(
             f"redraw {method} が受け付けない option です: {', '.join(unknown)}")
     cut = options.get("cut", False)
     if not isinstance(cut, bool):
         raise ValueError(f"cut must be true or false, got {cut!r}")
+    matte = _matte_argument(options)
+    if matte and not cut:
+        raise ValueError("matte は cut: true の redraw にだけ使えます")
 
     hires = options.get("hires")
     if not (isinstance(hires, int) and not isinstance(hires, bool)):
@@ -306,7 +310,7 @@ def redraw_arguments(options: Mapping) -> dict:
         raise ValueError(f"hires must be at least 1, got {hires!r}")
     denoise = (_denoise_argument(options["denoise"]) if "denoise" in options
                else HIRES_DENOISE)
-    return {"method": method, "hires": hires, "denoise": denoise, "cut": cut}
+    return {"method": method, "hires": hires, "denoise": denoise, "cut": cut, **matte}
 
 
 def deliver_arguments(options: Mapping) -> dict:
@@ -404,7 +408,18 @@ def deliver_arguments(options: Mapping) -> dict:
         **({"magenta": 0.0 if keep_scene else magenta}
            if magenta is not None else {}),
         **({"see_through": float(see_through)} if see_through != 1.0 else {}),
+        **_matte_argument(options),
     }
+
+
+def _matte_argument(options: Mapping) -> dict:
+    matte = options.get("matte")
+    if matte is None:
+        return {}
+    if matte not in MATTE_MODELS:
+        valid = ", ".join(repr(key) for key in MATTE_MODELS)
+        raise ValueError(f"matte must be null or one of {valid}, got {matte!r}")
+    return {"matte": matte}
 
 
 def dof_arguments(options: Mapping) -> dict:
@@ -719,13 +734,14 @@ def trail_arguments(options: Mapping, *, recipe: str | None = None) -> dict:
 
 def saturation_arguments(options: Mapping) -> dict:
     """Validate a saturation request's `options` and map it to saturation()
-    kwargs: `strength` (absent for full compression)."""
+    kwargs: `strength` (absent for full compression) and `matte`."""
     if not isinstance(options, Mapping):
         raise ValueError(
             f"saturation options must be an object, got {type(options).__name__}")
     unknown = sorted(set(options) - _KNOWN_SATURATION_OPTIONS)
     if unknown:
         raise ValueError(f"saturation が受け付けない option です: {', '.join(unknown)}")
-    return {"strength": _ranged(options, "strength", SATURATION_STRENGTH)}
+    return {"strength": _ranged(options, "strength", SATURATION_STRENGTH),
+            **_matte_argument(options)}
 
 

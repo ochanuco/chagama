@@ -110,6 +110,19 @@ class DeliverArgumentsTest(unittest.TestCase):
         self.assertEqual(deliver_arguments(
             {"outlines": rows, "outline_style": "extruded"})["outline_style"], "extruded")
 
+    def test_matte_names_a_model_wherever_a_picture_is_cut(self):
+        redraw = {"method": "hires", "hires": 2048}
+        for read, options in ((deliver_arguments, {}), (saturation_arguments, {}),
+                              (redraw_arguments, {**redraw, "cut": True})):
+            with self.subTest(read=read.__name__):
+                self.assertNotIn("matte", read(options))
+                self.assertNotIn("matte", read({**options, "matte": None}))
+                self.assertEqual(read({**options, "matte": "rmbg3"})["matte"], "rmbg3")
+                with self.assertRaisesRegex(ValueError, "matte.*'birefnet'"):
+                    read({**options, "matte": "sam"})
+        with self.assertRaisesRegex(ValueError, "cut"):
+            redraw_arguments({**redraw, "matte": "rmbg3"})
+
     def test_a_bad_outline_style_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "outline_style.*'extruded'"):
             deliver_arguments({"outline_style": "puffy"})

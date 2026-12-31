@@ -68,6 +68,22 @@ class YukariMatteTrim:
             matting.trimmed_png(bridge.mask_to_png(matte), size)),)
 
 
+class YukariMatteFit:
+    CATEGORY = "yukari"
+    RETURN_TYPES = ("MASK",)
+    RETURN_NAMES = ("matte",)
+    FUNCTION = "run"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"matte": ("IMAGE",), "image": ("IMAGE",)}}
+
+    def run(self, matte, image):
+        size = delivery.image_size(bridge.image_to_png(image))
+        return (bridge.png_to_mask(
+            matting.fitted_png(bridge.image_to_png(matte), size)),)
+
+
 class YukariMatting:
     CATEGORY = "yukari"
     RETURN_TYPES = ("MASK",)
@@ -668,6 +684,7 @@ NODE_CLASS_MAPPINGS = {
     "YukariSaturation": YukariSaturation,
     "YukariMatteMargin": YukariMatteMargin,
     "YukariMatteTrim": YukariMatteTrim,
+    "YukariMatteFit": YukariMatteFit,
     "YukariMatting": YukariMatting,
     "YukariForeground": YukariForeground,
     "YukariSeeThrough": YukariSeeThrough,
@@ -692,6 +709,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "YukariSaturation": "Yukari Saturation",
     "YukariMatteMargin": "Yukari Matte Margin",
     "YukariMatteTrim": "Yukari Matte Trim",
+    "YukariMatteFit": "Yukari Matte Fit",
     "YukariMatting": "Yukari Matting",
     "YukariForeground": "Yukari Foreground",
     "YukariSeeThrough": "Yukari See Through",

@@ -101,7 +101,8 @@ def _request_parameters(generation_id: str, *,
                         outlines: list[dict], light: Light | None,
                         see_through: float = 1.0, saturation: float = 0.0,
                         magenta: float = 0.0,
-                        outline_style: str | None = None) -> dict:
+                        outline_style: str | None = None,
+                        matte: str = delivery_style.MATTE_DEFAULT) -> dict:
     return {
         "kind": "deliver",
         "base_generation": generation_id,
@@ -116,6 +117,7 @@ def _request_parameters(generation_id: str, *,
         **({"see_through": see_through} if see_through != 1.0 else {}),
         **({"saturation": saturation} if saturation > 0.0 else {}),
         **({"magenta": magenta} if magenta > 0.0 else {}),
+        "matte": matte,
     }
 
 
@@ -156,6 +158,16 @@ def _drawing_under(generation_id: str, services: DeliverServices,
     return generation_id, context, None
 
 
+def _matte_of(*contexts: dict) -> str:
+    """The `matte` a deliver uses when the request leaves it out: the one
+    recorded by the saturation or cut redraw it continues, else the default."""
+    for context in contexts:
+        matte = (context["request"].get("parameters") or {}).get("matte")
+        if matte in delivery_style.MATTE_MODELS:
+            return matte
+    return delivery_style.MATTE_DEFAULT
+
+
 def deliver(generation_id: str, services: DeliverServices, *,
             keep_scene: bool = False,
             transparent: bool = False,
@@ -165,25 +177,27 @@ def deliver(generation_id: str, services: DeliverServices, *,
             light: Light | None = None, see_through: float = 1.0,
             saturation: float = delivery_style.DELIVER_DEFAULTS["saturation"],
             magenta: float | None = None,
-            outline_style: str | None = None,
+            outline_style: str | None = None, matte: str | None = None,
             key_prefix: str | None = None, request_id: str | None = None,
             context: dict | None = None) -> dict:
     """Cut the picture out, compress its figure's saturation and draw the
     outlines around it. A saturation of a drawing is delivered from that
     drawing at the saturation's strength, whatever `saturation` says.
-    `magenta` None takes the drawn costume's default (`default_magenta`)."""
+    `magenta` None takes the drawn costume's default (`default_magenta`), and
+    `matte` None the matte the source was last cut with (`_matte_of`)."""
     return _deliver(generation_id, services, keep_scene=keep_scene,
                     transparent=transparent, backdrop=backdrop,
                     stroke_light=stroke_light, outlines=outlines, light=light,
                     see_through=see_through, saturation=saturation,
                     magenta=magenta,
-                    outline_style=outline_style,
+                    outline_style=outline_style, matte=matte,
                     key_prefix=key_prefix, request_id=request_id,
                     context=context, as_saturation=False)
 
 
 def saturate_drawing(generation_id: str, services: DeliverServices, *,
-                     strength: float, key_prefix: str | None = None,
+                     strength: float, matte: str | None = None,
+                     key_prefix: str | None = None,
                      request_id: str | None = None,
                      context: dict | None = None) -> dict:
     """The saturation step before the outlines: cut the drawing out with no
@@ -192,7 +206,7 @@ def saturate_drawing(generation_id: str, services: DeliverServices, *,
     return _deliver(generation_id, services, keep_scene=False, transparent=True,
                     backdrop=None, stroke_light=None, outlines=[], light=None,
                     see_through=1.0, saturation=strength, magenta=None,
-                    outline_style=None,
+                    outline_style=None, matte=matte,
                     key_prefix=key_prefix, request_id=request_id,
                     context=context, as_saturation=True)
 
@@ -203,7 +217,8 @@ def _deliver(generation_id: str, services: DeliverServices, *,
              light: Light | None, see_through: float, saturation: float,
              magenta: float | None,
              outline_style: str | None, key_prefix: str | None, request_id: str | None,
-             context: dict | None, as_saturation: bool) -> dict:
+             context: dict | None, as_saturation: bool,
+             matte: str | None = None) -> dict:
     state_path = operation_state_path(
         services.output_root, "saturation" if as_saturation else "deliver", key_prefix)
     if state_path:
@@ -240,8 +255,10 @@ def _deliver(generation_id: str, services: DeliverServices, *,
         saturation = 0.0
         magenta = 0.0
 
+    matte = matte or _matte_of(context, drawing)
+
     prefix = f"dlv-{generation_id}"
-    current = current_cut()
+    current = current_cut(matte)
     stored, roles = stored_cut(services, drawing_id)
     alpha_bytes = reusable(services, drawing_id, ALPHA_ROLE, stored, roles, current)
 
@@ -256,7 +273,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
             carried_image = services.comfyui.upload_image(
                 f"{prefix}-carried-{token}.png", carried)
     graph = services.deliver_graph(
-        source_image, delivery_style.MATTE_MODEL, prefix,
+        source_image, delivery_style.MATTE_MODELS[matte], prefix,
         alpha_image=alpha_image,
         carried_image=carried_image,
         keep_scene=keep_scene,
@@ -307,7 +324,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
     git = services.git_metadata()
     if as_saturation:
         parameters = {"kind": "saturation", "base_generation": generation_id,
-                      "strength": saturation,
+                      "strength": saturation, "matte": matte,
                       **({"magenta": magenta} if magenta > 0.0 else {})}
         raw_instruction, instruction = (f"{generation_id} の彩度を調整",
                                         "この絵の人物を切り抜いて彩度を調整する")
@@ -318,7 +335,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
             backdrop=backdrop, stroke_light=stroke_light,
             outlines=outlines, light=light, see_through=see_through,
             saturation=saturation, magenta=magenta,
-            outline_style=outline_style)
+            outline_style=outline_style, matte=matte)
         raw_instruction, instruction = f"{generation_id} を納品", "この絵の納品"
     request = open_request(
         management, request_id=request_id,
@@ -357,7 +374,7 @@ def _deliver(generation_id: str, services: DeliverServices, *,
         f"**chimera** {rendered['canonical_url']}", delivered_name, delivered)
     services.emit(f"request {request.get('short_id') or request['id']} done")
     result = {"generation_ids": [rendered["id"]], "saturation": saturation,
-              "magenta": magenta, "outlines": outlines}
+              "magenta": magenta, "outlines": outlines, "matte": matte}
     if state_path:
         state.update({"status": "completed", "result": result})
         services.state.save(state_path, state)

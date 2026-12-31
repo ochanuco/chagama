@@ -6,7 +6,11 @@ import json
 from collections.abc import Callable
 
 from ..domain.yukari import delivery_style
-from ..infrastructure.comfyui.refinement_graph import DEPTH_CKPT, DEPTH_MAX_PIXELS
+from ..infrastructure.comfyui.refinement_graph import (
+    DEPTH_CKPT,
+    DEPTH_MAX_PIXELS,
+    RMBG3,
+)
 from .ingest import asset_key, attach_asset
 
 CUT_ROLE = "cut"
@@ -15,12 +19,14 @@ DEPTH_ROLE = "depth"
 CUTOUT_ROLE = "cutout"
 
 
-def current_cut() -> dict:
-    """How this checkout makes the alpha and depth cut assets."""
+def current_cut(matte: str = delivery_style.MATTE_DEFAULT) -> dict:
+    """How this checkout makes the alpha and depth cut assets, with the
+    alpha cut by `matte` (a key of `delivery_style.MATTE_MODELS`)."""
     return {
         "alpha": {
-            "matte_model": delivery_style.MATTE_MODEL,
-            "matte_margin_pct": delivery_style.MATTE_MARGIN_PCT,
+            "matte_model": delivery_style.MATTE_MODELS[matte],
+            **({"matte_settings": dict(RMBG3)} if matte == "rmbg3" else
+               {"matte_margin_pct": delivery_style.MATTE_MARGIN_PCT}),
             "matting_model": delivery_style.MATTING_MODEL,
             "matting_revision": delivery_style.MATTING_REVISION,
             "trimap_px": delivery_style.MATTING_TRIMAP_PX,

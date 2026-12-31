@@ -161,7 +161,7 @@ def _prepare_hires(source: _Source, prefix: str, services: RedrawServices, *,
 
 def _cut_output(services: RedrawServices, rendered_id: str, picture: tuple[str, bytes], *,
                 prefix: str, key_prefix: str | None, state: dict, state_path,
-                carried: bytes | None = None) -> None:
+                matte: str, carried: bytes | None = None) -> None:
     """Cut the redrawn `picture` as a deliver of it would and attach the
     alpha, depth and their `cut` description to `rendered_id`, so a deliver
     of it reuses them, with an RGBA `cutout` to show it by. The cut's alpha
@@ -178,7 +178,7 @@ def _cut_output(services: RedrawServices, rendered_id: str, picture: tuple[str, 
             carried_image = services.comfyui.upload_image(
                 f"{prefix}-alpha-in-{uuid.uuid4().hex[:8]}.png", carried)
         prompt_id = services.comfyui.submit(
-            services.cut_graph(image, delivery_style.MATTE_MODEL, prefix,
+            services.cut_graph(image, delivery_style.MATTE_MODELS[matte], prefix,
                                 services.image_size(picture[1]),
                                 carried_image=carried_image))
         if state_path:
@@ -193,7 +193,7 @@ def _cut_output(services: RedrawServices, rendered_id: str, picture: tuple[str, 
                for role, found in outputs.items()}
     output_key = None if key_prefix is None else f"{key_prefix}:output"
     attach_cut(services.management, services.emit, rendered_id, key_prefix=output_key,
-               fetched=fetched, stored={}, roles=set(), current=current_cut(),
+               fetched=fetched, stored={}, roles=set(), current=current_cut(matte),
                cut_roles=[ALPHA_ROLE, DEPTH_ROLE])
     name = f"{prefix}-cutout.png"
     attach_asset(services.management, rendered_id, role=CUTOUT_ROLE, name=name,
@@ -204,10 +204,11 @@ def _cut_output(services: RedrawServices, rendered_id: str, picture: tuple[str, 
 
 def redraw(generation_id: str, services: RedrawServices, *, method: str,
            denoise: float | None = None, hires: int | None = None,
-           cut: bool = False, key_prefix: str | None = None,
+           cut: bool = False, matte: str = delivery_style.MATTE_DEFAULT,
+           key_prefix: str | None = None,
            request_id: str | None = None, context: dict | None = None) -> dict:
     """Redraw `generation_id` by `method` and record the result; with `cut`,
-    also cut the result as a deliver would (see `_cut_output`)."""
+    also cut the result as a deliver by `matte` would (see `_cut_output`)."""
     state_path = operation_state_path(services.output_root, "redraw", key_prefix)
     if state_path:
         state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -253,7 +254,7 @@ def redraw(generation_id: str, services: RedrawServices, *, method: str,
             "recipe": source.context["request"].get("recipe") or DEFAULT_RECIPE,
             "parameters": {"kind": "redraw", "method": method,
                            "base_generation": generation_id,
-                           **prepared.parameters, **({"cut": True} if cut else {})},
+                           **prepared.parameters, **({"cut": True, "matte": matte} if cut else {})},
             "git_commit": git["commit"], "git_dirty": git["dirty"],
             "references": [{"source_generation_id": generation_id,
                             "purpose": "rebuild", "aspect": "composition",
@@ -270,7 +271,7 @@ def redraw(generation_id: str, services: RedrawServices, *, method: str,
     if cut:
         _cut_output(services, rendered["id"], (name, data), prefix=f"{prefix}-out",
                     key_prefix=key_prefix, state=state, state_path=state_path,
-                    carried=own_alpha(data))
+                    matte=matte, carried=own_alpha(data))
     services.notifier.send(
         f"**redraw {method}** `{generation_id}`\n"
         f"**file** `{name}`\n"

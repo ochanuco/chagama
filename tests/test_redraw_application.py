@@ -287,6 +287,16 @@ class CutTest(unittest.TestCase):
                             key_prefix="request:r1", **kwargs)
         return svc, management, result
 
+    def test_the_cut_is_made_and_recorded_with_the_matte_asked_for(self):
+        svc, management, _ = self.run_cut(method="hires", hires=2048, denoise=0.5,
+                                          matte="rmbg3")
+        self.assertIn("TextEncodeFibo2", classes(svc.comfyui.submitted[1]))
+        self.assertEqual(json.loads(management.asset_uploads()[2][3][3]),
+                         current_cut("rmbg3"))
+        resolution = next(call for call in management.calls
+                          if call[1].endswith("/requests"))
+        self.assertEqual(resolution[2]["parameters"]["matte"], "rmbg3")
+
     def test_the_redrawn_picture_is_cut_and_its_cut_attached_to_it(self):
         svc, management, result = self.run_cut(method="hires", hires=2048, denoise=0.5)
         self.assertEqual(len(svc.comfyui.submitted), 2)
