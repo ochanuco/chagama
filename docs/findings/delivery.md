@@ -19,10 +19,10 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   `outlines` wins; the catalog publishes each recipe's default under
   `deliver.outlines.default`. `[Anima]`
 - Every backdrop pattern serves every recipe, painted (deliver and stage) in
-  the source recipe's `RecipeEntry.backdrop_palette`: yukari `#d9c6ee` /
-  pink `#f4c9dc` / deep toward `#885b80`, akari `#f7d3b5` / same pink / deep
-  toward `#c27138`. Thumbnails per recipe: `deliver.backdrops`. A framed stage's
-  line / rim default to the recipe's `frame_line` / `frame_rim` (catalog `stage.frame`): yukari `#4a3152` / `#2e2236`, akari `#56321a` / `#33200f`. `[Anima]`
+  the source recipe's `RecipeEntry.backdrop_palette`: lavender and pink for
+  yukari, peach and pink for akari. The hand-drawn ones, except `wash`, also
+  come on a cream ground as `<name>-cream`.
+  A framed stage's line / rim default to the recipe's (`stage.frame`). `[Anima]`
 - Saturation comes before the bands, so a band is exactly the colour it is
   given. The figure matches what a `saturation` request (strength 1) on a
   delivery makes of it, to the level (z0fus0's figure re-delivered against
@@ -38,8 +38,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   parallel to it, pushed 1.0 of it away from the light. Lines in the rim's
   own ink mark the far edge against the shadow, the walls from the white's
   corners turning 30 degrees or more (`#715172` for yukari), and the white's
-  far edge (`#513754`); another rim colour scales both per channel (akari
-  `#d57900` / `#995200`). The shadow runs three rim widths away from the
+  far edge (`#513754`); another rim colour scales both per channel.
+  The shadow runs three rim widths away from the
   light, from 0.4 to none, in the purple the backdrops deepen toward, so
   it keeps the backdrop's hue; another rim colour scales it like the
   lines. Stage casts no second one. A

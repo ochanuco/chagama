@@ -6,10 +6,12 @@ import unittest
 import numpy as np
 from PIL import Image
 
-from chagama.domain.yukari import delivery_style
+from chagama.domain.yukari import backdrop_style, delivery_style
 from chagama.infrastructure.imaging.backdrops import (
     PATTERNS,
     is_backdrop,
+    paper,
+    previews,
     render,
     stripes,
     thumbnail,
@@ -19,6 +21,8 @@ from chagama.infrastructure.imaging.delivery import parse_color
 PALETTE = delivery_style.BACKDROP_PALETTE
 
 PATTERN_NAMES = (
+    "split", "crayon", "graph", "scribble", "dabs", "wash",
+    "split-cream", "crayon-cream", "graph-cream", "scribble-cream", "dabs-cream",
     "stripes", "waveform", "ears", "phases", "hatching", "torn",
     "stickers", "ornament", "dots", "gingham", "moons", "halftone",
     "sunburst", "chevron", "checker",
@@ -101,7 +105,8 @@ class EveryPatternTest(unittest.TestCase):
 
 class PaletteTest(unittest.TestCase):
     def test_every_pattern_paints_in_the_palette_it_is_given(self):
-        other = PALETTE._replace(base="#f7d3b5", deep_stroke="#c27138")
+        other = PALETTE._replace(base="#f7d3b5", deep_stroke="#c27138",
+                                 cream_base="#f2bf98")
         for name in PATTERN_NAMES:
             with self.subTest(name=name):
                 self.assertFalse(np.array_equal(PATTERNS[name](48, 32, PALETTE),
@@ -127,13 +132,44 @@ class PaletteTest(unittest.TestCase):
 
 class BackdropLabelsTest(unittest.TestCase):
     def test_every_pattern_has_a_label(self):
-        self.assertEqual(set(delivery_style.BACKDROP_LABELS), set(PATTERNS))
+        self.assertEqual(set(backdrop_style.LABELS), set(PATTERNS))
 
     def test_labels_are_non_empty_strings(self):
-        for name, label in delivery_style.BACKDROP_LABELS.items():
+        for name, label in backdrop_style.LABELS.items():
             with self.subTest(name=name):
                 self.assertIsInstance(label, str)
                 self.assertTrue(label)
+
+
+class DrawnPatternTest(unittest.TestCase):
+    def test_a_small_and_a_large_canvas_show_the_same_drawing(self):
+        for name in backdrop_style.DRAWN_LABELS:
+            for height, width in ((960, 600), (600, 960)):
+                with self.subTest(name=name, size=(height, width)):
+                    large, small = (
+                        np.asarray(Image.fromarray(
+                            PATTERNS[name](height // k, width // k, PALETTE).astype(np.uint8))
+                            .resize((width // 20, height // 20), Image.BOX), dtype=float)
+                        for k in (1, 4))
+                    self.assertLess(np.abs(large - small).mean(), 4.0)
+
+    def test_a_pale_ground_gets_a_tinted_paper_and_the_rest_the_white_one(self):
+        self.assertEqual(paper("crayon", PALETTE), PALETTE.paper)
+        self.assertEqual(paper("crayon-cream", PALETTE), PALETTE.cream_paper)
+        for backdrop in ("split", "split-cream", "wash", "dots", "crayon-night", "#123456", None):
+            with self.subTest(backdrop=backdrop):
+                self.assertEqual(paper(backdrop, PALETTE), delivery_style.FRAME_PAPER)
+
+
+class PreviewTest(unittest.TestCase):
+    def test_a_day_pattern_has_a_webp_in_every_shape(self):
+        images = dict(previews("graph", PALETTE))
+        self.assertEqual(set(images), set(delivery_style.BACKDROP_PREVIEWS))
+        for shape, data in images.items():
+            with self.subTest(shape=shape):
+                image = Image.open(io.BytesIO(data))
+                self.assertEqual(image.format, "WEBP")
+                self.assertEqual(image.size, delivery_style.BACKDROP_PREVIEWS[shape])
 
 
 class ThumbnailTest(unittest.TestCase):
@@ -155,10 +191,13 @@ if __name__ == "__main__":
 
 
 class NightVariantTest(unittest.TestCase):
-    def test_every_pattern_has_a_night_variant_sunk_toward_night_blue(self):
+    def test_every_pattern_but_the_cream_ones_has_a_night_variant_sunk_toward_night_blue(self):
         from chagama.domain.yukari.delivery_style import BACKDROP_PALETTE
         from chagama.infrastructure.imaging import backdrops
         for name in backdrops.PATTERNS:
+            if name.endswith("-cream"):
+                self.assertFalse(backdrops.is_backdrop(f"{name}-night"))
+                continue
             with self.subTest(name=name):
                 day = backdrops.render(name, 48, 32, BACKDROP_PALETTE)
                 night = backdrops.render(f"{name}-night", 48, 32, BACKDROP_PALETTE)

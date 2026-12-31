@@ -77,10 +77,18 @@ class BackdropPalette(NamedTuple):
     """The colours every backdrop pattern paints with. `base` is the ground
     (its light tint is derived via STRIPES_CONTRAST); `accent` the
     ear/sticker/ornament motifs; `deep_stroke` pulls `base` darker for the
-    pencil/paper-cut motifs."""
+    pencil/paper-cut motifs. The hand-drawn patterns put `base` and `accent`
+    on the pale `ground`, or the `cream_` three; `paper` and `cream_paper` go
+    around a framed pattern whose ground is pale."""
     base: str
     accent: str
     deep_stroke: str
+    ground: str = "#f7f2fb"
+    paper: str = "#e9dff5"
+    cream_ground: str = "#fbf5e6"
+    cream_base: str = "#c9b3e0"
+    cream_accent: str = "#f3dca6"
+    cream_paper: str = "#f3e6c2"
 
 
 # Yukari's: the hair's lavender, a pink accent, and `deep` toward the
@@ -253,6 +261,9 @@ CHECKER_BURST = 0.35
 # The catalog thumbnail every backdrop publishes alongside its label.
 BACKDROP_THUMBNAIL_WIDTH = 120
 BACKDROP_THUMBNAIL_HEIGHT = 192
+# (width, height) of the larger pictures a picker lays under a figure; it
+# takes the shape nearest the box and scales it over the box.
+BACKDROP_PREVIEWS = {"portrait": (400, 640), "square": (640, 640), "landscape": (640, 400)}
 
 # Japanese labels for the chimera WebUI's backdrop picker, keyed by
 # `backdrops.PATTERNS` name.

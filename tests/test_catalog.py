@@ -34,7 +34,8 @@ from chagama.domain.generation.patches import (
     TEXT_TARGETS,
     parse_patches,
 )
-from chagama.domain.yukari.delivery_style import BACKDROP_LABELS
+from chagama.domain.yukari.backdrop_style import LABELS as BACKDROP_LABELS
+from chagama.domain.yukari.delivery_style import BACKDROP_PREVIEWS, FRAME_PAPER
 from chagama.infrastructure.comfyui.anima_graph import POSE_ADAPTER
 from chagama.infrastructure.imaging.backdrops import PATTERNS as BACKDROP_PATTERNS
 
@@ -480,21 +481,45 @@ class BackdropsBlockTest(unittest.TestCase):
         catalog = build_catalog(GIT)
         by_name = {recipe["name"]: recipe["deliver"]["backdrops"]
                    for recipe in catalog["recipes"]}
-        self.assertEqual(by_name["yukari"], catalog["backdrops"])
+        self.assertEqual([{key: value for key, value in entry.items() if key != "previews"}
+                          for entry in by_name["yukari"]], catalog["backdrops"])
         for yukari, akari in zip(by_name["yukari"], by_name["akari"], strict=True):
             with self.subTest(name=yukari["name"]):
                 self.assertEqual((akari["name"], akari["label"]),
                                  (yukari["name"], yukari["label"]))
                 self.assertNotEqual(akari["thumbnail"], yukari["thumbnail"])
 
+    def test_a_recipes_day_patterns_carry_previews_and_every_pattern_a_listed_set(self):
+        for recipe in build_catalog(GIT)["recipes"]:
+            sets = recipe["deliver"]["backdrop_sets"]
+            names = [group["name"] for group in sets]
+            self.assertEqual({entry["set"] for entry in recipe["deliver"]["backdrops"]},
+                             set(names))
+            self.assertEqual(len(names), len(set(names)))
+            frame = recipe["stage"]["frame"]
+            for group in sets:
+                with self.subTest(recipe=recipe["name"], set=group["name"]):
+                    self.assertEqual(group["lines"][0], {"line": frame["line"]["color"],
+                                                         "rim": frame["rim"]["color"]})
+                    self.assertEqual(group["papers"][0], FRAME_PAPER)
+            for entry in recipe["deliver"]["backdrops"]:
+                with self.subTest(recipe=recipe["name"], name=entry["name"]):
+                    self.assertRegex(entry["paper"], r"^#[0-9a-f]{6}$")
+                    self.assertEqual("previews" in entry, not entry["night"])
+                    if not entry["night"]:
+                        self.assertEqual(set(entry["previews"]), set(BACKDROP_PREVIEWS))
+                        for uri in entry["previews"].values():
+                            self.assertTrue(uri.startswith("data:image/webp;base64,"))
+
     def test_lists_every_pattern_in_registry_order_then_its_night_variant(self):
         catalog = build_catalog(GIT)
         backdrops = catalog["backdrops"]
         self.assertEqual([entry["name"] for entry in backdrops],
-                         [*BACKDROP_PATTERNS, *(f"{name}-night" for name in BACKDROP_PATTERNS)])
+                         [*BACKDROP_PATTERNS, *(f"{name}-night" for name in BACKDROP_PATTERNS
+                                                if not name.endswith("-cream"))])
         for entry in backdrops:
             with self.subTest(name=entry["name"]):
-                self.assertEqual(set(entry), {"name", "label", "night", "thumbnail"})
+                self.assertEqual(set(entry), {"name", "label", "night", "set", "paper", "thumbnail"})
                 base = entry["name"].removesuffix("-night")
                 self.assertEqual(entry["night"], entry["name"] != base)
                 self.assertEqual(entry["label"],

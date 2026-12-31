@@ -8,8 +8,9 @@ import io
 import numpy as np
 from PIL import Image
 
-from ...domain.yukari import delivery_style, trail_style
+from ...domain.yukari import backdrop_style, delivery_style, trail_style
 from ...domain.yukari.delivery_style import BackdropPalette
+from . import drawn_backdrops
 
 
 def _grid(height: int, width: int) -> tuple[np.ndarray, np.ndarray]:
@@ -427,7 +428,18 @@ def checker(height: int, width: int, palette: BackdropPalette) -> np.ndarray:
     return np.clip(img, 0, 255)
 
 
+def _drawn(name: str, cream: bool = False):
+    draw = drawn_backdrops.PATTERNS[name]
+
+    def pattern(height: int, width: int, palette: BackdropPalette) -> np.ndarray:
+        return np.clip(draw(height, width, drawn_backdrops.inks(palette, cream)), 0, 255)
+    return pattern
+
+
 PATTERNS = {
+    **{name: _drawn(name) for name in backdrop_style.DRAWN_LABELS},
+    **{name + backdrop_style.CREAM_SUFFIX: _drawn(name, cream=True)
+       for name in backdrop_style.CREAM_PATTERNS},
     "stripes": stripes,
     "waveform": waveform,
     "ears": ears,
@@ -457,14 +469,28 @@ def _pattern(name: str):
     if name in PATTERNS:
         return PATTERNS[name]
     base = name.removesuffix(trail_style.NIGHT_SUFFIX)
-    if name.endswith(trail_style.NIGHT_SUFFIX) and base in PATTERNS:
+    if name.endswith(trail_style.NIGHT_SUFFIX) and base in _night_patterns():
         return lambda height, width, palette: night(PATTERNS[base](height, width, palette))
     return None
 
 
+def _night_patterns() -> list[str]:
+    """The patterns with a night variant. A cream one sinks to the same blue
+    as its twin."""
+    return [name for name in PATTERNS if not name.endswith(backdrop_style.CREAM_SUFFIX)]
+
+
 def names() -> list[str]:
     """Every backdrop a request may name: the patterns, then their night variants."""
-    return [*PATTERNS, *(name + trail_style.NIGHT_SUFFIX for name in PATTERNS)]
+    return [*PATTERNS, *(name + trail_style.NIGHT_SUFFIX for name in _night_patterns())]
+
+
+def paper(backdrop: str | None, palette: BackdropPalette) -> str:
+    """The paper colour around a framed `backdrop` when the request names none."""
+    base = (backdrop or "").removesuffix(backdrop_style.CREAM_SUFFIX)
+    if base not in backdrop_style.PALE_GROUND:
+        return delivery_style.FRAME_PAPER
+    return palette.paper if base == backdrop else palette.cream_paper
 
 
 def is_night(name: str) -> bool:
@@ -508,6 +534,18 @@ def _thumbnail_pixels(name: str, palette: BackdropPalette) -> np.ndarray:
                             delivery_style.BACKDROP_THUMBNAIL_WIDTH, palette)
     pixels.setflags(write=False)
     return pixels
+
+
+@functools.lru_cache(maxsize=256)
+def previews(name: str, palette: BackdropPalette) -> tuple[tuple[str, bytes], ...]:
+    """(shape, WebP bytes) of the day pattern `name` in each preview shape."""
+    images = []
+    for shape, (width, height) in delivery_style.BACKDROP_PREVIEWS.items():
+        output = io.BytesIO()
+        Image.fromarray(np.clip(PATTERNS[name](height, width, palette), 0, 255)
+                        .astype(np.uint8), "RGB").save(output, "WEBP", quality=80)
+        images.append((shape, output.getvalue()))
+    return tuple(images)
 
 
 def thumbnail(name: str, palette: BackdropPalette) -> bytes:

@@ -569,6 +569,13 @@ def _idle(services: WorkServices, wake: threading.Event | None,
         remaining -= slice_
 
 
+def _publish_catalog(services: WorkServices) -> None:
+    try:
+        publish_catalog_document(services.management, services.git_metadata())
+    except (SystemExit, Exception) as error:
+        services.emit(f"! catalog publish failed: {error}")
+
+
 def work(services: WorkServices, *, interval: float = 30, once: bool = False,
          dry_run: bool = False, publish_catalog: bool = True) -> None:
     listener: HubListener | None = None
@@ -578,10 +585,12 @@ def work(services: WorkServices, *, interval: float = 30, once: bool = False,
     if not dry_run:
         release_claims(services)
     if publish_catalog and not dry_run:
-        try:
-            publish_catalog_document(services.management, services.git_metadata())
-        except (SystemExit, Exception) as error:
-            services.emit(f"! catalog publish failed: {error}")
+        # Drawing the backdrop previews takes seconds; claims do not wait for it.
+        publisher = threading.Thread(target=_publish_catalog, args=(services,),
+                                     name="catalog", daemon=True)
+        publisher.start()
+        if once:
+            publisher.join()
     try:
         if services.hub is not None:
             listener = HubListener(services, wake).start()

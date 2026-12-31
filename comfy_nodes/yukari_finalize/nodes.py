@@ -33,7 +33,7 @@ from . import bridge, vitmatte
 
 
 def _palette(value: str) -> BackdropPalette:
-    """A `backdrop_palette` input (JSON base/accent/deep_stroke); empty is
+    """A `backdrop_palette` input (JSON of its fields); empty is
     the delivery default."""
     return BackdropPalette(**json.loads(value)) if value else BACKDROP_PALETTE
 

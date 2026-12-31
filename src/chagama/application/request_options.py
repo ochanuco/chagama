@@ -47,9 +47,10 @@ from ..domain.yukari.delivery_style import (
     STROKE_LIGHTS,
     Light,
 )
-from ..domain.recipes import deliver_outlines, frame_bands
+from ..domain.recipes import backdrop_palette, deliver_outlines, frame_bands
 from ..domain.yukari import trail_style
 from ..infrastructure.imaging.backdrops import PATTERNS, is_backdrop
+from ..infrastructure.imaging.backdrops import paper as default_paper
 from .deliver import RECIPE_DEFAULT
 from .picture_source import stroke_light_conflict
 from .redraw import HIRES_DENOISE
@@ -221,7 +222,7 @@ def _frame_band(value: object, default: Mapping, *, key: str) -> dict | None:
 
 
 def _frame_argument(value: object, *, recipe: str | None = None,
-                    key: str = "frame") -> dict | None:
+                    paper: str = FRAME_PAPER, key: str = "frame") -> dict | None:
     if value is None:
         return None
     if not isinstance(value, Mapping):
@@ -243,7 +244,7 @@ def _frame_argument(value: object, *, recipe: str | None = None,
             "sides": {side: sides.get(side, FRAME_SIDE_DEFAULTS[side]) for side in FRAME_SIDES},
             "line": _frame_band(value.get("line", line), line, key=f"{key}.line"),
             "rim": _frame_band(value.get("rim", rim), rim, key=f"{key}.rim"),
-            "paper": _hex_colour(value.get("paper", FRAME_PAPER), key=f"{key}.paper"),
+            "paper": _hex_colour(value.get("paper", paper), key=f"{key}.paper"),
             "canvas": _frame_canvas(value.get("canvas"), key=f"{key}.canvas"),
             "expand": _frame_expand(value.get("expand", FRAME_EXPAND), key=f"{key}.expand"),
             "strokes": _frame_strokes(value.get("strokes", []), key=f"{key}.strokes")}
@@ -588,7 +589,8 @@ def stage_arguments(options: Mapping, *, recipe: str | None = None) -> dict:
     tinting the backdrop as a delivery in that scene; null for none; absent
     for the nearest light redraw in the picture's lineage) and `frame` (the
     backdrop fills its box; see `_frame_argument`, null or absent for none;
-    its line and rim default to `recipe`'s, the staged picture's recipe).
+    its line and rim default to `recipe`'s, the staged picture's recipe, and
+    its paper to the one that goes with `backdrop`).
     The two sets of keys do not mix.
     """
     if not isinstance(options, Mapping):
@@ -625,7 +627,8 @@ def stage_arguments(options: Mapping, *, recipe: str | None = None) -> dict:
             "inherit_shadow": shadow_from is _SHADOW_INHERITED,
             "light": _light_argument(options.get("light")),
             "inherit_light": "light" not in options,
-            "frame": _frame_argument(options.get("frame"), recipe=recipe)}
+            "frame": _frame_argument(options.get("frame"), recipe=recipe,
+                                     paper=default_paper(backdrop, backdrop_palette(recipe)))}
 
 
 def lighting_arguments(options: Mapping) -> dict:
