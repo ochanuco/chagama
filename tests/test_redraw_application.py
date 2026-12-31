@@ -289,19 +289,19 @@ class CutTest(unittest.TestCase):
 
     def test_the_cut_is_made_and_recorded_with_the_matte_asked_for(self):
         svc, management, _ = self.run_cut(method="hires", hires=2048, denoise=0.5,
-                                          matte="rmbg3")
-        self.assertIn("TextEncodeFibo2", classes(svc.comfyui.submitted[1]))
+                                          matte="birefnet")
+        self.assertIn("BiRefNetRMBG", classes(svc.comfyui.submitted[1]))
         self.assertEqual(json.loads(management.asset_uploads()[2][3][3]),
-                         current_cut("rmbg3"))
+                         current_cut("birefnet"))
         resolution = next(call for call in management.calls
                           if call[1].endswith("/requests"))
-        self.assertEqual(resolution[2]["parameters"]["matte"], "rmbg3")
+        self.assertEqual(resolution[2]["parameters"]["matte"], "birefnet")
 
     def test_the_redrawn_picture_is_cut_and_its_cut_attached_to_it(self):
         svc, management, result = self.run_cut(method="hires", hires=2048, denoise=0.5)
         self.assertEqual(len(svc.comfyui.submitted), 2)
         cut = svc.comfyui.submitted[1]
-        self.assertTrue({"BiRefNetRMBG", "YukariMatting", DEPTH_NODE,
+        self.assertTrue({"TextEncodeFibo2", "YukariMatting", DEPTH_NODE,
                          "YukariForeground"} <= set(classes(cut)))
         self.assertEqual(sorted(saved_prefixes(cut)), [
             "rdw-src-out-alpha", "rdw-src-out-depth", "rdw-src-out-foreground"])
