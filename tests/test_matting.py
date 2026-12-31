@@ -127,6 +127,19 @@ class AlphaAndForegroundPngTest(unittest.TestCase):
         np.testing.assert_array_equal(image[0, 0], self.pixels[0, 0])
         np.testing.assert_allclose(image[32, 32], (40, 40, 40), atol=1)
 
+    def test_a_cutout_wears_the_white_band_only_when_asked(self):
+        pixels = np.full((1000, 1000, 3), 254, np.uint8)
+        pixels[300:700, 300:700] = (60, 40, 70)
+        alpha = np.zeros((1000, 1000), np.uint8)
+        alpha[300:700, 300:700] = 255
+        plain, banded = (
+            np.array(Image.open(io.BytesIO(matting.cutout_png(
+                rgb_png(pixels), rgb_png(alpha), white_band=band))))
+            for band in (False, True))
+        np.testing.assert_array_equal(plain[..., 3], alpha)
+        np.testing.assert_array_equal(banded[500, 701], (255, 255, 255, 255))
+        self.assertEqual(banded[500, 720, 3], 0)
+
     def test_composed_stages_equal_the_single_pass_the_node_used_to_run(self):
         px = self.pixels.astype(float)
         known = matting.known_regions(px, self.soft)

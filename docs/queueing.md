@@ -76,7 +76,8 @@ outlines. `photo` is the older one-step stage-and-blur.
 - `cut` (default false) is taken too: the result is also cut as deliver
   cuts it, its `alpha`, `depth` and `cut` assets attached to it for deliver
   to reuse, with an RGBA `cutout` (figure colour under the alpha). `matte`
-  picks the model as it does for deliver.
+  picks the model as it does for deliver; `white_band` (default false) lays
+  only the `cutout` over the recipe's `deliver.white_band`.
 
 ### Deliver options
 

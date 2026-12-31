@@ -282,8 +282,9 @@ def redraw_arguments(options: Mapping) -> dict:
     """Validate a redraw request's `options` and map it to redraw() kwargs.
 
     `method` selects which options are accepted, and every method takes
-    `cut` (false when absent) and, with `cut`, `matte`; unknown keys or a wrong type raise ValueError
-    naming the offending key.
+    `cut` (false when absent) and, with `cut`, `matte` and `white_band` (false
+    when absent); unknown keys or a wrong type raise ValueError naming the
+    offending key.
     """
     if not isinstance(options, Mapping):
         raise ValueError(
@@ -292,7 +293,8 @@ def redraw_arguments(options: Mapping) -> dict:
     if method not in _KNOWN_REDRAW_OPTIONS:
         raise ValueError(
             f"method must be one of {sorted(_KNOWN_REDRAW_OPTIONS)}, got {method!r}")
-    unknown = sorted(set(options) - _KNOWN_REDRAW_OPTIONS[method] - {"method", "cut", "matte"})
+    unknown = sorted(set(options) - _KNOWN_REDRAW_OPTIONS[method] 
+                     - {"method", "cut", "matte", "white_band"})
     if unknown:
         raise ValueError(
             f"redraw {method} が受け付けない option です: {', '.join(unknown)}")
@@ -302,6 +304,11 @@ def redraw_arguments(options: Mapping) -> dict:
     matte = _matte_argument(options)
     if matte and not cut:
         raise ValueError("matte は cut: true の redraw にだけ使えます")
+    white_band = options.get("white_band", False)
+    if not isinstance(white_band, bool):
+        raise ValueError(f"white_band must be true or false, got {white_band!r}")
+    if white_band and not cut:
+        raise ValueError("white_band は cut: true の redraw にだけ使えます")
 
     hires = options.get("hires")
     if not (isinstance(hires, int) and not isinstance(hires, bool)):
@@ -310,7 +317,8 @@ def redraw_arguments(options: Mapping) -> dict:
         raise ValueError(f"hires must be at least 1, got {hires!r}")
     denoise = (_denoise_argument(options["denoise"]) if "denoise" in options
                else HIRES_DENOISE)
-    return {"method": method, "hires": hires, "denoise": denoise, "cut": cut, **matte}
+    return {"method": method, "hires": hires, "denoise": denoise, "cut": cut,
+            **({"white_band": white_band} if cut else {}), **matte}
 
 
 def deliver_arguments(options: Mapping) -> dict:

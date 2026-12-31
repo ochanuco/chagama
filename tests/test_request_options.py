@@ -123,6 +123,17 @@ class DeliverArgumentsTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cut"):
             redraw_arguments({**redraw, "matte": "rmbg3"})
 
+    def test_a_white_band_is_asked_for_only_with_a_cut(self):
+        redraw = {"method": "hires", "hires": 2048}
+        self.assertNotIn("white_band", redraw_arguments(redraw))
+        self.assertFalse(redraw_arguments({**redraw, "cut": True})["white_band"])
+        self.assertTrue(redraw_arguments(
+            {**redraw, "cut": True, "white_band": True})["white_band"])
+        with self.assertRaisesRegex(ValueError, "cut"):
+            redraw_arguments({**redraw, "white_band": True})
+        with self.assertRaisesRegex(ValueError, "white_band"):
+            redraw_arguments({**redraw, "cut": True, "white_band": "yes"})
+
     def test_a_bad_outline_style_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "outline_style.*'extruded'"):
             deliver_arguments({"outline_style": "puffy"})

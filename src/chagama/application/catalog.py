@@ -73,6 +73,7 @@ from ..domain.yukari.delivery_style import (
     STROKE_CHOICES,
     STROKE_LIGHTS,
     BackdropPalette,
+    WHITE_BAND,
 )
 from ..infrastructure.imaging import backdrops as backdrop_patterns
 from ..infrastructure.imaging.backdrops import previews as backdrop_previews
@@ -174,6 +175,7 @@ def _recipe(recipe_name: str, entry: RecipeEntry) -> dict:
                          "max_width": OUTLINE_WIDTH_MAX_PCT},
             "outline_style": list(OUTLINE_STYLES),
             "matte": list(MATTE_MODELS),
+            "white_band": dict(WHITE_BAND),
             "stroke_light": list(STROKE_CHOICES),
             "saturation": {**SATURATION_STRENGTH,
                            "help": "the figure's saturation compressed on repin's curve "

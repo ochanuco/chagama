@@ -502,9 +502,12 @@ def clearer_png(data: bytes, alpha: bytes, gain: float) -> bytes:
     return _png(clearer(px, solved, gain) * 255, "L")
 
 
-def cutout_png(foreground: bytes, alpha: bytes) -> bytes:
+def cutout_png(foreground: bytes, alpha: bytes, *, white_band: bool = False) -> bytes:
     """The figure's colour (RGB PNG) with the alpha (L PNG) as a straight
-    RGBA PNG."""
+    RGBA PNG, over `WHITE_BAND` when `white_band`."""
+    if white_band:
+        return delivery.transparent(foreground, alpha, matted=True,
+                                    outlines=[delivery_style.WHITE_BAND])[0]
     rgba = Image.open(io.BytesIO(foreground)).convert("RGB")
     rgba.putalpha(Image.open(io.BytesIO(alpha)).convert("L"))
     output = io.BytesIO()
