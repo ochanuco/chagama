@@ -466,12 +466,23 @@ def trimmed_png(matte: bytes, size: tuple[int, int]) -> bytes:
         np.array(Image.open(io.BytesIO(matte)).convert("L")), size[::-1]), "L")
 
 
+def _center_crop(size: tuple[int, int], target: tuple[int, int]) -> tuple[int, int]:
+    """The (x, y) px ComfyUI's `common_upscale` crops off each side of a
+    picture of `size` before scaling it to `target`."""
+    aspect, wanted = size[0] / size[1], target[0] / target[1]
+    if aspect > wanted:
+        return round((size[0] - size[0] * (wanted / aspect)) / 2), 0
+    return 0, round((size[1] - size[1] * (aspect / wanted)) / 2)
+
+
 def fitted_png(matte: bytes, size: tuple[int, int]) -> bytes:
-    """The grey of the drawn matte (RGB PNG), resized to the picture's
-    (width, height), as an L PNG."""
+    """The grey of the drawn matte (RGB PNG), laid back on the part of the
+    picture of `size` (width, height) the model saw, as an L PNG."""
     grey = np.array(Image.open(io.BytesIO(matte)).convert("RGB")).mean(axis=2)
-    return _png(np.array(Image.fromarray(grey.astype(np.uint8)).resize(
-        size, Image.LANCZOS)), "L")
+    x, y = _center_crop(size, grey.shape[::-1])
+    seen = Image.fromarray(grey.astype(np.uint8)).resize(
+        (size[0] - 2 * x, size[1] - 2 * y), Image.LANCZOS)
+    return _png(np.pad(np.array(seen), ((y, y), (x, x)), mode="edge"), "L")
 
 
 def alpha_png(data: bytes, matte: bytes, predict: Predict) -> bytes:

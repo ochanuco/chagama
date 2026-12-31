@@ -25,7 +25,7 @@ def current_cut(matte: str = delivery_style.MATTE_DEFAULT) -> dict:
     return {
         "alpha": {
             "matte_model": delivery_style.MATTE_MODELS[matte],
-            **({"matte_settings": dict(RMBG3)} if matte == "rmbg3" else
+            **({"matte_settings": dict(RMBG3), "matte_fit": "center_crop"} if matte == "rmbg3" else
                {"matte_margin_pct": delivery_style.MATTE_MARGIN_PCT}),
             "matting_model": delivery_style.MATTING_MODEL,
             "matting_revision": delivery_style.MATTING_REVISION,
