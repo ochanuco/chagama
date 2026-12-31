@@ -109,11 +109,8 @@ outlines. `photo` is the older one-step stage-and-blur.
 - Dial words (`"keep"`, `"on"`, …) are accepted wherever a number is. The
   row's result carries `resolved_options` with what actually ran.
 - The cut is stored on the source Generation: `alpha` (ViTMatte alpha),
-  `depth` (built by `dof`) and a json `cut` asset recording
-  the matte model and margin, matting model and revision, trimap and tile sizes, and
-  the depth checkpoint and size rule (inferred at the picture's own size;
-  only a picture over 2048x2560 pixels is shrunk to fit, aspect kept, never
-  upscaled). A later deliver loads an asset when
+  `depth` (built by `dof`, at the picture's own size) and a json `cut` asset
+  recording how each was made. A later deliver loads an asset when
   its `cut` entry equals the worker's current values, and cuts again (and
   replaces the asset) when it differs or the asset is missing. The
   foreground colour is estimated again each time.
