@@ -20,8 +20,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   `deliver.outlines.default`. `[Anima]`
 - Every backdrop pattern serves every recipe, painted (deliver and stage) in
   the source recipe's `RecipeEntry.backdrop_palette`: lavender and pink for
-  yukari, peach and pink for akari. The hand-drawn ones (`split`, `crayon`,
-  `graph`, `scribble`, `dabs`, `wash`) also come as `<name>-cream`, except `wash`.
+  yukari, peach and pink for akari. The hand-drawn ones, except `wash`, also
+  come on a cream ground as `<name>-cream`.
   A framed stage's line / rim default to the recipe's (`stage.frame`). `[Anima]`
 - Saturation comes before the bands, so a band is exactly the colour it is
   given. The figure matches what a `saturation` request (strength 1) on a
@@ -38,8 +38,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   parallel to it, pushed 1.0 of it away from the light. Lines in the rim's
   own ink mark the far edge against the shadow, the walls from the white's
   corners turning 30 degrees or more (`#715172` for yukari), and the white's
-  far edge (`#513754`); another rim colour scales both per channel (akari
-  `#d57900` / `#995200`). The shadow runs three rim widths away from the
+  far edge (`#513754`); another rim colour scales both per channel, to
+  `#d57900` and `#995200` for akari. The shadow runs three rim widths away from the
   light, from 0.4 to none, in the purple the backdrops deepen toward, so
   it keeps the backdrop's hue; another rim colour scales it like the
   lines. Stage casts no second one. A

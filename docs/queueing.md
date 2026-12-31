@@ -56,8 +56,7 @@ outlines. `photo` is the older one-step stage-and-blur.
   its own records. A ComfyUI prompt id the server forgot is resubmitted.
 - The WorkerHub websocket claims rows as they are posted and relays
   progress. Polling at `--interval` always runs underneath it.
-- The worker publishes its catalog at startup (best-effort), while it already
-  claims. The catalog
+- The worker publishes its catalog at startup (best-effort). The catalog
   describes the worker's checkout, not your branch.
 
 ### Redraw options
