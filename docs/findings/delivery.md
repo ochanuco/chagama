@@ -38,8 +38,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   parallel to it, pushed 1.0 of it away from the light. Lines in the rim's
   own ink mark the far edge against the shadow, the walls from the white's
   corners turning 30 degrees or more (`#715172` for yukari), and the white's
-  far edge (`#513754`); another rim colour scales both per channel, to
-  `#d57900` and `#995200` for akari. The shadow runs three rim widths away from the
+  far edge (`#513754`); another rim colour scales both per channel.
+  The shadow runs three rim widths away from the
   light, from 0.4 to none, in the purple the backdrops deepen toward, so
   it keeps the backdrop's hue; another rim colour scales it like the
   lines. Stage casts no second one. A
