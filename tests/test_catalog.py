@@ -388,7 +388,9 @@ class DeliverSectionTest(unittest.TestCase):
     def test_defaults_are_the_delivery_recipe_and_valid_options(self):
         defaults = self.section()["defaults"]
         self.assertEqual(defaults, {"stroke_light": "n", "outline_style": "extruded",
-                                    "backdrop": "dots", "saturation": 1.0})
+                                    "backdrop": "dots", "matte": "birefnet",
+                                    "saturation": 1.0})
+        self.assertIn(defaults["matte"], self.section()["matte"])
         self.assertLessEqual(set(defaults), _KNOWN_DELIVER_OPTIONS)
         deliver_arguments(defaults)
 

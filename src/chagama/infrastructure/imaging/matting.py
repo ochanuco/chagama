@@ -466,6 +466,14 @@ def trimmed_png(matte: bytes, size: tuple[int, int]) -> bytes:
         np.array(Image.open(io.BytesIO(matte)).convert("L")), size[::-1]), "L")
 
 
+def fitted_png(matte: bytes, size: tuple[int, int]) -> bytes:
+    """The grey of the drawn matte (RGB PNG), resized to the picture's
+    (width, height), as an L PNG."""
+    grey = np.array(Image.open(io.BytesIO(matte)).convert("RGB")).mean(axis=2)
+    return _png(np.array(Image.fromarray(grey.astype(np.uint8)).resize(
+        size, Image.LANCZOS)), "L")
+
+
 def alpha_png(data: bytes, matte: bytes, predict: Predict) -> bytes:
     """The alpha (L PNG) of the figure in `data`, from the matte model's soft
     output `matte`: the drawing on a white backdrop (`drawn_alpha`), keyed on its

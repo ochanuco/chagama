@@ -379,14 +379,19 @@ ACCENT_VALUE_RAMP = (FIGURE_MIDTONE_V, 40.0)  # start, width
 # backdrop does.
 BACKDROP_SPREAD_MAX = 25.0
 
-# The worker-side model that cuts the figure out; has to come from
-# something other than colour, since repin moves the figure's colours into
-# the backdrop's tolerance before the delivery ever sees them. A `rmbg:`
-# name selects a ComfyUI-RMBG model (refinement_graph.RMBG_MATTE_PREFIX); a
-# bare file name is a core LoadBackgroundRemovalModel checkpoint.
-MATTE_MODEL = "rmbg:BiRefNet-general"
-# White paper added on every side of a picture drawn on white before the
-# matte model sees it, as a share of the longest side: paper that touches
+# The worker-side models that cut the figure out, by the name a request's
+# `matte` option takes; has to come from something other than colour, since
+# repin moves the figure's colours into the backdrop's tolerance before the
+# delivery ever sees them. `rmbg3` opens the gaps inside the figure but can
+# drop white trim; `birefnet` keeps the trim and leaves narrow gaps closed.
+# refinement_graph reads the prefix of each model name.
+MATTE_MODELS = {
+    "rmbg3": "rmbg3:RMBG-3.0-fp8.safetensors",
+    "birefnet": "rmbg:BiRefNet-general",
+}
+MATTE_DEFAULT = "birefnet"
+# White paper added on every side of a picture drawn on white before
+# `birefnet` sees it, as a share of the longest side: paper that touches
 # the picture's own edge beside the figure is otherwise read as figure.
 MATTE_MARGIN_PCT = 2.0
 # The band either side of the matte's edge, as a share of the longest side,
@@ -663,5 +668,6 @@ LIGHT_SCENES = {
 }
 
 DELIVER_DEFAULTS = {"stroke_light": "n", "outline_style": "extruded", "backdrop": "dots",
+                    "matte": MATTE_DEFAULT,
                     "saturation": SATURATION_STRENGTH["default"],
                     "outlines": [dict(outline) for outline in OUTLINES]}

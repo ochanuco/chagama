@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, Protocol
 from urllib.parse import quote
 
 from ..domain.recipes import deliver_outlines
+from ..domain.yukari.delivery_style import MATTE_DEFAULT
 from .catalog import publish_catalog as publish_catalog_document
 from .deliver import DeliverServices, deliver, saturate_drawing
 from .dof import DofServices, dof
@@ -145,7 +146,9 @@ def _execute_redraw(services: WorkServices, row: Mapping) -> dict:
                              key_prefix=f"request:{row['id']}",
                              request_id=row["id"], context=context,
                              **arguments)
-    result["resolved_options"] = dict(options)
+    result["resolved_options"] = {
+        **options,
+        **({"matte": arguments.get("matte", MATTE_DEFAULT)} if arguments["cut"] else {})}
     return result
 
 
@@ -170,6 +173,8 @@ def _execute_deliver(services: WorkServices, row: Mapping) -> dict:
     magenta = result.pop("magenta", arguments.get("magenta"))
     result["resolved_options"] = {**options, "outlines": outlines,
                                   "outline_style": arguments["outline_style"],
+                                  **({"matte": result.pop("matte")}
+                                     if "matte" in result else {}),
                                   "saturation": result.pop("saturation",
                                                            arguments["saturation"]),
                                   **({"magenta": magenta} if magenta is not None else {})}
@@ -316,6 +321,8 @@ def _execute_saturation(services: WorkServices, row: Mapping) -> dict:
         raise SystemExit(str(error)) from error
     # A drawing is cut out here, before any outline; a delivery's layers are recoloured.
     if is_delivered(context["request"]):
+        if "matte" in arguments:
+            raise SystemExit("matte は納品済みの絵の彩度には使えません")
         result = services.saturation(generation_id, services.stage_services,
                                      key_prefix=f"request:{row['id']}",
                                      request_id=row["id"], context=context, **arguments)
@@ -325,6 +332,8 @@ def _execute_saturation(services: WorkServices, row: Mapping) -> dict:
                                            request_id=row["id"], context=context,
                                            **arguments)
         result.pop("saturation", None)
+        if "matte" in result:
+            arguments["matte"] = result.pop("matte")
     result["resolved_options"] = dict(arguments)
     return result
 

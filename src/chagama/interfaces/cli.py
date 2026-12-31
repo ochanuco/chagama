@@ -46,6 +46,7 @@ from ..domain.yukari.delivery_style import (
     SATURATION_STRENGTH,
     LIGHT_FROM_DEFAULT,
     LIGHT_SCENES,
+    MATTE_MODELS,
     PHOTO_FOCAL_LENGTH,
     PHOTO_HEIGHT,
     STROKE_CHOICES,
@@ -261,6 +262,9 @@ def parser() -> argparse.ArgumentParser:
         "--cut", action="store_true",
         help="also cut the result as a deliver would and attach the cut and an "
              "RGBA cutout to it")
+    redraw_parser.add_argument(
+        "--matte", choices=tuple(MATTE_MODELS),
+        help="the model --cut cuts with")
 
     deliver_parser = commands.add_parser(
         "deliver", help="cut and decorate one picture generation")
@@ -287,6 +291,9 @@ def parser() -> argparse.ArgumentParser:
         "--outline-style", choices=OUTLINE_STYLES,
         help="extruded (the default without --outline): white all round, the "
              "outer band pushed away from the light; flat: the bands as given")
+    deliver_parser.add_argument(
+        "--matte", choices=tuple(MATTE_MODELS),
+        help="the model the figure is cut out with")
     deliver_outlines = deliver_parser.add_mutually_exclusive_group()
     deliver_outlines.add_argument(
         "--outline", dest="outlines", action="append", metavar="#RRGGBB,WIDTH",
@@ -454,6 +461,9 @@ def parser() -> argparse.ArgumentParser:
         "--strength", type=float, default=None,
         help=f"{SATURATION_STRENGTH['min']}..{SATURATION_STRENGTH['max']} "
              f"(default {SATURATION_STRENGTH['default']})")
+    saturation_parser.add_argument(
+        "--matte", choices=tuple(MATTE_MODELS),
+        help="the model a drawing's figure is cut out with")
 
     catalog_parser = commands.add_parser(
         "catalog", help="print the recipe catalog chimera composes requests from")
@@ -580,6 +590,7 @@ def main(argv: list[str] | None = None) -> None:
             **({"denoise": args.denoise} if args.denoise is not None else {}),
             **({"hires": args.hires} if args.hires is not None else {}),
             **({"cut": True} if args.cut else {}),
+            **({"matte": args.matte} if args.matte is not None else {}),
         }
         try:
             arguments = redraw_arguments(options)
@@ -605,6 +616,7 @@ def main(argv: list[str] | None = None) -> None:
             **({"light": {"scene": light.scene, "from": light.direction}}
                if light is not None else {}),
             **({"saturation": args.saturation} if args.saturation is not None else {}),
+            **({"matte": args.matte} if args.matte is not None else {}),
         }
         try:
             arguments = deliver_arguments(options)
@@ -663,7 +675,10 @@ def main(argv: list[str] | None = None) -> None:
         lighting(args.generation_id, services, **arguments)
         return
     if args.command == "saturation":
-        options = {} if args.strength is None else {"strength": args.strength}
+        options = {
+            **({"strength": args.strength} if args.strength is not None else {}),
+            **({"matte": args.matte} if args.matte is not None else {}),
+        }
         try:
             arguments = saturation_arguments(options)
         except ValueError as error:

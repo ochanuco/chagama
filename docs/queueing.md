@@ -75,7 +75,8 @@ outlines. `photo` is the older one-step stage-and-blur.
   output by following `base_generation` (at most 10 hops).
 - `cut` (default false) is taken too: the result is also cut as deliver
   cuts it, its `alpha`, `depth` and `cut` assets attached to it for deliver
-  to reuse, with an RGBA `cutout` (figure colour under the alpha).
+  to reuse, with an RGBA `cutout` (figure colour under the alpha). `matte`
+  picks the model as it does for deliver.
 
 ### Deliver options
 
@@ -83,8 +84,8 @@ outlines. `photo` is the older one-step stage-and-blur.
   recipe or model. A `saturation` of a drawing is delivered from the drawing
   and its cut at the saturation's `strength`, not the option's (never `keep_scene`).
 - The options are `keep_scene`, `transparent`, `backdrop`, `stroke_light`,
-  `outline_style`, `outlines`, `light`, `see_through` and `saturation`; any
-  other key is an error. An absent `stroke_light`, `backdrop` or `saturation`
+  `outline_style`, `outlines`, `light`, `see_through`, `saturation` and
+  `matte`; any other key is an error. An absent `stroke_light`, `backdrop` or `saturation`
   takes the recipe's `deliver.defaults`, as the WebUI sends. `light` only shades
   the stroke and tints the backdrop. `backdrop: null` without `transparent` is
   transparent; `transparent: false` keeps the white background.
@@ -96,6 +97,11 @@ outlines. `photo` is the older one-step stage-and-blur.
   percent of the longest side, 0 < w <= 5, at most 6, innermost first, each
   from the previous band's outer edge, the same width all round. `[]` is no
   bands and no shadow in either style.
+- `matte` is the model that cuts the figure out: `rmbg3` opens the narrow gaps
+  between hair and body but can drop white fur or frills, `birefnet` keeps
+  those and leaves the gaps closed. Absent, a deliver keeps the matte of the
+  saturation or cut redraw it continues, else takes the recipe's default. A
+  stored alpha cut by the other model is replaced.
 - `saturation` 0..1 (default 1) compresses the cut figure on the `REPIN_*`
   curve before the bands are drawn, so the bands keep the `outlines` colours
   exactly; it is recorded when above 0, and a `keep_scene` delivery is never compressed.

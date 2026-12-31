@@ -16,6 +16,21 @@ LAYER_BACKDROP_SUFFIX = "-layer-backdrop"
 # A matte_model of this form names a ComfyUI-RMBG model instead of a core
 # background-removal model file.
 RMBG_MATTE_PREFIX = "rmbg:"
+# A matte_model of this form names an RMBG-3.0 diffusion model file, run
+# through ComfyUI core's Fibo 2.0 nodes with these settings.
+RMBG3_MATTE_PREFIX = "rmbg3:"
+RMBG3 = {
+    "text_encoder": "qwen3vl_4b_bf16.safetensors",
+    "vae": "flux2-vae.safetensors",
+    "seed": 0, "steps": 4, "cfg": 1.0,
+    "sampler_name": "euler", "scheduler": "simple",
+}
+# The instruction the model was trained to answer with a matte.
+RMBG3_PROMPT = json.dumps({"edit_instruction": (
+    "Generate a detailed grayscale alpha matte. Map the opaque foreground to "
+    "white and the background to black. Produce soft, anti-aliased grayscale "
+    "gradients at the edges of the subject to represent fine details and "
+    "transparency.")})
 DEPTH_NODE = "DepthAnythingV2Preprocessor"
 DEPTH_CKPT = "depth_anything_v2_vitl.pth"
 # Depth is inferred at the picture's own size; a picture over this many
@@ -37,8 +52,11 @@ def depth_resolution(size: tuple[int, int]) -> int:
 
 def _matte_nodes(graph: dict, allocate: Callable[[], str], image_ref: list,
                  matte_model: str) -> list:
-    """The matte model's soft output at the size of `image_ref`, read with a
-    margin of paper around a picture drawn on white."""
+    """The matte model's soft output at the size of `image_ref`. All but
+    RMBG-3.0 read it with a margin of paper around a picture drawn on white."""
+    if matte_model.startswith(RMBG3_MATTE_PREFIX):
+        return _rmbg3_nodes(graph, allocate, image_ref,
+                            matte_model[len(RMBG3_MATTE_PREFIX):])
     margin = allocate()
     graph[margin] = {"class_type": "YukariMatteMargin", "inputs": {"image": image_ref}}
     matte_ref = _matte_model_nodes(graph, allocate, [margin, 0], matte_model)
@@ -46,6 +64,37 @@ def _matte_nodes(graph: dict, allocate: Callable[[], str], image_ref: list,
     graph[trim] = {"class_type": "YukariMatteTrim", "inputs": {
         "matte": matte_ref, "image": image_ref}}
     return [trim, 0]
+
+
+def _rmbg3_nodes(graph: dict, allocate: Callable[[], str], image_ref: list,
+                 model_name: str) -> list:
+    """The RMBG-3.0 matte of `image_ref`. The titles keep its sampler and
+    loaders apart from the ones that draw a picture."""
+    def add(title: str, class_type: str, inputs: dict) -> str:
+        node_id = allocate()
+        graph[node_id] = {"class_type": class_type, "inputs": inputs,
+                          "_meta": {"title": title}}
+        return node_id
+
+    unet = add("matte_unet_loader", "UNETLoader", {
+        "unet_name": model_name, "weight_dtype": "default"})
+    clip = add("matte_clip_loader", "CLIPLoader", {
+        "clip_name": RMBG3["text_encoder"], "type": "fibo2", "device": "default"})
+    vae = add("matte_vae_loader", "VAELoader", {"vae_name": RMBG3["vae"]})
+    encode = add("matte_prompt", "TextEncodeFibo2", {
+        "clip": [clip, 0], "prompt": RMBG3_PROMPT, "negative_prompt": "",
+        "vae": [vae, 0], "images.image_1": image_ref,
+        "width": 0, "height": 0, "batch_size": 1})
+    sampler = add("matte_sampler", "KSampler", {
+        "model": [unet, 0], "seed": RMBG3["seed"], "steps": RMBG3["steps"],
+        "cfg": RMBG3["cfg"], "sampler_name": RMBG3["sampler_name"],
+        "scheduler": RMBG3["scheduler"], "positive": [encode, 0],
+        "negative": [encode, 1], "latent_image": [encode, 2], "denoise": 1.0})
+    decode = add("matte_vae_decode", "VAEDecode", {
+        "samples": [sampler, 0], "vae": [vae, 0]})
+    fit = add("matte_fit", "YukariMatteFit", {
+        "matte": [decode, 0], "image": image_ref})
+    return [fit, 0]
 
 
 def _matte_model_nodes(graph: dict, allocate: Callable[[], str], image_ref: list,

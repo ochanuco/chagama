@@ -20,11 +20,13 @@ The code names the files; this is where to look.
 | Following a reference's pose (`render.pose` patch) | `loras/anima_pose_preview2.safetensors` (Claquasse/Anima-Control-Pose Preview-2, non-commercial weights, outputs unrestricted), its `anima_control_lora` node, and the DWPose pair under `reference/dwpose` | `infrastructure/comfyui/anima_graph.py` `POSE_ADAPTER`, `infrastructure/reference/dwpose.py` |
 | Following a reference's silhouette or lineart (`render.pose` patch with `control`) | `model_patches/anima-lllite-any-test-like-v2.safetensors` (kohya-ss/Anima-LLLite, non-commercial weights, outputs unrestricted) through ComfyUI core's `AnimaLLLiteApply`, `reference/anime-seg/isnetis.onnx` (skytnt/anime-seg, Apache-2.0) and, for a photo it finds no one in, `reference/birefnet-lite/model.onnx` (BiRefNet lite, MIT) | `infrastructure/comfyui/anima_graph.py` `OUTLINE_ADAPTER`, `infrastructure/reference/outline.py` |
 | Following a reference's depth (`render.pose` patch with `control: depth`) | `controlnet/anima-vace-depth.safetensors` (TaihoC/Anima-ControlNet-VACE-Depth, non-commercial weights, outputs unrestricted) through the PineCookie fork of ComfyUI-Advanced-ControlNet, its control layers moved onto the 40-block model by `YukariAnimaControlRemap`, `reference/depth-anything-v2-large` (Depth Anything V2 Large, CC-BY-NC-4.0), and `reference/clipseg` (CIDAS/clipseg-rd64-refined, Apache-2.0) to leave the reference's hair out of the depth | `infrastructure/comfyui/anima_graph.py` `DEPTH_ADAPTER`, `infrastructure/reference/depth.py`, `infrastructure/reference/hair.py`, `domain/generation/anima_blocks.py` |
+| Cutting the figure out, `matte: rmbg3` | `diffusion_models/RMBG-3.0-fp8.safetensors` (BRIA RMBG-3.0, repackaged by 1038lab, CC BY-NC 4.0), `text_encoders/qwen3vl_4b_bf16.safetensors` and `vae/flux2-vae.safetensors`, through ComfyUI core's Fibo 2.0 nodes | `infrastructure/comfyui/refinement_graph.py` `RMBG3` |
+| Cutting the figure out, `matte: birefnet` | `BiRefNet-general`, which the ComfyUI-RMBG nodes download themselves | `domain/yukari/delivery_style.py` `MATTE_MODELS` |
 | Fitting 28-block Anima adapters (the pose adapter, any-test) to the 40-block SilvermoonMix 2.9B | the `ComfyUI-Anima-LoRA-ControlNet-Patch` node pack (GPL-3.0, no nodes, patches `comfy.lora.load_lora` and the core `AnimaLLLite` at import) | `manifests/worker-nodes.toml` |
 
 `silvermoonmixAnimaEvolved_v2329BTurbo` is sampled with `render.guided_steps`:
 the leading steps at the recipe's own CFG, the rest at CFG 1.0 off the same
-noise. It needs a ComfyUI build that loads a 2.9B UNET; the pinned v0.40.0
+noise. It needs a ComfyUI build that loads a 2.9B UNET; the pinned one
 does. `anima-turbo-v1.1`, the previous stage-1 model, stays on the box. It
 is not in the verified inventory below. Everything else in the
 inventory was used by retired recipes and is kept only for provenance.

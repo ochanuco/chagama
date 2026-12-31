@@ -48,7 +48,7 @@ def saved_prefixes(graph: dict) -> list[str]:
 
 def build(**overrides) -> dict:
     kwargs = {**GRAPH_KWARGS, **overrides}
-    return deliver_graph("src.png", delivery_style.MATTE_MODEL, "dlv-g", **kwargs)
+    return deliver_graph("src.png", delivery_style.MATTE_MODELS["birefnet"], "dlv-g", **kwargs)
 
 
 class DeliverGraphTest(unittest.TestCase):
@@ -348,6 +348,21 @@ class DeliverUseCaseTest(unittest.TestCase):
         self.assertIn(b"alpha-png", [data for _, data in svc.comfyui.uploaded])
         self.assertFalse(any("/generations/src/" in call[1]
                              for call in management.asset_uploads()))
+
+    def test_an_alpha_is_reused_only_for_the_matte_that_cut_it(self):
+        for stored in delivery_style.MATTE_MODELS:
+            for asked in delivery_style.MATTE_MODELS:
+                management = ManagementFake(assets={
+                    "alpha": b"old-alpha",
+                    "cut": cut_asset(alpha=current_cut(stored)["alpha"])})
+                with self.subTest(stored=stored, asked=asked):
+                    svc, _ = self.run_deliver(management, matte=asked)
+                    self.assertEqual("YukariMatting" in classes(svc.comfyui.submitted[0]),
+                                     stored != asked)
+                    if stored != asked:
+                        self.assertEqual(
+                            json.loads(source_uploads(management)[1][3][3])["alpha"],
+                            current_cut(asked)["alpha"])
 
     def test_a_changed_cut_recipe_recomputes_only_what_changed(self):
         stale_alpha = {**current_cut()["alpha"], "trimap_px": 3}
@@ -651,7 +666,8 @@ class SaturationBeforeOutlinesTest(unittest.TestCase):
         self.assertEqual(svc.comfyui.uploaded[0][1], b"picked:drw")
         resolution = self.resolution(management)
         self.assertEqual(resolution["parameters"], {
-            "kind": "saturation", "base_generation": "drw", "strength": 0.6})
+            "kind": "saturation", "base_generation": "drw", "strength": 0.6,
+            "matte": delivery_style.MATTE_DEFAULT})
         self.assertEqual(resolution["references"][0]["source_generation_id"], "drw")
         job = next(call for call in management.calls
                    if call[0] == "POST" and call[1].endswith("/jobs"))
@@ -684,6 +700,21 @@ class SaturationBeforeOutlinesTest(unittest.TestCase):
                    if call[0] == "POST" and call[1].endswith("/jobs"))
         self.assertEqual(job[2]["source_generation_id"], "src")
         self.assertEqual(result["saturation"], 0.6)
+
+    def test_its_delivery_keeps_its_matte_unless_another_is_named(self):
+        saturated = context_of("saturation", {
+            "kind": "saturation", "base_generation": "drw", "strength": 0.6,
+            "matte": "rmbg3"})
+        for named, expected in ((None, "rmbg3"), ("birefnet", "birefnet")):
+            management = ManagementFake(contexts={"src": saturated, "drw": DRAWING})
+            with self.subTest(named=named), tempfile.TemporaryDirectory() as directory:
+                svc = services(directory, management=management)
+                result = deliver("src", svc, matte=named, request_id="r2",
+                                 key_prefix="request:r2")
+                self.assertEqual(result["matte"], expected)
+                self.assertEqual(self.resolution(management)["parameters"]["matte"], expected)
+                self.assertEqual("TextEncodeFibo2" in classes(svc.comfyui.submitted[0]),
+                                 expected == "rmbg3")
 
     def test_its_strength_wins_over_the_deliver_option(self):
         for strength in (0.0, 0.3):

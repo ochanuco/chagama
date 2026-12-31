@@ -71,7 +71,7 @@ class LabelRolesTest(unittest.TestCase):
         self.assertEqual(labelled["21"], "lora_loader_2")
 
     def test_deliver_graph_falls_back_to_snake_case_class(self):
-        graph = deliver_graph("src.png", delivery_style.MATTE_MODEL, "dlv-g", **GRAPH_KWARGS)
+        graph = deliver_graph("src.png", delivery_style.MATTE_MODELS["birefnet"], "dlv-g", **GRAPH_KWARGS)
         labelled = titles(label_roles(graph))
         self.assertEqual(set(labelled), set(graph))
         saves = [labelled[key] for key, node in graph.items()
@@ -80,6 +80,15 @@ class LabelRolesTest(unittest.TestCase):
         self.assertEqual(len(set(labelled.values())), len(labelled))
         load = next(key for key, node in graph.items() if node["class_type"] == "LoadImage")
         self.assertTrue(labelled[load].startswith("load_image"))
+
+    def test_the_matte_sampler_and_loaders_are_named_apart_from_a_drawing_s(self):
+        graph = deliver_graph("src.png", delivery_style.MATTE_MODELS["rmbg3"], "dlv-g", **GRAPH_KWARGS)
+        labelled = titles(label_roles(graph))
+        for class_type in ("KSampler", "UNETLoader", "CLIPLoader", "VAELoader",
+                           "TextEncodeFibo2", "VAEDecode"):
+            [node_id] = [key for key, node in graph.items()
+                         if node["class_type"] == class_type]
+            self.assertTrue(labelled[node_id].startswith("matte_"), class_type)
 
     def test_existing_titles_win_and_nothing_else_changes(self):
         graph = plain_graph()

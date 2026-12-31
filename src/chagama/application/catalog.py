@@ -65,6 +65,7 @@ from ..domain.yukari.delivery_style import (
     LIGHT_SCENES,
     OUTLINE_WIDTH_MAX_PCT,
     OUTLINES_MAX,
+    MATTE_MODELS,
     OUTLINE_STYLES,
     MAGENTA_COSTUMES,
     MAGENTA_STRENGTH,
@@ -172,6 +173,7 @@ def _recipe(recipe_name: str, entry: RecipeEntry) -> dict:
                          "max_count": OUTLINES_MAX,
                          "max_width": OUTLINE_WIDTH_MAX_PCT},
             "outline_style": list(OUTLINE_STYLES),
+            "matte": list(MATTE_MODELS),
             "stroke_light": list(STROKE_CHOICES),
             "saturation": {**SATURATION_STRENGTH,
                            "help": "the figure's saturation compressed on repin's curve "

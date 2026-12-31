@@ -144,7 +144,7 @@ class AnimaControlRemapTest(unittest.TestCase):
 class NodeMappingTest(unittest.TestCase):
     def test_node_class_mappings_cover_every_node(self):
         self.assertEqual(set(nodes.NODE_CLASS_MAPPINGS), {
-            "YukariMatteMargin", "YukariMatteTrim", "YukariMatting",
+            "YukariMatteMargin", "YukariMatteTrim", "YukariMatteFit", "YukariMatting",
             "YukariForeground", "YukariSeeThrough", "YukariDeliver", "YukariDepthOfField",
             "YukariLight", "YukariViewfinder", "YukariLens", "YukariPhotoStage",
             "YukariStage", "YukariRelight", "YukariTrail", "YukariOver", "YukariSaturation", "YukariPhotoDepthOfField",
@@ -187,6 +187,15 @@ class NodeRunTest(unittest.TestCase):
         (matte,) = nodes.YukariMatteTrim().run(
             mask_tensor(dark.astype(np.uint8)), image_tensor(pixels))
         np.testing.assert_array_equal(matte.array[0] == 1.0, pixels[..., 0] < 255)
+
+    def test_a_drawn_matte_is_fitted_to_the_picture_as_grey(self):
+        drawn = np.zeros((32, 32, 3), dtype=np.uint8)
+        drawn[:, 16:] = (240, 250, 230)
+        (matte,) = nodes.YukariMatteFit().run(
+            image_tensor(drawn), image_tensor(np.zeros((64, 48, 3), dtype=np.uint8)))
+        self.assertEqual(matte.array.shape, (1, 64, 48))
+        self.assertEqual(matte.array[0, 30, 2], 0.0)
+        self.assertAlmostEqual(float(matte.array[0, 30, 45]), 240 / 255, places=2)
 
     def test_a_picture_not_on_white_gets_no_margin(self):
         (out,) = nodes.YukariMatteMargin().run(image_tensor(swatch()))
