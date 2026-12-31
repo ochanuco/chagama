@@ -161,7 +161,8 @@ def _prepare_hires(source: _Source, prefix: str, services: RedrawServices, *,
 
 def _cut_output(services: RedrawServices, rendered_id: str, picture: tuple[str, bytes], *,
                 prefix: str, key_prefix: str | None, state: dict, state_path,
-                matte: str, carried: bytes | None = None) -> None:
+                matte: str, white_band: bool,
+                carried: bytes | None = None) -> None:
     """Cut the redrawn `picture` as a deliver of it would and attach the
     alpha, depth and their `cut` description to `rendered_id`, so a deliver
     of it reuses them, with an RGBA `cutout` to show it by. The cut's alpha
@@ -197,7 +198,8 @@ def _cut_output(services: RedrawServices, rendered_id: str, picture: tuple[str, 
                cut_roles=[ALPHA_ROLE, DEPTH_ROLE])
     name = f"{prefix}-cutout.png"
     attach_asset(services.management, rendered_id, role=CUTOUT_ROLE, name=name,
-                 data=cutout_png(fetched["foreground"][1], fetched["alpha"][1]),
+                 data=cutout_png(fetched["foreground"][1], fetched["alpha"][1],
+                                 white_band=white_band),
                  idempotency_key=asset_key(output_key, 0, CUTOUT_ROLE))
     services.emit(f"{name} -> {CUTOUT_ROLE} on {rendered_id}")
 
@@ -205,10 +207,11 @@ def _cut_output(services: RedrawServices, rendered_id: str, picture: tuple[str, 
 def redraw(generation_id: str, services: RedrawServices, *, method: str,
            denoise: float | None = None, hires: int | None = None,
            cut: bool = False, matte: str = delivery_style.MATTE_DEFAULT,
-           key_prefix: str | None = None,
+           white_band: bool = False, key_prefix: str | None = None,
            request_id: str | None = None, context: dict | None = None) -> dict:
     """Redraw `generation_id` by `method` and record the result; with `cut`,
-    also cut the result as a deliver by `matte` would (see `_cut_output`)."""
+    also cut the result as a deliver by `matte` would (see `_cut_output`),
+    its cutout over `WHITE_BAND` when `white_band`."""
     state_path = operation_state_path(services.output_root, "redraw", key_prefix)
     if state_path:
         state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -254,7 +257,8 @@ def redraw(generation_id: str, services: RedrawServices, *, method: str,
             "recipe": source.context["request"].get("recipe") or DEFAULT_RECIPE,
             "parameters": {"kind": "redraw", "method": method,
                            "base_generation": generation_id,
-                           **prepared.parameters, **({"cut": True, "matte": matte} if cut else {})},
+                           **prepared.parameters, **({"cut": True, "matte": matte, "white_band": white_band}
+                              if cut else {})},
             "git_commit": git["commit"], "git_dirty": git["dirty"],
             "references": [{"source_generation_id": generation_id,
                             "purpose": "rebuild", "aspect": "composition",
@@ -271,7 +275,7 @@ def redraw(generation_id: str, services: RedrawServices, *, method: str,
     if cut:
         _cut_output(services, rendered["id"], (name, data), prefix=f"{prefix}-out",
                     key_prefix=key_prefix, state=state, state_path=state_path,
-                    matte=matte, carried=own_alpha(data))
+                    matte=matte, white_band=white_band, carried=own_alpha(data))
     services.notifier.send(
         f"**redraw {method}** `{generation_id}`\n"
         f"**file** `{name}`\n"

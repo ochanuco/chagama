@@ -265,6 +265,9 @@ def parser() -> argparse.ArgumentParser:
     redraw_parser.add_argument(
         "--matte", choices=tuple(MATTE_MODELS),
         help="the model --cut cuts with")
+    redraw_parser.add_argument(
+        "--white-band", action="store_true",
+        help="lay the --cut RGBA cutout over a thin white band")
 
     deliver_parser = commands.add_parser(
         "deliver", help="cut and decorate one picture generation")
@@ -590,6 +593,7 @@ def main(argv: list[str] | None = None) -> None:
             **({"denoise": args.denoise} if args.denoise is not None else {}),
             **({"hires": args.hires} if args.hires is not None else {}),
             **({"cut": True} if args.cut else {}),
+            **({"white_band": True} if args.white_band else {}),
             **({"matte": args.matte} if args.matte is not None else {}),
         }
         try:

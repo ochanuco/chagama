@@ -23,6 +23,9 @@ OUTLINES = ({"color": "#ffffff", "width": 0.8},
             {"color": "#815f82", "width": 1.04})
 OUTLINES_MAX = 6
 OUTLINE_WIDTH_MAX_PCT = 5
+# The band a cut redraw's cutout wears on request (`white_band`): paper and
+# drawn white share a colour, so the edge can read ragged without it.
+WHITE_BAND = {"color": "#ffffff", "width": 0.3}
 
 # Douglas-Peucker epsilon for the band outlines' outer edge, as a percent of
 # the longest side, for a hand-cut angular look instead of the smooth

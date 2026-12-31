@@ -391,6 +391,7 @@ class DeliverSectionTest(unittest.TestCase):
                                     "backdrop": "dots", "matte": "rmbg3",
                                     "saturation": 1.0})
         self.assertIn(defaults["matte"], self.section()["matte"])
+        self.assertEqual(self.section()["white_band"], {"color": "#ffffff", "width": 0.3})
         self.assertLessEqual(set(defaults), _KNOWN_DELIVER_OPTIONS)
         deliver_arguments(defaults)
 

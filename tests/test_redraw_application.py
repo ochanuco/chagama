@@ -297,6 +297,18 @@ class CutTest(unittest.TestCase):
                           if call[1].endswith("/requests"))
         self.assertEqual(resolution[2]["parameters"]["matte"], "birefnet")
 
+    def test_a_white_band_goes_on_the_cutout_and_leaves_the_reused_cut_alone(self):
+        plain, banded = (
+            self.run_cut(method="hires", hires=2048, denoise=0.5, white_band=band)[1]
+            for band in (False, True))
+        before, after = ([call[3][3] for call in management.asset_uploads()]
+                         for management in (plain, banded))
+        self.assertEqual(before[:3], after[:3])
+        self.assertNotEqual(before[3], after[3])
+        resolution = next(call for call in banded.calls
+                          if call[1].endswith("/requests"))
+        self.assertTrue(resolution[2]["parameters"]["white_band"])
+
     def test_the_redrawn_picture_is_cut_and_its_cut_attached_to_it(self):
         svc, management, result = self.run_cut(method="hires", hires=2048, denoise=0.5)
         self.assertEqual(len(svc.comfyui.submitted), 2)

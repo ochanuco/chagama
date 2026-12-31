@@ -148,7 +148,8 @@ def _execute_redraw(services: WorkServices, row: Mapping) -> dict:
                              **arguments)
     result["resolved_options"] = {
         **options,
-        **({"matte": arguments.get("matte", MATTE_DEFAULT)} if arguments["cut"] else {})}
+        **({"matte": arguments.get("matte", MATTE_DEFAULT),
+            "white_band": arguments["white_band"]} if arguments["cut"] else {})}
     return result
 
 
