@@ -1064,8 +1064,6 @@ def transparent_layers(data: bytes, matte: bytes, light: str | None = None,
     height, width = px.shape[:2]
     if matted:
         figure = _matted_figure(soft, silhouette)
-        if outlines is not None and not list(outlines) and _on_white(px):
-            outlines, light = [delivery_style.WHITE_LAYER_BAND], None
         drawn, coverage = _drawn_on_white(
             px.astype(float), figure, soft / 255.0, outlines)
         return _transparent_over_bands(
