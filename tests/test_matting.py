@@ -127,6 +127,21 @@ class AlphaAndForegroundPngTest(unittest.TestCase):
         np.testing.assert_array_equal(image[0, 0], self.pixels[0, 0])
         np.testing.assert_allclose(image[32, 32], (40, 40, 40), atol=1)
 
+    def test_a_matte_goes_back_on_the_part_of_the_picture_the_model_saw(self):
+        for size, target, (x, y) in (((1320, 1984), (832, 1248), (0, 2)),
+                                     ((1984, 1320), (1248, 832), (2, 0)),
+                                     ((1280, 2048), (800, 1280), (0, 0))):
+            with self.subTest(size=size):
+                picture = np.zeros((size[1], size[0]), np.uint8)
+                picture[60:-60, 60:-60] = 255
+                seen = Image.fromarray(picture[y:size[1] - y, x:size[0] - x])
+                matte = np.array(seen.resize(target, Image.LANCZOS))
+                fitted = np.array(Image.open(io.BytesIO(matting.fitted_png(
+                    rgb_png(np.stack([matte] * 3, axis=-1)), size))))
+                self.assertEqual(fitted.shape, picture.shape)
+                for line in (np.s_[size[1] // 2], np.s_[:, size[0] // 2]):
+                    np.testing.assert_array_equal(fitted[line] >= 128, picture[line] >= 128)
+
     def test_a_cutout_wears_the_white_band_only_when_asked(self):
         pixels = np.full((1000, 1000, 3), 254, np.uint8)
         pixels[300:700, 300:700] = (60, 40, 70)
