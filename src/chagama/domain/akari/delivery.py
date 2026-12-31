@@ -25,7 +25,7 @@ _LINES = (_DEFAULT_LINE, FrameColours("#e59a5c", "#b56a2e"), FrameColours("#e39a
 _PAPERS = (FRAME_PAPER, BACKDROP_PALETTE.paper, "#f9e3ec")
 BACKDROP_SETS = (
     BackdropSet(DRAWN, "橙と桃", _LINES, _PAPERS),
-    BackdropSet(CREAM, "生成りと橙",
+    BackdropSet(CREAM, "黄色と橙",
                 (_DEFAULT_LINE, FrameColours("#d9853f", "#a35b1f"),
                  FrameColours("#dfb04f", "#a97a26")),
                 (FRAME_PAPER, BACKDROP_PALETTE.cream_paper, "#fbe8d9")),
