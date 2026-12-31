@@ -26,7 +26,7 @@ DRAWN_LABELS = {
     "tape": "マスキングテープ",
 }
 LABELS = {**BACKDROP_LABELS, **DRAWN_LABELS,
-          **{name + CREAM_SUFFIX: f"{DRAWN_LABELS[name]}（生成り）" for name in DRAWN_LABELS}}
+          **{name + CREAM_SUFFIX: f"{DRAWN_LABELS[name]}（黄色）" for name in DRAWN_LABELS}}
 # Patterns on a near-white ground: a white paper around the frame reads as
 # the same surface, so theirs is tinted.
 PALE_GROUND = ("crayon", "graph", "scribble", "dabs")
@@ -100,7 +100,7 @@ _LINES = (_DEFAULT_LINE, FrameColours("#a78bc9", "#7c5fa3"), FrameColours("#e39a
 _PAPERS = (FRAME_PAPER, BACKDROP_PALETTE.paper, "#f9e3ec")
 BACKDROP_SETS = (
     BackdropSet(DRAWN, "薄紫と桃", _LINES, _PAPERS),
-    BackdropSet(CREAM, "生成りと紫",
+    BackdropSet(CREAM, "黄色と紫",
                 (_DEFAULT_LINE, FrameColours("#8d67b3", "#5f4182"),
                  FrameColours("#dfb04f", "#a97a26")),
                 (FRAME_PAPER, BACKDROP_PALETTE.cream_paper, "#e6daf1")),
