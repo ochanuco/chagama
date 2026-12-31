@@ -389,7 +389,7 @@ MATTE_MODELS = {
     "rmbg3": "rmbg3:RMBG-3.0-fp8.safetensors",
     "birefnet": "rmbg:BiRefNet-general",
 }
-MATTE_DEFAULT = "birefnet"
+MATTE_DEFAULT = "rmbg3"
 # White paper added on every side of a picture drawn on white before
 # `birefnet` sees it, as a share of the longest side: paper that touches
 # the picture's own edge beside the figure is otherwise read as figure.
