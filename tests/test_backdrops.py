@@ -22,7 +22,9 @@ PALETTE = delivery_style.BACKDROP_PALETTE
 
 PATTERN_NAMES = (
     "split", "crayon", "graph", "scribble", "dabs", "wash",
+    "marker", "crescent", "bunny", "tape",
     "split-cream", "crayon-cream", "graph-cream", "scribble-cream", "dabs-cream",
+    "wash-cream", "marker-cream", "crescent-cream", "bunny-cream", "tape-cream",
     "stripes", "waveform", "ears", "phases", "hatching", "torn",
     "stickers", "ornament", "dots", "gingham", "moons", "halftone",
     "sunburst", "chevron", "checker",
@@ -156,7 +158,7 @@ class DrawnPatternTest(unittest.TestCase):
     def test_a_pale_ground_gets_a_tinted_paper_and_the_rest_the_white_one(self):
         self.assertEqual(paper("crayon", PALETTE), PALETTE.paper)
         self.assertEqual(paper("crayon-cream", PALETTE), PALETTE.cream_paper)
-        for backdrop in ("split", "split-cream", "wash", "dots", "crayon-night", "#123456", None):
+        for backdrop in ("split", "split-cream", "wash", "tape-cream", "dots", "crayon-night", "#123456", None):
             with self.subTest(backdrop=backdrop):
                 self.assertEqual(paper(backdrop, PALETTE), delivery_style.FRAME_PAPER)
 
