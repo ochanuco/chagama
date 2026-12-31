@@ -58,6 +58,26 @@ repo = "Comfy-Org/BiRefNet"
 file = "background_removal/birefnet.safetensors"
 revision = "884af709e9b795d89dafbf97f29c8d6a2386f5c6"
 
+# RMBG-3.0 background removal through ComfyUI core's Fibo 2.0 nodes: the fp8
+# diffusion model (CC BY-NC 4.0), its text encoder and its VAE.
+[[model]]
+dest = "diffusion_models/RMBG-3.0-fp8.safetensors"
+repo = "1038lab/RMBG-3.0"
+file = "RMBG-3.0-fp8.safetensors"
+revision = "f8aa73a836ceeb9c8840e8dc70878b69a7114b78"
+
+[[model]]
+dest = "text_encoders/qwen3vl_4b_bf16.safetensors"
+repo = "briaai/RMBG-3.0-Comfy"
+file = "text_encoders/qwen3vl_4b_bf16.safetensors"
+revision = "63880aa074782b09e7ae17184960dfd6de70ab85"
+
+[[model]]
+dest = "vae/flux2-vae.safetensors"
+repo = "briaai/RMBG-3.0-Comfy"
+file = "vae/flux2-vae.safetensors"
+revision = "63880aa074782b09e7ae17184960dfd6de70ab85"
+
 # SilvermoonMix Anima Turbo from Civitai, pinned by version id; the file is the
 # version's primary Model file. dest carries the version so a generation's
 # recorded model name says which version drew it.
