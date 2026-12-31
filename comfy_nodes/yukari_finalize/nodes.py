@@ -38,6 +38,36 @@ def _palette(value: str) -> BackdropPalette:
     return BackdropPalette(**json.loads(value)) if value else BACKDROP_PALETTE
 
 
+class YukariMatteMargin:
+    CATEGORY = "yukari"
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("image",)
+    FUNCTION = "run"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"image": ("IMAGE",)}}
+
+    def run(self, image):
+        return (bridge.png_to_image(matting.margin_png(bridge.image_to_png(image))),)
+
+
+class YukariMatteTrim:
+    CATEGORY = "yukari"
+    RETURN_TYPES = ("MASK",)
+    RETURN_NAMES = ("matte",)
+    FUNCTION = "run"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {"matte": ("MASK",), "image": ("IMAGE",)}}
+
+    def run(self, matte, image):
+        size = delivery.image_size(bridge.image_to_png(image))
+        return (bridge.png_to_mask(
+            matting.trimmed_png(bridge.mask_to_png(matte), size)),)
+
+
 class YukariMatting:
     CATEGORY = "yukari"
     RETURN_TYPES = ("MASK",)
@@ -636,6 +666,8 @@ class YukariAnimaControlRemap:
 
 NODE_CLASS_MAPPINGS = {
     "YukariSaturation": YukariSaturation,
+    "YukariMatteMargin": YukariMatteMargin,
+    "YukariMatteTrim": YukariMatteTrim,
     "YukariMatting": YukariMatting,
     "YukariForeground": YukariForeground,
     "YukariSeeThrough": YukariSeeThrough,
@@ -658,6 +690,8 @@ NODE_CLASS_MAPPINGS = {
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "YukariSaturation": "Yukari Saturation",
+    "YukariMatteMargin": "Yukari Matte Margin",
+    "YukariMatteTrim": "Yukari Matte Trim",
     "YukariMatting": "Yukari Matting",
     "YukariForeground": "Yukari Foreground",
     "YukariSeeThrough": "Yukari See Through",

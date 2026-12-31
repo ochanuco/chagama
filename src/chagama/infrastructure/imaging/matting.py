@@ -193,6 +193,24 @@ def white_backdrop(px: np.ndarray) -> bool:
     return bool(delivery._corner_seed(px).min() >= delivery_style.WHITE_BACKDROP_MIN)
 
 
+def with_margin(px: np.ndarray) -> np.ndarray:
+    """`px` (uint8) inside `MATTE_MARGIN_PCT` of white paper when it is drawn
+    on white, as it stands otherwise."""
+    if not white_backdrop(px):
+        return px
+    pad = int(max(px.shape[:2]) * delivery_style.MATTE_MARGIN_PCT / 100)
+    return np.pad(px, ((pad, pad), (pad, pad), (0, 0)), constant_values=255)
+
+
+def without_margin(matte: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    """The middle of `matte` at the (height, width) `shape` of the picture
+    `with_margin` was given."""
+    top, left = ((have - want) // 2 for have, want in zip(matte.shape, shape, strict=True))
+    if min(top, left) < 0:
+        raise ValueError(f"matte {matte.shape} is smaller than its picture {shape}")
+    return matte[top:top + shape[0], left:left + shape[1]]
+
+
 _NEIGHBOURS = [(dy, dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1) if dy or dx]
 _PAPER = 255.0
 
@@ -435,6 +453,17 @@ def known_regions(px: np.ndarray, soft: np.ndarray) -> np.ndarray:
     known[delivery.key_holes(px, figure, delivery_style.MATTE_EDGE_TOLERANCE)] = (
         KNOWN_BACKDROP)
     return known
+
+
+def margin_png(data: bytes) -> bytes:
+    """`with_margin` over the picture (RGB PNG) `data`."""
+    return _png(with_margin(np.array(Image.open(io.BytesIO(data)).convert("RGB"))))
+
+
+def trimmed_png(matte: bytes, size: tuple[int, int]) -> bytes:
+    """`without_margin` over the matte (L PNG), at the picture's (width, height)."""
+    return _png(without_margin(
+        np.array(Image.open(io.BytesIO(matte)).convert("L")), size[::-1]), "L")
 
 
 def alpha_png(data: bytes, matte: bytes, predict: Predict) -> bytes:

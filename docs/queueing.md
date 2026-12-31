@@ -110,7 +110,7 @@ outlines. `photo` is the older one-step stage-and-blur.
   row's result carries `resolved_options` with what actually ran.
 - The cut is stored on the source Generation: `alpha` (ViTMatte alpha),
   `depth` (built by `dof`) and a json `cut` asset recording
-  the matte model, matting model and revision, trimap and tile sizes, and
+  the matte model and margin, matting model and revision, trimap and tile sizes, and
   the depth checkpoint and size rule (inferred at the picture's own size;
   only a picture over 2048x2560 pixels is shrunk to fit, aspect kept, never
   upscaled). A later deliver loads an asset when

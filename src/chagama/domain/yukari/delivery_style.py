@@ -385,6 +385,10 @@ BACKDROP_SPREAD_MAX = 25.0
 # name selects a ComfyUI-RMBG model (refinement_graph.RMBG_MATTE_PREFIX); a
 # bare file name is a core LoadBackgroundRemovalModel checkpoint.
 MATTE_MODEL = "rmbg:BiRefNet-general"
+# White paper added on every side of a picture drawn on white before the
+# matte model sees it, as a share of the longest side: paper that touches
+# the picture's own edge beside the figure is otherwise read as figure.
+MATTE_MARGIN_PCT = 2.0
 # The band either side of the matte's edge, as a share of the longest side,
 # inside which a pixel is figure when it differs from the backdrop by more
 # than MATTE_EDGE_TOLERANCE on any channel.

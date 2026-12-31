@@ -20,6 +20,7 @@ def current_cut() -> dict:
     return {
         "alpha": {
             "matte_model": delivery_style.MATTE_MODEL,
+            "matte_margin_pct": delivery_style.MATTE_MARGIN_PCT,
             "matting_model": delivery_style.MATTING_MODEL,
             "matting_revision": delivery_style.MATTING_REVISION,
             "trimap_px": delivery_style.MATTING_TRIMAP_PX,

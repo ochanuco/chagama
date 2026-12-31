@@ -55,10 +55,16 @@ class DeliverGraphTest(unittest.TestCase):
     def test_a_fresh_cut_mattes_the_source_and_saves_the_alpha(self):
         graph = build()
         [(load_id, _)] = nodes_of(graph, "LoadImage")
-        [(birefnet_id, _)] = nodes_of(graph, "BiRefNetRMBG")
+        [(margin_id, margin)] = nodes_of(graph, "YukariMatteMargin")
+        self.assertEqual(margin["inputs"], {"image": [load_id, 0]})
+        [(birefnet_id, birefnet)] = nodes_of(graph, "BiRefNetRMBG")
+        self.assertEqual(birefnet["inputs"]["image"], [margin_id, 0])
+        [(trim_id, trim)] = nodes_of(graph, "YukariMatteTrim")
+        self.assertEqual(trim["inputs"],
+                         {"matte": [birefnet_id, 1], "image": [load_id, 0]})
         [(matting_id, matting)] = nodes_of(graph, "YukariMatting")
         self.assertEqual(matting["inputs"],
-                         {"image": [load_id, 0], "matte": [birefnet_id, 1]})
+                         {"image": [load_id, 0], "matte": [trim_id, 0]})
         [(to_image_id, to_image)] = nodes_of(graph, "MaskToImage")
         self.assertEqual(to_image["inputs"]["mask"], [matting_id, 0])
         self.assertIn("dlv-g-alpha", saved_prefixes(graph))

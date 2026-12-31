@@ -37,6 +37,19 @@ def depth_resolution(size: tuple[int, int]) -> int:
 
 def _matte_nodes(graph: dict, allocate: Callable[[], str], image_ref: list,
                  matte_model: str) -> list:
+    """The matte model's soft output at the size of `image_ref`, read with a
+    margin of paper around a picture drawn on white."""
+    margin = allocate()
+    graph[margin] = {"class_type": "YukariMatteMargin", "inputs": {"image": image_ref}}
+    matte_ref = _matte_model_nodes(graph, allocate, [margin, 0], matte_model)
+    trim = allocate()
+    graph[trim] = {"class_type": "YukariMatteTrim", "inputs": {
+        "matte": matte_ref, "image": image_ref}}
+    return [trim, 0]
+
+
+def _matte_model_nodes(graph: dict, allocate: Callable[[], str], image_ref: list,
+                       matte_model: str) -> list:
     if matte_model.startswith(RMBG_MATTE_PREFIX):
         node_id = allocate()
         graph[node_id] = {"class_type": "BiRefNetRMBG", "inputs": {
