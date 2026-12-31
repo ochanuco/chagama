@@ -56,8 +56,9 @@ against a copy of it: a change to the plan changes both.
 
 ## Night backdrops
 
-The light reads only on a dark ground. Every backdrop pattern has a night
-variant, `<pattern>-night`: the pattern kept at 30% over 75% of a night blue
+The light reads only on a dark ground. Every backdrop pattern but the
+`-cream` ones has a night variant, `<pattern>-night`: the pattern kept at 30%
+over 75% of a night blue
 (`domain/yukari/trail_style.py`), painted under the frame so the frame's line
 and paper stay as they are. The catalog lists them after the patterns with
 `night: true`; pick one in `stage` for a picture that will get a trail.

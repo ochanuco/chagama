@@ -911,28 +911,39 @@ class PublishCatalogAtStartupTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             management = ManagementFake(claim_responses=[None])
             messages = []
-
-            def interrupt(seconds):
-                raise KeyboardInterrupt
-
-            services = make_services(
-                directory, management, sleep=interrupt, emit=messages.append)
-            work(services, once=False)  # must not raise
+            services = make_services(directory, management, emit=messages.append)
+            work(services, once=True)  # must not raise
             self.assertTrue(
                 any("catalog publish failed" in message for message in messages))
 
-    def test_successful_publish_puts_to_the_branchs_catalog_before_the_loop(self):
+    def test_claims_do_not_wait_for_a_slow_publish(self):
+        with tempfile.TemporaryDirectory() as directory:
+            management = ManagementFake(claim_responses=[None])
+            claimed, published = threading.Event(), []
+
+            def slow_publish(publishing, git):
+                published.append(claimed.wait(5))
+
+            def interrupt(seconds):
+                claimed.set()
+                raise KeyboardInterrupt
+
+            services = make_services(directory, management, sleep=interrupt)
+            with patch("chagama.application.work.publish_catalog_document", slow_publish):
+                work(services, once=False)
+                for thread in threading.enumerate():
+                    if thread.name == "catalog":
+                        thread.join(5)
+            self.assertEqual(published, [True])
+
+    def test_successful_publish_puts_to_the_branchs_catalog(self):
         with tempfile.TemporaryDirectory() as directory:
             management = ManagementFake(claim_responses=[None])
             calls = []
             management.put_catalog = lambda recipe_ref, catalog: calls.append(
                 (recipe_ref, catalog)) or {}
-
-            def interrupt(seconds):
-                raise KeyboardInterrupt
-
-            services = make_services(directory, management, sleep=interrupt)
-            work(services, once=False)
+            services = make_services(directory, management)
+            work(services, once=True)
             self.assertEqual(len(calls), 1)
             recipe_ref, catalog = calls[0]
             self.assertEqual(recipe_ref, "dev/requests-worker")

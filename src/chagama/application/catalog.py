@@ -29,10 +29,9 @@ from ..domain.anima.legwear import LEGWEAR_STATES, LEGWEARS
 from ..domain.anima.loras import PATCH_LORAS
 from ..domain.anima.style import HEIGHT, WIDTH
 from ..domain.recipes import DEFAULT_RECIPE, RECIPES, RecipeEntry, deliver_outlines
-from ..domain.yukari import trail_style
+from ..domain.yukari import backdrop_style, trail_style
 from ..domain.yukari.delivery_style import (
     BACKDROP,
-    BACKDROP_LABELS,
     DELIVER_DEFAULTS,
     DOF_F_NUMBER,
     DOF_SCOPE,
@@ -75,6 +74,7 @@ from ..domain.yukari.delivery_style import (
     BackdropPalette,
 )
 from ..infrastructure.imaging import backdrops as backdrop_patterns
+from ..infrastructure.imaging.backdrops import previews as backdrop_previews
 from ..infrastructure.imaging.backdrops import thumbnail as backdrop_thumbnail
 from ..infrastructure.imaging.depth_blur import sharp_reach_per_f
 from .generate import KNOWN_PARAMETERS, RECIPE_REJECTED_PARAMETERS
@@ -185,7 +185,12 @@ def _recipe(recipe_name: str, entry: RecipeEntry) -> dict:
                                 "purple; omitted, 1 for a picture drawn in one "
                                 "of `costumes`, else 0"},
             "backdrop_color": BACKDROP,
-            "backdrops": _backdrops_block(entry.backdrop_palette),
+            "backdrop_sets": [
+                {"name": group.name, "label": group.label,
+                 "lines": [line._asdict() for line in group.lines],
+                 "papers": list(group.papers)}
+                for group in entry.backdrop_sets],
+            "backdrops": _backdrops_block(entry.backdrop_palette, previews=True),
         },
         "stage": {
             "frame": {"line": dict(entry.frame_line), "rim": dict(entry.frame_rim)},
@@ -263,19 +268,26 @@ def _trail_block() -> dict:
 def _backdrop_label(name: str) -> str:
     base = name.removesuffix(trail_style.NIGHT_SUFFIX)
     if backdrop_patterns.is_night(name):
-        return BACKDROP_LABELS[base] + trail_style.NIGHT_LABEL_SUFFIX
-    return BACKDROP_LABELS[name]
+        return backdrop_style.LABELS[base] + trail_style.NIGHT_LABEL_SUFFIX
+    return backdrop_style.LABELS[name]
 
 
-def _backdrops_block(palette: BackdropPalette) -> list[dict]:
+def _data_uri(kind: str, data: bytes) -> str:
+    return f"data:image/{kind};base64," + base64.b64encode(data).decode("ascii")
+
+
+def _backdrops_block(palette: BackdropPalette, *, previews: bool = False) -> list[dict]:
     return [
         {
             "name": name,
             "label": _backdrop_label(name),
             "night": backdrop_patterns.is_night(name),
-            "thumbnail": ("data:image/png;base64,"
-                         + base64.b64encode(backdrop_thumbnail(name, palette))
-                         .decode("ascii")),
+            "set": backdrop_style.set_of(name.removesuffix(trail_style.NIGHT_SUFFIX)),
+            "paper": backdrop_patterns.paper(name, palette),
+            "thumbnail": _data_uri("png", backdrop_thumbnail(name, palette)),
+            **({"previews": {shape: _data_uri("webp", data)
+                             for shape, data in backdrop_previews(name, palette)}}
+               if previews and not backdrop_patterns.is_night(name) else {}),
         }
         for name in backdrop_patterns.names()
     ]

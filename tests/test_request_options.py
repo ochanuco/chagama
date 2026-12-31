@@ -352,6 +352,17 @@ class StageArgumentsTest(unittest.TestCase):
         self.assertEqual(frame["line"], {"color": "#56321a", "width": 1.0, "pattern": "solid"})
         self.assertEqual(frame["rim"], {"color": "#000000", "width": 0.25})
 
+    def test_a_frame_takes_the_paper_of_its_backdrop_unless_named(self):
+        def paper(backdrop, recipe=None, **frame):
+            return stage_arguments({"backdrop": backdrop, "frame": {"box": [0, 0, 1, 1], **frame}},
+                                   recipe=recipe)["frame"]["paper"]
+        self.assertEqual(paper("crayon"), "#e9dff5")
+        self.assertEqual(paper("crayon-cream"), "#f3e6c2")
+        self.assertEqual(paper("crayon", recipe="akari"), "#fbe8d9")
+        self.assertEqual(paper("dots"), "#ffffff")
+        self.assertEqual(paper("#f7f2fb"), "#ffffff")
+        self.assertEqual(paper("crayon", paper="#ffffff"), "#ffffff")
+
     def test_a_frame_takes_its_box_and_fills_the_catalog_defaults(self):
         frame = stage_arguments({"frame": {"box": [0.1, 0.25, 1, 1],
                                            "sides": {"left": "out"}}})["frame"]
