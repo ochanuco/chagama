@@ -10,6 +10,7 @@ from typing import Protocol
 
 from ..domain.generation.fingerprint import prompt_fingerprint
 from ..domain.generation.patches import (
+    LORA_STRENGTH_RANGE,
     LORAS_TARGETS,
     NUMBER_CONSTRAINTS,
     NUMBER_TARGETS,
@@ -25,6 +26,7 @@ from ..domain.anima.components import PART_GROUPS, Framing
 from ..domain.anima.drawing import MODEL_LORAS, QUALITY_LABELS
 from ..domain.anima.framing import FRAMING, FRAMING_LABELS
 from ..domain.anima.legwear import LEGWEAR_STATES, LEGWEARS
+from ..domain.anima.loras import PATCH_LORAS
 from ..domain.anima.style import HEIGHT, WIDTH
 from ..domain.recipes import DEFAULT_RECIPE, RECIPES, RecipeEntry, deliver_outlines
 from ..domain.yukari import trail_style
@@ -197,6 +199,25 @@ def _recipe(recipe_name: str, entry: RecipeEntry) -> dict:
     }
 
 
+def _loras_target() -> dict:
+    defaults = {name: [list(lora) for lora in entry.recipe.character.loras]
+                for name, entry in RECIPES.items()}
+    return {
+        "op": "set",
+        "value": "[[file name, strength], ...], at least one pair",
+        "example": defaults[DEFAULT_RECIPE],
+        "strength": dict(zip(("min", "max"), LORA_STRENGTH_RANGE)),
+        "defaults": defaults,
+        "available": [{"name": name, "help": text}
+                      for name, text in PATCH_LORAS.items()],
+        "help": "replaces the recipe's whole list, so repeat its defaults to keep "
+                "them; strength 0 leaves a LoRA out. The model's own LoRA (the "
+                "Turbo LoRA) stays and is not listed here. available is what the "
+                "worker's manifest installs: any other .safetensors in the GPU "
+                "box's loras folder, such as a newly trained one, can be named too",
+    }
+
+
 def _patches_block() -> dict:
     return {
         "keys": list(PATCH_KEYS),
@@ -213,7 +234,7 @@ def _patches_block() -> dict:
             target: {"op": "set", "values": None}
             for target in STRING_TARGETS
         },
-        "loras": {target: {"op": "set"} for target in LORAS_TARGETS},
+        "loras": {target: _loras_target() for target in LORAS_TARGETS},
         "pose": {target: {"op": "set"} for target in POSE_TARGETS},
         "overrides": {
             "identity_override": (
