@@ -50,8 +50,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   as ViTMatte kept a drawn outline as figure. `[Anima]` (a6 §Hand-cut sticker rim)
 - Renders are on white: on green, hires's rim is darkened key no cut tells
   from ink. On white the drawing is used as drawn out to the white band's
-  edge; the matte only places the bands. With no band, a transparent figure wears `WHITE_LAYER_BAND`, as
-  paper and drawn white share a colour. Green pictures: `chroma_edge`.
+  edge; the matte only places the bands. With no band (a redraw's cutout,
+  `outlines` `[]`) a transparent figure is the matte alone. Green pictures: `chroma_edge`.
   A key pocket the figure encloses is cut where it is the key, its shade
   (down to `ENCLOSED_KEY_MIN_SHADE`), or the key seen diluted through a
   dark layer (excess ≤ `ENCLOSED_KEY_DILUTED_RATIO` of its shade, ≥ `ENCLOSED_KEY_MIN_DILUTED_SHARE`), and held known backdrop in the
