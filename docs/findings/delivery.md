@@ -20,7 +20,7 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   `deliver.outlines.default`. `[Anima]`
 - Every backdrop pattern serves every recipe, painted (deliver and stage) in
   the source recipe's `RecipeEntry.backdrop_palette`: lavender and pink for
-  yukari, peach and pink for akari. The hand-drawn ones, except `wash`, also
+  yukari, peach and pink for akari. The hand-drawn ones also
   come on a cream ground as `<name>-cream`.
   A framed stage's line / rim default to the recipe's (`stage.frame`). `[Anima]`
 - Saturation comes before the bands, so a band is exactly the colour it is

@@ -12,8 +12,7 @@ from .delivery_style import BACKDROP_LABELS, BACKDROP_PALETTE, FRAME_LINE, FRAME
 
 CREAM_SUFFIX = "-cream"
 
-# `backdrops.PATTERNS` name -> label. Every one but `wash` also comes in cream,
-# where its overlaps turn muddy.
+# `backdrops.PATTERNS` name -> label. Every one also comes in cream.
 DRAWN_LABELS = {
     "split": "斜めの塗り分け",
     "crayon": "クレヨンの線",
@@ -21,10 +20,13 @@ DRAWN_LABELS = {
     "scribble": "ぐるぐる落書き",
     "dabs": "筆のちょん塗り",
     "wash": "水彩のにじみ",
+    "marker": "マーカーの塗り",
+    "crescent": "大きな三日月",
+    "bunny": "大きなうさ耳",
+    "tape": "マスキングテープ",
 }
-CREAM_PATTERNS = tuple(name for name in DRAWN_LABELS if name != "wash")
 LABELS = {**BACKDROP_LABELS, **DRAWN_LABELS,
-          **{name + CREAM_SUFFIX: f"{DRAWN_LABELS[name]}（生成り）" for name in CREAM_PATTERNS}}
+          **{name + CREAM_SUFFIX: f"{DRAWN_LABELS[name]}（生成り）" for name in DRAWN_LABELS}}
 # Patterns on a near-white ground: a white paper around the frame reads as
 # the same surface, so theirs is tinted.
 PALE_GROUND = ("crayon", "graph", "scribble", "dabs")
@@ -57,6 +59,25 @@ DAB_SIZE = (0.042, 0.017)
 
 # (centre x, centre y, radius) of each wash.
 WASHES = ((0.25, 0.3, 0.34), (0.6, 0.62, 0.36), (0.62, 0.14, 0.2), (0.14, 0.86, 0.2))
+
+MARKER_TURN = 0.35
+MARKER_PITCH = 0.105
+MARKER_HALF = (0.062, 0.07)
+
+# Moon and ears stand clear of a centred figure: centres are shares of the
+# canvas's width and height, sizes of its longest side.
+CRESCENT_CENTER = (0.76, 0.22)
+CRESCENT_RADIUS = 0.19
+CRESCENT_BITE = (-0.075, -0.045, 0.165)  # centre offset and radius
+CRESCENT_STARS = 18
+BUNNY_EARS = ((0.13, 0.36, -0.2), (0.87, 0.36, 0.2))  # centre and lean
+BUNNY_OUTER = (0.115, 0.34)
+BUNNY_INNER = (0.062, 0.26)
+
+# (centre x, centre y, turn, half length, half width) of each strip.
+TAPES = ((0.16, 0.14, -0.5, 0.3, 0.045), (0.95, 0.24, 0.35, 0.28, 0.06),
+         (0.19, 0.62, 0.25, 0.26, 0.06), (0.93, 0.8, -0.4, 0.33, 0.045),
+         (0.64, 0.47, -0.12, 0.7, 0.05))
 
 
 class FrameColours(NamedTuple):

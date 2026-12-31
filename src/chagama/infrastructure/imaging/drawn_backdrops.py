@@ -20,6 +20,8 @@ class Inks(NamedTuple):
     ground: np.ndarray
     main: np.ndarray
     second: np.ndarray
+    # Whether overlapped inks darken into each other; complementary ones turn brown.
+    blend: bool = True
 
 
 def inks(palette: BackdropPalette, cream: bool = False) -> Inks:
@@ -28,7 +30,7 @@ def inks(palette: BackdropPalette, cream: bool = False) -> Inks:
     names = (("cream_ground", "cream_base", "cream_accent") if cream
              else ("ground", "base", "accent"))
     return Inks(*(np.array(parse_color(getattr(palette, name)), dtype=float)
-                  for name in names))
+                  for name in names), blend=not cream)
 
 
 def _grid(height: int, width: int) -> tuple[np.ndarray, np.ndarray]:
@@ -69,6 +71,10 @@ def _cover(img: np.ndarray, colour: np.ndarray, t: np.ndarray) -> np.ndarray:
 def _stain(img: np.ndarray, colour: np.ndarray, t: np.ndarray) -> np.ndarray:
     """A see-through ink: overlaps darken."""
     return img * (1 - t[..., None] * (1 - colour / 255.0))
+
+
+def _lay(img: np.ndarray, ink: Inks, which: int, t: np.ndarray) -> np.ndarray:
+    return (_stain if ink.blend else _cover)(img, ink[which], t)
 
 
 def split(height: int, width: int, ink: Inks) -> np.ndarray:
@@ -176,10 +182,87 @@ def wash(height: int, width: int, ink: Inks) -> np.ndarray:
         d = (np.hypot(x - centre[0], y - centre[1])
              + (_cloud(x, y, 4, k * 9 + 5) - 0.5) * 0.3 - radius)
         colour = ink[1 + k % 2]
-        img = _stain(img, colour, _edge(-d, 0.012) * (0.42 + 0.4 * _cloud(x, y, 3, k + 70)))
+        cover, pigment = _edge(-d, 0.012), 0.42 + 0.4 * _cloud(x, y, 3, k + 70)
+        if ink.blend:
+            img = _stain(img, colour, cover * pigment)
+        else:
+            full = np.clip(0.4 + pigment, 0.0, 1.0)
+            img = _cover(img, _cover(_flat(height, width, ink.ground), colour, full), cover)
         img = _stain(img, colour, np.exp(-((d + 0.006) / 0.006) ** 2) * 0.4)
     return img
 
 
+def marker(height: int, width: int, ink: Inks) -> np.ndarray:
+    """Broad slanted marker strokes with uneven ends."""
+    x, y = _grid(height, width)
+    img = _flat(height, width, ink.ground)
+    rng = np.random.default_rng(3)
+    cos, sin = np.cos(style.MARKER_TURN), np.sin(style.MARKER_TURN)
+    u, v = x * cos + y * sin, -x * sin + y * cos
+    reach = max(1.0, u.max() / 0.93)
+    for k, centre in enumerate(np.arange(-0.3, 1.1, style.MARKER_PITCH)):
+        half = rng.uniform(*style.MARKER_HALF)
+        start, end = rng.uniform(-0.1, 0.22), rng.uniform(0.75, 1.3) * reach
+        off = np.abs(v - centre - (_noise(u, k * 0.03, 5, k) - 0.5) * 0.012)
+        t = (_edge(half - off, 0.006) * _edge(end - u, 0.006)
+             * _edge(u - start - (_noise(v, 0.0, 30, k) - 0.5) * 0.03, 0.006))
+        img = _lay(img, ink, 1 + k % 2,
+                   t * (0.75 + 0.25 * _noise(u * 0.4, v * 6, 14, k + 40)) * 0.8)
+    return img
+
+
+def crescent(height: int, width: int, ink: Inks) -> np.ndarray:
+    """One big moon beside the figure, among small four-point stars."""
+    x, y = _grid(height, width)
+    wobble = (_noise(x, y, 9, 4) - 0.5) * 0.006
+    cx, cy = np.multiply(style.CRESCENT_CENTER, (x.max(), y.max()))
+    dx, dy, bite = style.CRESCENT_BITE
+    disc = _edge(style.CRESCENT_RADIUS - np.hypot(x - cx, y - cy) + wobble)
+    img = _cover(_flat(height, width, ink.main), ink.second, disc)
+    img = _cover(img, ink.main, _edge(bite - np.hypot(x - cx - dx, y - cy - dy) + wobble))
+    rng = np.random.default_rng(8)
+    for _ in range(style.CRESCENT_STARS):
+        sx, sy, size = rng.random() * x.max(), rng.random() * y.max(), rng.uniform(0.012, 0.026)
+        star = size ** 0.5 - np.abs(x - sx) ** 0.5 - np.abs(y - sy) ** 0.5
+        img = _cover(img, ink.ground, _edge(star, 0.02))
+    return img
+
+
+def bunny(height: int, width: int, ink: Inks) -> np.ndarray:
+    """A pair of tall rabbit ears rising on both sides of the figure."""
+    x, y = _grid(height, width)
+    img = _flat(height, width, ink.main)
+    wobble = (_noise(x, y, 8, 3) - 0.5) * 0.08
+    for cx, cy, lean in style.BUNNY_EARS:
+        a, b = x - cx * x.max(), y - cy * y.max()
+        u, v = a * np.cos(lean) + b * np.sin(lean), -a * np.sin(lean) + b * np.cos(lean)
+        for (across, along), colour in ((style.BUNNY_OUTER, ink.ground),
+                                        (style.BUNNY_INNER, ink.second)):
+            taper = across * (1 - 0.35 * np.clip(-v / along, 0.0, 1.0))
+            img = _cover(img, colour, _edge(1 - (u / taper) ** 2 - (v / along) ** 2 + wobble, 0.045))
+    return img
+
+
+def tape(height: int, width: int, ink: Inks) -> np.ndarray:
+    """Strips of dotted and striped masking tape on coloured paper."""
+    x, y = _grid(height, width)
+    img = _flat(height, width, ink.main) + (_noise(x, y, 300, 1) - 0.5)[..., None] * 5
+    for k, (cx, cy, turn, length, half) in enumerate(style.TAPES):
+        a, b = x - cx * x.max(), y - cy * y.max()
+        u, v = a * np.cos(turn) + b * np.sin(turn), -a * np.sin(turn) + b * np.cos(turn)
+        strip = (_edge(half - np.abs(v), 0.003)
+                 * _edge(length - np.abs(u) + (_noise(v, 0.0, 70, k) - 0.5) * 0.016, 0.003))
+        if k % 2:
+            img = _cover(img, ink.second, strip * 0.85)
+            stripes = _edge(np.abs((u / 0.03) % 1 - 0.5) - 0.25, 0.1)
+            img = _cover(img, ink.ground, strip * stripes * 0.6)
+        else:
+            img = _cover(img, ink.ground, strip * 0.85)
+            dots = np.hypot((u + 0.02) % 0.04 - 0.02, (v + 0.02) % 0.04 - 0.02)
+            img = _cover(img, ink.main, strip * _edge(0.012 - dots, 0.003))
+    return img
+
+
 PATTERNS = {"split": split, "crayon": crayon, "graph": graph,
-            "scribble": scribble, "dabs": dabs, "wash": wash}
+            "scribble": scribble, "dabs": dabs, "wash": wash, "marker": marker,
+            "crescent": crescent, "bunny": bunny, "tape": tape}

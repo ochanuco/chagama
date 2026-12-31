@@ -439,7 +439,7 @@ def _drawn(name: str, cream: bool = False):
 PATTERNS = {
     **{name: _drawn(name) for name in backdrop_style.DRAWN_LABELS},
     **{name + backdrop_style.CREAM_SUFFIX: _drawn(name, cream=True)
-       for name in backdrop_style.CREAM_PATTERNS},
+       for name in backdrop_style.DRAWN_LABELS},
     "stripes": stripes,
     "waveform": waveform,
     "ears": ears,
