@@ -49,9 +49,10 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   under the figure's edge pixels; the prompt draws no `(white outline:1.3)`,
   as ViTMatte kept a drawn outline as figure. `[Anima]` (a6 §Hand-cut sticker rim)
 - Renders are on white: on green, hires's rim is darkened key no cut tells
-  from ink (cutting it whitened lines). On white the drawing is used as
-  drawn out to the white band's edge; BiRefNet-general's matte only places
-  the bands; with none, a transparent figure wears `WHITE_LAYER_BAND`, as
+  from ink. On white the drawing is used as drawn out to the white band's
+  edge; BiRefNet-general's matte only places the bands, read with
+  `MATTE_MARGIN_PCT` of paper around the picture, or paper at its edge stays
+  as figure. With no band, a transparent figure wears `WHITE_LAYER_BAND`, as
   paper and drawn white share a colour. Green pictures: `chroma_edge`.
   A key pocket the figure encloses is cut where it is the key, its shade
   (down to `ENCLOSED_KEY_MIN_SHADE`), or the key seen diluted through a
@@ -117,9 +118,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
 - Despill on a yellow-green key pinks the skin at the excess-24 edge; limit
   it to the edge band. It projects onto the key's chroma, not a green cap:
   `(green background)` draws a teal, and a cap left a cyan rim. `[Anima]`
-- Matte model: `BiRefNet-general` kept the enclosed chin gaps in 3
-  fragments; RMBG `BiRefNet-HR` filled them, `HR-matting` split the edge
-  into 35. `[Anima]`
+- Matte model: RMBG `BiRefNet-HR` filled the enclosed chin gaps that
+  `BiRefNet-general` keeps; `HR-matting` split the edge. `[Anima]`
 
 ## Redraw passes (IL opt-in)
 

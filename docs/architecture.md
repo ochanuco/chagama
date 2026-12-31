@@ -35,6 +35,8 @@ comfy_nodes/
 `infrastructure/imaging/` is shared: `comfy_nodes/yukari_finalize/` (named for
 the junction already registered on the worker box) wraps its functions unchanged
 as ComfyUI nodes rather than duplicating them.
+`YukariMatteMargin` and `YukariMatteTrim` wrap the matte model: white paper
+added around a picture drawn on white, and the matte cut back to its size.
 `YukariMatting` turns the image and the coarse matte into the alpha, and
 `YukariForeground` estimates the figure's colour under an alpha; the deliver
 graph runs the first once per source picture and the second on the picture it delivers.
