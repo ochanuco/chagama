@@ -126,11 +126,13 @@ def save_mask(graph: dict, allocate: Callable[[], str], mask_ref: list,
 
 
 def matting_node(graph: dict, allocate: Callable[[], str], image_ref: list,
-                 matte_ref: list) -> list:
-    """The ViTMatte alpha of the picture. Returns the alpha ref."""
+                 matte_ref: list, matte_model: str) -> list:
+    """The alpha of the picture from the soft output of `matte_model`; only
+    RMBG-3.0 is trusted to clear gaps drawn in grey. Returns the alpha ref."""
     node_id = allocate()
     graph[node_id] = {"class_type": "YukariMatting", "inputs": {
-        "image": image_ref, "matte": matte_ref}}
+        "image": image_ref, "matte": matte_ref,
+        **({"grey_gaps": True} if matte_model.startswith(RMBG3_MATTE_PREFIX) else {})}}
     return [node_id, 0]
 
 

@@ -237,11 +237,12 @@ def _border_labels(labels: np.ndarray) -> np.ndarray:
     return edge[edge > 0]
 
 
-def drawn_alpha(px: np.ndarray, soft: np.ndarray) -> np.ndarray:
+def drawn_alpha(px: np.ndarray, soft: np.ndarray, grey_gaps: bool = False) -> np.ndarray:
     """The alpha of a picture drawn on white: opaque but for the paper that
     reaches the backdrop and the antialias ramp from it up to the first ink
     ridge, whose alpha is its share of that ink (`WHITE_*`). `soft` is the
-    matte model's output in 0..1."""
+    matte model's output in 0..1. `grey_gaps` also clears the enclosed gaps
+    drawn in faint grey (`WHITE_GREY_GAP_*`)."""
     deficit = (_PAPER - px).max(axis=2)
     whiteish = deficit < delivery_style.WHITE_PAPER_DEFICIT
     figure = soft >= 0.5
@@ -264,6 +265,12 @@ def drawn_alpha(px: np.ndarray, soft: np.ndarray) -> np.ndarray:
              & ((soft < free) | ndimage.binary_dilation(pocket, iterations=2)))
     labels, _ = ndimage.label(paper | faint)
     ids = np.unique(labels[paper])
+    if grey_gaps:
+        gaps = np.setdiff1d(labels, np.append(ids, 0))
+        sizes = ndimage.sum_labels(np.ones(soft.shape), labels, gaps)
+        mattes = ndimage.sum_labels(soft, labels, gaps) / np.maximum(sizes, 1)
+        ids = np.append(ids, gaps[(sizes >= delivery_style.WHITE_GREY_GAP_MIN_PX)
+                                  & (mattes < delivery_style.WHITE_GREY_GAP_MAX_MATTE)])
     paper = np.isin(labels, ids[ids > 0])
     alpha = np.ones(soft.shape)
     alpha[paper] = 0.0
@@ -485,14 +492,15 @@ def fitted_png(matte: bytes, size: tuple[int, int]) -> bytes:
     return _png(np.pad(np.array(seen), ((y, y), (x, x)), mode="edge"), "L")
 
 
-def alpha_png(data: bytes, matte: bytes, predict: Predict) -> bytes:
+def alpha_png(data: bytes, matte: bytes, predict: Predict,
+              grey_gaps: bool = False) -> bytes:
     """The alpha (L PNG) of the figure in `data`, from the matte model's soft
     output `matte`: the drawing on a white backdrop (`drawn_alpha`), keyed on its
     edge (`chroma_edge`) on a green key, matted by `predict` otherwise."""
     px = np.array(Image.open(io.BytesIO(data)).convert("RGB")).astype(float)
     soft = np.array(Image.open(io.BytesIO(matte)).convert("L"))
     if white_backdrop(px):
-        return _png(drawn_alpha(px, soft / 255.0) * 255, "L")
+        return _png(drawn_alpha(px, soft / 255.0, grey_gaps) * 255, "L")
     key = green_key(px)
     if key is not None:
         figure = delivery.cut_figure(px, soft)

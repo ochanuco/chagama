@@ -92,13 +92,14 @@ class YukariMatting:
 
     @classmethod
     def INPUT_TYPES(cls):
-        return {"required": {"image": ("IMAGE",), "matte": ("MASK",)}}
+        return {"required": {"image": ("IMAGE",), "matte": ("MASK",)},
+                "optional": {"grey_gaps": ("BOOLEAN", {"default": False})}}
 
-    def run(self, image, matte):
+    def run(self, image, matte, grey_gaps=False):
         try:
             alpha = matting.alpha_png(
                 bridge.image_to_png(image), bridge.mask_to_png(matte),
-                vitmatte.predict)
+                vitmatte.predict, grey_gaps)
         finally:
             vitmatte.release()
         return (bridge.png_to_mask(alpha),)

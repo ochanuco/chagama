@@ -510,6 +510,11 @@ WHITE_RAMP_STEPS = 3
 WHITE_RAMP_RISE = 6
 WHITE_FAR_PX = 6
 WHITE_POCKET_MAX_DEFICIT = 2
+# A gap the drawing fills with faint grey is paper too where the fine matte
+# is sure of it: GREY_GAP_MIN_PX or more, at a mean matte below MAX_MATTE.
+# The coarse matte is not: it clears part of a grey backdrop and stops.
+WHITE_GREY_GAP_MIN_PX = 30
+WHITE_GREY_GAP_MAX_MATTE = 0.1
 # On a green key the soft edge (CHROMA_BAND_PX either side of the cut
 # silhouette) is keyed, not matted: alpha is 1 - the key's share along its
 # chroma, less CHROMA_NOISE of grain. The darkness left after the nearest

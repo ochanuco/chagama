@@ -117,8 +117,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   it to the edge band. It projects onto the key's chroma, not a green cap:
   `(green background)` draws a teal, and a cap left a cyan rim. `[Anima]`
 - Matte model: RMBG-3.0 is the default, as it cuts the gaps between hair and
-  body and the paper below the figure. It can drop white fur and frills;
-  `BiRefNet-general` keeps them and leaves the gaps. `[Anima]`
+  body, grey-filled ones too, and the paper below the figure. It can drop white
+  fur and frills; `BiRefNet-general` keeps them and leaves the gaps. `[Anima]`
 
 ## Redraw passes (IL opt-in)
 
