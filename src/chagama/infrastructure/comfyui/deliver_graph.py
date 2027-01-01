@@ -43,7 +43,7 @@ def alpha_nodes(graph: dict, allocate: Callable[[], str], source_ref: list,
             save_mask(graph, allocate, alpha_ref, prefix + ALPHA_SUFFIX)
         return alpha_ref
     coarse_ref = _matte_nodes(graph, allocate, source_ref, matte_model)
-    alpha_ref = matting_node(graph, allocate, source_ref, coarse_ref)
+    alpha_ref = matting_node(graph, allocate, source_ref, coarse_ref, matte_model)
     save_mask(graph, allocate, alpha_ref, prefix + ALPHA_SUFFIX)
     return alpha_ref
 

@@ -715,6 +715,8 @@ class SaturationBeforeOutlinesTest(unittest.TestCase):
                 self.assertEqual(self.resolution(management)["parameters"]["matte"], expected)
                 self.assertEqual("TextEncodeFibo2" in classes(svc.comfyui.submitted[0]),
                                  expected == "rmbg3")
+                [(_, matting)] = nodes_of(svc.comfyui.submitted[0], "YukariMatting")
+                self.assertEqual("grey_gaps" in matting["inputs"], expected == "rmbg3")
 
     def test_its_strength_wins_over_the_deliver_option(self):
         for strength in (0.0, 0.3):

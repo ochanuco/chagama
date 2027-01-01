@@ -391,6 +391,24 @@ class WhiteBackdropTest(unittest.TestCase):
         alpha = matting.drawn_alpha(px, soft)
         self.assertTrue((alpha[28:36, 28:36] == 0.0).all())
 
+    def test_a_gap_drawn_in_faint_grey_is_cleared_only_on_request(self):
+        px, soft = self.scene()
+        px[27:37, 27:37] = self.INK
+        px[28:36, 28:36] = 228.0
+        soft[22:42, 22:42] = 1.0
+        soft[28:36, 28:36] = 0.0
+        gap = np.s_[28:36, 28:36]
+        self.assertTrue((matting.drawn_alpha(px, soft)[gap] == 1.0).all())
+        alpha = matting.drawn_alpha(px, soft, grey_gaps=True)
+        self.assertTrue((alpha[gap] == 0.0).all())
+        self.assertTrue((alpha[18:27, 18:46] == 1.0).all())
+        for case, colour, matte in (("the matte is unsure", (228.0,) * 3, 0.2),
+                                    ("tinted", self.HAIR, 0.0)):
+            with self.subTest(case):
+                px[gap], soft[gap] = colour, matte
+                self.assertTrue(
+                    (matting.drawn_alpha(px, soft, grey_gaps=True)[gap] == 1.0).all())
+
     def test_a_drawn_highlight_inside_the_line_stays_opaque_where_the_matte_misses_it(self):
         px, soft = self.scene()
         px[24:40, 40:46] = (246.0, 242.0, 250.0)
