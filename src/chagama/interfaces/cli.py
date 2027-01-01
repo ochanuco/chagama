@@ -294,7 +294,9 @@ def parser() -> argparse.ArgumentParser:
     deliver_parser.add_argument(
         "--outline-style", choices=OUTLINE_STYLES,
         help="extruded (the default without --outline): white all round, the "
-             "outer band pushed away from the light; flat: the bands as given")
+             "outer band pushed away from the light; stitch: that with a "
+             "dashed seam on the white; double: two outer lines with white "
+             "between; flat: the bands as given")
     deliver_parser.add_argument(
         "--shadow-length", type=float, choices=SHADOW_LENGTHS,
         help="the extruded style's shadow, in widths of its outer band")

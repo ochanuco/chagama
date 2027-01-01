@@ -36,8 +36,11 @@ STROKE_CUT_EPS_PCT = 0.5
 # `extruded` frames a figure with a light direction this way: white the same
 # all round, the outer colour pushed away from the light, inked where it
 # meets the white and the shadow, and a shadow fading along its throw.
-# `flat` draws the `outlines` rows as given.
-OUTLINE_STYLES = ("extruded", "flat")
+# `stitch` is `extruded` with a dashed seam in the outer colour on the white.
+# `double` is the white, then the outer colour, white and a thin outer line,
+# the same all round with no shadow. `flat` draws the `outlines` rows as given.
+OUTLINE_STYLES = ("extruded", "stitch", "double", "flat")
+EXTRUDED_STYLES = ("extruded", "stitch")
 # Widths in percent of the longest side; `white_width` widens the first
 # row's white uniformly all round; `near` / `far`, the outer band
 # facing / away from the light, and `shadow_reach`, the default of
@@ -51,6 +54,13 @@ EXTRUDED_OUTLINE = {
     "edge": "#715172", "crease": "#513754",
     "shadow_reach": 1.0, "shadow_darken": 0.4, "shadow": "#885b80",
 }
+# In percent of the longest side: the seam's distance inside the white's outer
+# edge, its dashes' spacing, length and thickness, and the shortest loop sewn.
+STITCH_LINE = {"inset": 0.42, "pitch": 1.25, "dash": 0.55, "width": 0.26,
+               "loop_min": 15.0}
+# Percent of the longest side, outward from the first row's white.
+DOUBLE_OUTLINE = {"inner": 0.8, "gap": 0.55, "outer": 0.4}
+
 # The shadow lengths a deliver can name (`shadow_length`), in outer widths.
 SHADOW_LENGTHS = (1.0, 1.5, 2.0, 3.0)
 

@@ -648,9 +648,10 @@ def _extrusion_steps(mask: np.ndarray, length: float,
 
 
 def extrudes(outlines, light: str | None, outline_style: str | None) -> bool:
-    """Whether the bands are drawn `extruded`: that style, a light
+    """Whether the bands are drawn extruded: a style that is, a light
     direction, and at least one band to take the colours from."""
-    return (outline_style == "extruded" and light in delivery_style.STROKE_LIGHTS
+    return (outline_style in delivery_style.EXTRUDED_STYLES
+            and light in delivery_style.STROKE_LIGHTS
             and bool(_outlines(outlines)))
 
 
@@ -705,6 +706,62 @@ def _corners(region: np.ndarray, eps_px: float,
     return corners
 
 
+def _extruded_white(figure: np.ndarray, outlines) -> np.ndarray:
+    """The coverage of the white an extruded style lays round `figure`."""
+    unit = max(figure.shape) / 100
+    [paper] = band_alphas(figure, _outlines(outlines)[:1])
+    inner = figure | (paper >= 0.5)
+    return np.maximum(paper, _shadow_coverage(
+        ndimage.distance_transform_edt(~inner)
+        <= delivery_style.EXTRUDED_OUTLINE["white_width"] * unit,
+        delivery_style.STROKE_CUT_EPS_PCT))
+
+
+def seam(figure: np.ndarray, outlines) -> np.ndarray:
+    """The coverage of the `stitch` style's dashes, on the white outside
+    `figure` and following its outer edge."""
+    style = delivery_style.STITCH_LINE
+    height, width = figure.shape
+    unit = max(height, width) / 100
+    white = figure | (_extruded_white(figure, outlines) >= 0.5)
+    sewn = ndimage.distance_transform_edt(white) > style["inset"] * unit
+    smooth = ndimage.gaussian_filter(sewn.astype(float), 0.15 * unit) >= 0.5
+    contours, _ = cv2.findContours(smooth.astype(np.uint8), cv2.RETR_CCOMP,
+                                   cv2.CHAIN_APPROX_NONE)
+    scale = 4
+    drawn = np.zeros((height * scale, width * scale), np.uint8)
+    for contour in contours:
+        loop = np.vstack([contour[:, 0, :], contour[:1, 0, :]]).astype(float)
+        run = np.append(0.0, np.cumsum(np.hypot(*np.diff(loop, axis=0).T)))
+        if run[-1] < style["loop_min"] * unit:
+            continue
+        count = max(int(round(run[-1] / (style["pitch"] * unit))), 1)
+        for start in np.arange(count) * run[-1] / count:
+            at = np.linspace(start, start + style["dash"] * unit, 8)
+            points = np.stack([np.interp(at, run, loop[:, axis]) for axis in (0, 1)], axis=1)
+            cv2.polylines(drawn, [np.round((points + 0.5) * scale).astype(np.int32)], False,
+                          255, max(1, int(round(style["width"] * unit * scale))), cv2.LINE_AA)
+    drawn = cv2.resize(drawn, (width, height), interpolation=cv2.INTER_AREA).astype(float) / 255
+    return np.where(white & ~figure, drawn, 0.0)
+
+
+def _double_layers(figure: np.ndarray, outlines
+                   ) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    """The `double` style's bands, innermost first, each running under the
+    ones inside it."""
+    style = delivery_style.DOUBLE_OUTLINE
+    unit = max(figure.shape) / 100
+    bands = _outlines(outlines)
+    white, outer = _band_colours([bands[0], bands[-1]])
+    [paper] = band_alphas(figure, bands[:1])
+    outside = ndimage.distance_transform_edt(~(figure | (paper >= 0.5)))
+    alphas, reach = [paper], 0.0
+    for part in ("inner", "gap", "outer"):
+        reach += style[part] * unit
+        alphas.append(np.where(figure, 0.0, np.clip(reach + 0.5 - outside, 0.0, 1.0)))
+    return alphas, [white, outer, white, outer]
+
+
 def _extruded_layers(figure: np.ndarray, outlines, light: str,
                      shadow_length: float | None = None
                      ) -> tuple[list[np.ndarray], list[np.ndarray]]:
@@ -719,15 +776,11 @@ def _extruded_layers(figure: np.ndarray, outlines, light: str,
     eps = delivery_style.STROKE_CUT_EPS_PCT
     white_colour, outer_colour = _band_colours(extruded_bands(outlines))
     edge_colour, crease_colour, shadow_colour = _extruded_inks(outer_colour)
-    white_w = style["white_width"] * unit
     outer_w = style["outer_width"] * unit
     line_w = style["line_width"] * unit
 
-    [paper] = band_alphas(figure, _outlines(outlines)[:1])
-    inner = figure | (paper >= 0.5)
-    white_a = np.maximum(paper, _shadow_coverage(
-        ndimage.distance_transform_edt(~inner) <= white_w, eps))
-    white = inner | (white_a >= 0.5)
+    white_a = _extruded_white(figure, outlines)
+    white = figure | (white_a >= 0.5)
     outer_a = _shadow_coverage(_extruded_region(
         white, outer_w * style["near"], outer_w * style["far"], light_vec), eps)
     region = white | (outer_a >= 0.5)
@@ -768,12 +821,19 @@ def band_layers(figure: np.ndarray, outlines=None, light: str | None = None,
                 shadow_length: float | None = None
                 ) -> tuple[list[np.ndarray], list[np.ndarray]]:
     """Each band's coverage and colour, innermost first: `_extruded_layers`
-    when `extrudes`, else the rows as given (`band_alphas`)."""
+    when `extrudes`, with the `seam` over them for `stitch`, `_double_layers`
+    for `double`, else the rows as given (`band_alphas`)."""
     if light is not None and light not in delivery_style.STROKE_CHOICES:
         valid = ", ".join(repr(key) for key in delivery_style.STROKE_CHOICES)
         raise ValueError(f"light must be null or one of {valid}, got {light!r}")
     if extrudes(outlines, light, outline_style):
-        return _extruded_layers(figure, outlines, light, shadow_length)
+        alphas, colours = _extruded_layers(figure, outlines, light, shadow_length)
+        if outline_style == "stitch":
+            return ([seam(figure, outlines), *alphas],
+                    [_band_colours(_outlines(outlines)[-1:])[0], *colours])
+        return alphas, colours
+    if outline_style == "double" and _outlines(outlines):
+        return _double_layers(figure, outlines)
     return band_alphas(figure, outlines), _band_colours(outlines)
 
 
@@ -875,6 +935,10 @@ def _light_tag_suffix(light: str | None, shadow: bool = False) -> str:
     if light in delivery_style.STROKE_LIGHTS:
         return f"-light-{light}" + ("-shadow" if shadow else "")
     return ""
+
+
+def _style_tag_suffix(extruded: bool, outline_style: str | None) -> str:
+    return f"-{outline_style}" if extruded or outline_style == "double" else ""
 
 
 def _cut_tag_suffix() -> str:
@@ -989,10 +1053,13 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
     backdrop_rgb = backdrops.render(backdrop, height, width, backdrop_palette)
     if scene is not None:
         backdrop_rgb = scene_backdrop(backdrop_rgb, light_from or light, scene)
+    framed = figure if window is None else figure & inner
     flat, bands, outline, outline_alpha = _sticker_layers(
-        figure if window is None else figure & inner, backdrop_rgb, px.shape,
+        framed, backdrop_rgb, px.shape,
         light, window, True, scene, light_from, outlines,
         outline_style, shadow_length)
+    if extruded and outline_style == "stitch":
+        coverage = coverage * (1.0 - seam(framed, outlines))
     composite = bands + coverage[..., None] * (px - bands)
     if window is not None:
         excess = raw[..., 1] - np.maximum(raw[..., 0], raw[..., 2])
@@ -1006,7 +1073,7 @@ def clean_layers(data: bytes, matte: bytes, light: str | None = None,
     keyed = not matted and _key_excess(key) >= delivery_style.KEY_DESPILL_MIN_EXCESS
     tag = ("clean-" + _bands_tag(height, width,
                                  extruded_bands(outlines) if extruded else outlines)
-           + ("-extruded" if extruded else "")
+           + _style_tag_suffix(extruded, outline_style)
            + _backdrop_tag_suffix(backdrop) + _cut_tag_suffix()
            + ("-key" if keyed else "") + ("-matted" if matted else "")
            + ("-outline" if outline_drawn.any() else ""))
@@ -1117,6 +1184,8 @@ def _transparent_over_bands(px: np.ndarray, figure: np.ndarray,
     alphas, colours = band_layers(figure, outlines, light, outline_style,
                                   shadow_length)
     extruded = extrudes(outlines, light, outline_style)
+    if extruded and outline_style == "stitch":
+        coverage = coverage * (1.0 - alphas[0])
     band_alpha = np.clip(sum(alphas, np.zeros(figure.shape)), 0.0, 1.0)
     band_rgb = _bands_over(alphas, colours, np.zeros(px.shape))
     band_rgb = band_rgb / np.maximum(band_alpha, 1e-6)[..., None]
@@ -1131,7 +1200,7 @@ def _transparent_over_bands(px: np.ndarray, figure: np.ndarray,
                       np.clip(alpha * 255, 0, 255).astype(np.uint8)])
     tag = ("transparent-"
            + _bands_tag(height, width, extruded_bands(outlines) if extruded else outlines)
-           + ("-extruded" if extruded else "") + _cut_tag_suffix() + suffix)
+           + _style_tag_suffix(extruded, outline_style) + _cut_tag_suffix() + suffix)
     return Layers(rgba, px.astype(float), coverage, np.clip(band_rgb, 0, 255),
                   band_alpha, None, tag + _light_tag_suffix(light))
 

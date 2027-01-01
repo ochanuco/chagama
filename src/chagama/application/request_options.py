@@ -44,8 +44,10 @@ from ..domain.yukari.delivery_style import (
     OUTLINE_WIDTH_MAX_PCT,
     OUTLINES_MAX,
     OUTLINE_STYLES,
+    EXTRUDED_STYLES,
     SHADOW_LENGTHS,
     STROKE_CHOICES,
+    STROKE_EVEN,
     STROKE_LIGHTS,
     Light,
 )
@@ -388,18 +390,20 @@ def deliver_arguments(options: Mapping) -> dict:
         valid = ", ".join(repr(key) for key in OUTLINE_STYLES)
         raise ValueError(
             f"outline_style must be null or one of {valid}, got {outline_style!r}")
-    if outline_style == "extruded" and outlines and len(outlines) != 2:
-        raise ValueError("outline_style extruded の outlines は白と外側の 2 本だけ")
+    if outline_style != "flat" and outlines and len(outlines) != 2:
+        raise ValueError(f"outline_style {outline_style} の outlines は白と外側の 2 本だけ")
+    if outline_style == "double" and stroke_light is RECIPE_DEFAULT:
+        stroke_light = STROKE_EVEN
     shadow_length = options.get("shadow_length")
     if shadow_length is None:
         shadow_length = (DELIVER_DEFAULTS["shadow_length"]
-                         if outline_style == "extruded" else None)
+                         if outline_style in EXTRUDED_STYLES else None)
     elif isinstance(shadow_length, bool) or shadow_length not in SHADOW_LENGTHS:
         valid = ", ".join(f"{length:g}" for length in SHADOW_LENGTHS)
         raise ValueError(
             f"shadow_length must be null or one of {valid}, got {shadow_length!r}")
-    elif outline_style != "extruded":
-        raise ValueError("shadow_length は outline_style extruded のときだけ")
+    elif outline_style not in EXTRUDED_STYLES:
+        raise ValueError("shadow_length は outline_style extruded / stitch のときだけ")
 
     see_through = options.get("see_through")
     if see_through is None:
