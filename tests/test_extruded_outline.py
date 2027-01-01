@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from scipy import ndimage
 
 from chagama.application.stage import inherited_shadow, throws_own_shadow
 from chagama.domain.yukari import delivery_style
@@ -136,3 +137,50 @@ def test_stage_does_not_cast_again_from_an_extruded_delivery(parameters, own):
 def test_stage_still_casts_from_a_flat_transparent_delivery():
     assert inherited_shadow({"transparent": True, "stroke_light": "n",
                              "outline_style": "flat"}) == "n"
+
+
+def test_a_stitch_is_the_extruded_style_with_dashes_on_its_white():
+    figure = _disc()
+    alphas, colours = delivery.band_layers(figure, None, "w", "stitch")
+    plain, plain_colours = _layers()
+    for got, want in zip(alphas[1:], plain, strict=True):
+        np.testing.assert_array_equal(got, want)
+    np.testing.assert_array_equal(colours[0], delivery._band_colours()[-1])
+    sewn = alphas[0] >= 0.5
+    white = (plain[0] >= 0.5) & ~figure
+    assert sewn.any() and not (sewn & ~white).any()
+    dashes = ndimage.label(sewn, np.ones((3, 3)))[1]
+    loop = 2 * np.pi * np.hypot(*(np.argwhere(sewn) - CENTRE).T).mean()
+    # The seam is measured along the pixel contour, up to 8% longer than the circle.
+    assert dashes == pytest.approx(
+        loop / (delivery_style.STITCH_LINE["pitch"] * SIZE / 100), rel=0.08)
+
+
+def test_a_double_is_white_colour_white_colour_the_same_all_round():
+    alphas, colours = delivery.band_layers(_disc(), None, "even", "double")
+    white, outer = delivery._band_colours()
+    for got, want in zip(colours, (white, outer, white, outer), strict=True):
+        np.testing.assert_array_equal(got, want)
+    for index in range(4):
+        band = _visible(alphas, index)
+        runs = [_run(band[CENTRE, CENTRE:]), _run(band[CENTRE, CENTRE::-1]),
+                _run(band[CENTRE:, CENTRE]), _run(band[CENTRE::-1, CENTRE])]
+        assert min(runs) >= 1 and max(runs) - min(runs) <= 1
+
+
+@pytest.mark.parametrize("style, light, colour", [
+    ("stitch", "n", "#454f86"), ("double", "even", "#454f86")])
+def test_the_new_styles_recompose_from_their_layers(style, light, colour):
+    figure = _disc()
+    rows = [{"color": "#ffffff", "width": 0.8}, {"color": colour, "width": 1.04}]
+    flat, bands, outline, alpha = delivery._sticker_layers(
+        figure, (200, 180, 230), (*figure.shape, 3), light, None, True, None, None,
+        rows, style)
+    again = flat * (1 - alpha[..., None]) + outline * alpha[..., None]
+    assert np.abs(again - bands).max() < 1.5
+
+
+def test_stage_leaves_the_stitch_shadow_alone_and_casts_for_a_double():
+    drawn = {"transparent": True, "stroke_light": "n"}
+    assert throws_own_shadow({**drawn, "outline_style": "stitch"})
+    assert not throws_own_shadow({**drawn, "outline_style": "double"})

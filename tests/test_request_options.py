@@ -155,6 +155,20 @@ class DeliverArgumentsTest(unittest.TestCase):
             deliver_arguments({"outlines": three, "outline_style": "extruded"})
         deliver_arguments({"outlines": [], "outline_style": "extruded"})
 
+    def test_a_stitch_is_extruded_and_a_double_is_even_without_a_shadow(self):
+        stitch = deliver_arguments({"outline_style": "stitch"})
+        self.assertEqual(stitch["shadow_length"], 1.0)
+        self.assertEqual(stitch["stroke_light"], RECIPE_DEFAULT)
+        double = deliver_arguments({"outline_style": "double"})
+        self.assertNotIn("shadow_length", double)
+        self.assertEqual(double["stroke_light"], "even")
+        with self.assertRaisesRegex(ValueError, "shadow_length"):
+            deliver_arguments({"shadow_length": 1, "outline_style": "double"})
+        one = [{"color": "#ffffff", "width": 0.8}]
+        for style in ("stitch", "double"):
+            with self.subTest(style=style), self.assertRaisesRegex(ValueError, "2 本"):
+                deliver_arguments({"outlines": one, "outline_style": style})
+
     def test_stroke_shadow_is_not_an_option(self):
         with self.assertRaisesRegex(ValueError, "stroke_shadow"):
             deliver_arguments({"stroke_shadow": "deep"})

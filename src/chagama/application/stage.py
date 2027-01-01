@@ -10,7 +10,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ..domain.yukari.delivery_style import STROKE_LIGHTS, Light
+from ..domain.yukari.delivery_style import EXTRUDED_STYLES, STROKE_LIGHTS, Light
 from ..domain.recipes import DEFAULT_RECIPE, backdrop_palette
 from ..infrastructure.comfyui.refinement_graph import LAYER_FIGURE_SUFFIX, LAYER_OUTLINE_SUFFIX
 from ..infrastructure.comfyui.stage_graph import (
@@ -95,7 +95,7 @@ def throws_own_shadow(parameters: dict) -> bool:
     stroke shadow, or bands drawn `extruded` from a light direction."""
     if parameters.get("stroke_shadow"):
         return True
-    return (parameters.get("outline_style") == "extruded"
+    return (parameters.get("outline_style") in EXTRUDED_STYLES
             and parameters.get("stroke_light") in STROKE_LIGHTS
             and parameters.get("outlines") != [])
 

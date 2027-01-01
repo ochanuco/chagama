@@ -92,11 +92,11 @@ outlines. `photo` is the older one-step stage-and-blur.
 - `outline_style` `extruded` (the default) draws the fixed form of
   `docs/findings/delivery.md` from a light direction, colours from the first
   and last `outlines` rows (two rows, or none for the recipe's), its shadow
-  (`shadow_length` rim widths) in `layer-outline`, so stage adds none. `flat`, the default once `outlines` is
-  given, draws the rows as given: `{"color": "#rrggbb", "width": w}`, `w` a
+  (`shadow_length` rim widths) in `layer-outline`, so stage adds none. `stitch` is that with a dashed seam on
+  the white; `double` is two outer lines all round, no shadow. `flat`, the default once `outlines` is given, draws the rows as given: `{"color": "#rrggbb", "width": w}`, `w` a
   percent of the longest side, 0 < w <= 5, at most 6, innermost first, each
   from the previous band's outer edge, the same width all round. `[]` is no
-  bands and no shadow in either style.
+  bands and no shadow in any style.
 - `matte` is the model that cuts the figure out: `rmbg3` opens the narrow gaps
   between hair and body but can drop white fur or frills, `birefnet` keeps
   those and leaves the gaps closed. Absent, a deliver keeps the matte of the
