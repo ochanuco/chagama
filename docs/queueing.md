@@ -85,15 +85,14 @@ outlines. `photo` is the older one-step stage-and-blur.
   recipe or model. A `saturation` of a drawing is delivered from the drawing
   and its cut at the saturation's `strength`, not the option's (never `keep_scene`).
 - The options are `keep_scene`, `transparent`, `backdrop`, `stroke_light`,
-  `outline_style`, `outlines`, `light`, `see_through`, `saturation` and
-  `matte`; any other key is an error. An absent `stroke_light`, `backdrop` or `saturation`
+  `outline_style`, `shadow_length`, `outlines`, `light`, `see_through`, `saturation` and `matte`; any other key is an error. An absent `stroke_light`, `backdrop` or `saturation`
   takes the recipe's `deliver.defaults`, as the WebUI sends. `light` only shades
   the stroke and tints the backdrop. `backdrop: null` without `transparent` is
   transparent; `transparent: false` keeps the white background.
 - `outline_style` `extruded` (the default) draws the fixed form of
   `docs/findings/delivery.md` from a light direction, colours from the first
-  and last `outlines` rows (two rows, or none for the recipe's), its shadow in
-  `layer-outline`, so stage adds none. `flat`, the default once `outlines` is
+  and last `outlines` rows (two rows, or none for the recipe's), its shadow
+  (`shadow_length` rim widths) in `layer-outline`, so stage adds none. `flat`, the default once `outlines` is
   given, draws the rows as given: `{"color": "#rrggbb", "width": w}`, `w` a
   percent of the longest side, 0 < w <= 5, at most 6, innermost first, each
   from the previous band's outer edge, the same width all round. `[]` is no

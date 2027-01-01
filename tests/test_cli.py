@@ -75,7 +75,7 @@ class CliTest(unittest.TestCase):
         self.assertEqual(kwargs, {
             "keep_scene": False, "transparent": False, "backdrop": "dots",
             "stroke_light": RECIPE_DEFAULT,
-            "outlines": None, "outline_style": "extruded",
+            "outlines": None, "outline_style": "extruded", "shadow_length": 1.0,
             "light": None, "saturation": 1.0})
 
     @patch.object(cli, "deliver")

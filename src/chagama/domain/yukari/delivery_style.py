@@ -40,7 +40,8 @@ STROKE_CUT_EPS_PCT = 0.5
 OUTLINE_STYLES = ("extruded", "flat")
 # Widths in percent of the longest side; `white_width` widens the first
 # row's white uniformly all round; `near` / `far`, the outer band
-# facing / away from the light, and `shadow_reach` in outer widths. `edge`,
+# facing / away from the light, and `shadow_reach`, the default of
+# SHADOW_LENGTHS, in outer widths. `edge`,
 # `crease` and `shadow` are the colours for OUTLINES[-1]; another outer colour
 # scales them per channel. `shadow` is BACKDROP_PALETTE.deep_stroke, so the
 # shadow takes the backdrop's hue.
@@ -48,8 +49,29 @@ EXTRUDED_OUTLINE = {
     "white_width": 0.24, "outer_width": 2.29, "near": 0.3, "far": 1.0,
     "line_width": 0.15, "corner_turn": 30.0,
     "edge": "#715172", "crease": "#513754",
-    "shadow_reach": 3.0, "shadow_darken": 0.4, "shadow": "#885b80",
+    "shadow_reach": 1.0, "shadow_darken": 0.4, "shadow": "#885b80",
 }
+# The shadow lengths a deliver can name (`shadow_length`), in outer widths.
+SHADOW_LENGTHS = (1.0, 1.5, 2.0, 3.0)
+
+
+class OutlineColour(NamedTuple):
+    """A ready-made colour for the outer band; any other `#rrggbb` works too."""
+    name: str
+    label: str
+    color: str
+
+
+OUTLINE_COLOURS = (
+    OutlineColour("purple", "紫", "#815f82"),
+    OutlineColour("orange", "橙", "#f48e00"),
+    OutlineColour("pink", "桃", "#e0789f"),
+    OutlineColour("magenta", "赤紫", "#a8406f"),
+    OutlineColour("navy", "紺", "#454f86"),
+    OutlineColour("sky", "水色", "#5fa9cc"),
+    OutlineColour("green", "緑", "#5f9b7c"),
+    OutlineColour("ink", "墨", "#4a4450"),
+)
 
 # Drop shadow throw, in outermost band widths, straight away from the light
 # -- the same direction that band is extruded.
@@ -672,7 +694,8 @@ LIGHT_SCENES = {
              "skin_keep": 0.5},
 }
 
-DELIVER_DEFAULTS = {"stroke_light": "n", "outline_style": "extruded", "backdrop": "dots",
+DELIVER_DEFAULTS = {"stroke_light": "n", "outline_style": "extruded",
+                    "shadow_length": EXTRUDED_OUTLINE["shadow_reach"], "backdrop": "dots",
                     "matte": MATTE_DEFAULT,
                     "saturation": SATURATION_STRENGTH["default"],
                     "outlines": [dict(outline) for outline in OUTLINES]}

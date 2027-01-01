@@ -240,6 +240,21 @@ class NodeRunTest(unittest.TestCase):
             image_tensor(swatch()), mask_tensor(alpha), gain=1.0)
         np.testing.assert_allclose((out.array[0] * 255.0).round(), alpha, atol=1)
 
+    def test_deliver_node_draws_the_shadow_at_the_length_asked_for(self):
+        pixels = np.full((200, 200, 3), 255, dtype=np.uint8)
+        pixels[60:120, 60:140] = (90, 40, 120)
+        drawn = {}
+        for length in (0.0, 1.0, 3.0):
+            *_, outline, _ = nodes.YukariDeliver().run(
+                image_tensor(pixels), mask_tensor((pixels[..., 0] < 255) * np.uint8(255)),
+                keep_scene=False, transparent=True, matted=True, stroke_light="n",
+                outlines=json.dumps([{"color": "#ffffff", "width": 0.8},
+                                     {"color": "#5fa9cc", "width": 1.04}]),
+                outline_style="extruded", shadow_length=length)
+            drawn[length] = np.nonzero(outline.array[0, ..., 3].any(axis=1))[0].max()
+        self.assertEqual(drawn[0.0], drawn[1.0])
+        self.assertGreater(drawn[3.0], drawn[1.0] + 5)
+
     def test_deliver_matted_takes_the_alpha_as_coverage(self):
         node = nodes.YukariDeliver()
         alpha = matte_array()

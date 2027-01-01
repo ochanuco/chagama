@@ -44,6 +44,7 @@ from ..domain.yukari.delivery_style import (
     OUTLINE_WIDTH_MAX_PCT,
     OUTLINES_MAX,
     OUTLINE_STYLES,
+    SHADOW_LENGTHS,
     STROKE_CHOICES,
     STROKE_LIGHTS,
     Light,
@@ -58,7 +59,7 @@ from .redraw import HIRES_DENOISE
 
 _KNOWN_DELIVER_OPTIONS = frozenset({
     "keep_scene", "transparent", "backdrop", "stroke_light", "outlines",
-    "outline_style", "matte", "light",
+    "outline_style", "shadow_length", "matte", "light",
     "see_through", "saturation", "magenta",
 })
 # The see-through gain's range; 1 is the cut as solved.
@@ -389,6 +390,16 @@ def deliver_arguments(options: Mapping) -> dict:
             f"outline_style must be null or one of {valid}, got {outline_style!r}")
     if outline_style == "extruded" and outlines and len(outlines) != 2:
         raise ValueError("outline_style extruded の outlines は白と外側の 2 本だけ")
+    shadow_length = options.get("shadow_length")
+    if shadow_length is None:
+        shadow_length = (DELIVER_DEFAULTS["shadow_length"]
+                         if outline_style == "extruded" else None)
+    elif isinstance(shadow_length, bool) or shadow_length not in SHADOW_LENGTHS:
+        valid = ", ".join(f"{length:g}" for length in SHADOW_LENGTHS)
+        raise ValueError(
+            f"shadow_length must be null or one of {valid}, got {shadow_length!r}")
+    elif outline_style != "extruded":
+        raise ValueError("shadow_length は outline_style extruded のときだけ")
 
     see_through = options.get("see_through")
     if see_through is None:
@@ -411,6 +422,8 @@ def deliver_arguments(options: Mapping) -> dict:
         "stroke_light": stroke_light,
         "outlines": outlines,
         "outline_style": outline_style,
+        **({"shadow_length": float(shadow_length)}
+           if shadow_length is not None else {}),
         "light": light,
         "saturation": 0.0 if keep_scene else saturation,
         **({"magenta": 0.0 if keep_scene else magenta}
