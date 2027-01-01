@@ -388,12 +388,22 @@ class DeliverSectionTest(unittest.TestCase):
     def test_defaults_are_the_delivery_recipe_and_valid_options(self):
         defaults = self.section()["defaults"]
         self.assertEqual(defaults, {"stroke_light": "n", "outline_style": "extruded",
+                                    "shadow_length": 1.0,
                                     "backdrop": "dots", "matte": "rmbg3",
                                     "saturation": 1.0})
         self.assertIn(defaults["matte"], self.section()["matte"])
         self.assertEqual(self.section()["white_band"], {"color": "#ffffff", "width": 0.3})
         self.assertLessEqual(set(defaults), _KNOWN_DELIVER_OPTIONS)
         deliver_arguments(defaults)
+
+    def test_publishes_the_outline_choices_with_each_recipes_own_among_them(self):
+        for recipe in ("yukari", "akari"):
+            with self.subTest(recipe):
+                section = self.section(recipe)
+                self.assertIn(section["defaults"]["shadow_length"], section["shadow_length"])
+                colours = [colour["color"] for colour in section["outline_colors"]]
+                self.assertIn(section["outlines"]["default"][-1]["color"], colours)
+                self.assertEqual(len(set(colours)), len(colours))
 
     def test_publishes_the_saturation_range_the_figure_is_compressed_with(self):
         saturation = self.section()["saturation"]

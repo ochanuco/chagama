@@ -39,8 +39,8 @@ colours in `domain/recipes.py`, all fingerprinted by `scripts/delivery_check.py`
   own ink mark the far edge against the shadow, the walls from the white's
   corners turning 30 degrees or more (`#715172` for yukari), and the white's
   far edge (`#513754`); another rim colour scales both per channel.
-  The shadow runs three rim widths away from the
-  light, from 0.4 to none, in the purple the backdrops deepen toward, so
+  The shadow runs one rim width away from the
+  light (`shadow_length`: 1, 1.5, 2 or 3), from 0.4 to none, in the purple the backdrops deepen toward, so
   it keeps the backdrop's hue; another rim colour scales it like the
   lines. Stage casts no second one. A
   request that names `outlines` is `flat` unless it says otherwise: the rows

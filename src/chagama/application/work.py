@@ -174,6 +174,8 @@ def _execute_deliver(services: WorkServices, row: Mapping) -> dict:
     magenta = result.pop("magenta", arguments.get("magenta"))
     result["resolved_options"] = {**options, "outlines": outlines,
                                   "outline_style": arguments["outline_style"],
+                                  **({"shadow_length": arguments["shadow_length"]}
+                                     if "shadow_length" in arguments else {}),
                                   **({"matte": result.pop("matte")}
                                      if "matte" in result else {}),
                                   "saturation": result.pop("saturation",

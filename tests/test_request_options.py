@@ -83,7 +83,17 @@ class DeliverArgumentsTest(unittest.TestCase):
         self.assertEqual(deliver_arguments({}), {
             "keep_scene": False, "transparent": False, "backdrop": "dots",
             "stroke_light": RECIPE_DEFAULT, "outlines": None,
-            "outline_style": "extruded", "light": None, "saturation": 1.0})
+            "outline_style": "extruded", "shadow_length": 1.0, "light": None,
+            "saturation": 1.0})
+
+    def test_the_shadow_length_is_one_of_the_published_and_extruded_only(self):
+        self.assertEqual(deliver_arguments({"shadow_length": 2})["shadow_length"], 2.0)
+        self.assertNotIn("shadow_length", deliver_arguments({"outline_style": "flat"}))
+        for bad in (0, 2.5, True, "1"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "shadow_length"):
+                deliver_arguments({"shadow_length": bad})
+        with self.assertRaisesRegex(ValueError, "extruded"):
+            deliver_arguments({"shadow_length": 1, "outline_style": "flat"})
 
     def test_saturation_is_a_strength_from_zero_to_one_and_off_for_a_kept_scene(self):
         self.assertEqual(deliver_arguments({"saturation": 0})["saturation"], 0.0)

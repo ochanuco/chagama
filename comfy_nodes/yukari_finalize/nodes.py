@@ -166,12 +166,13 @@ class YukariDeliver:
             "backdrop_palette": ("STRING", {"default": ""}),
             "magenta": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01}),
             "outline_style": ("STRING", {"default": ""}),
+            "shadow_length": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 3.0, "step": 0.1}),
         }}
 
     def run(self, image, matte, keep_scene, transparent=False, stroke_light="",
             backdrop="", light_scene="", light_from="", matted=False, outlines="",
             silhouette=None, saturation=0.0, backdrop_palette="", magenta=0.0,
-            outline_style=""):
+            outline_style="", shadow_length=0.0):
         picture, figure, outline, backdrop_png, tag = delivery.deliver_pngs(
             bridge.image_to_png(image), bridge.mask_to_png(matte),
             keep_scene=keep_scene, transparent=transparent,
@@ -181,7 +182,8 @@ class YukariDeliver:
             silhouette=None if silhouette is None else bridge.mask_to_png(silhouette),
             figure_colour=saturating.figure_colour(saturation, magenta),
             backdrop_palette=_palette(backdrop_palette),
-            outline_style=outline_style or None)
+            outline_style=outline_style or None,
+            shadow_length=shadow_length or None)
         mode = "RGBA" if (transparent and not keep_scene) else "RGB"
         # A transparent delivery has no backdrop layer; this output is never saved.
         backdrop_image = bridge.png_to_image(

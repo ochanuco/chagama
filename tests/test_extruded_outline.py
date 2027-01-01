@@ -91,6 +91,17 @@ def test_the_shadow_fades_along_its_throw_away_from_the_light():
     assert np.all(np.diff(lit[1:]) <= 1e-9)
 
 
+def test_the_shadow_runs_the_length_asked_for_and_moves_nothing_else():
+    figure = _disc()
+    unit = SIZE / 100 * delivery_style.EXTRUDED_OUTLINE["outer_width"]
+    default, _ = _layers()
+    for length in delivery_style.SHADOW_LENGTHS:
+        alphas, _ = delivery.band_layers(figure, None, "w", "extruded", length)
+        assert abs(_run(alphas[-1][CENTRE, CENTRE:] > 0) - unit * length) <= 3
+        for got, want in zip(alphas[:-1], default[:-1]):
+            np.testing.assert_array_equal(got, want)
+
+
 def test_yukari_inks_are_the_agreed_colours():
     _, colours = _layers()
     hexes = ["#%02x%02x%02x" % tuple(int(round(v)) for v in colour)

@@ -131,6 +131,12 @@ class DeliverGraphTest(unittest.TestCase):
     def test_see_through_one_adds_no_node(self):
         self.assertNotIn("YukariSeeThrough", classes(build(see_through=1.0)))
 
+    def test_the_shadow_length_reaches_the_node_only_when_given(self):
+        [(_, delivered)] = nodes_of(build(shadow_length=2.0), "YukariDeliver")
+        self.assertEqual(delivered["inputs"]["shadow_length"], 2.0)
+        [(_, delivered)] = nodes_of(build(), "YukariDeliver")
+        self.assertNotIn("shadow_length", delivered["inputs"])
+
     def test_keep_scene_skips_the_foreground_and_composites_with_the_alpha(self):
         graph = build(keep_scene=True)
         self.assertNotIn("YukariForeground", classes(graph))
@@ -741,6 +747,16 @@ class SaturationBeforeOutlinesTest(unittest.TestCase):
                 [(_, delivered)] = nodes_of(svc.comfyui.submitted[0], "YukariDeliver")
                 self.assertEqual(delivered["inputs"].get("magenta"), expected)
                 self.assertEqual(result["magenta"], expected or 0.0)
+
+    def test_the_shadow_length_is_drawn_and_recorded(self):
+        management = ManagementFake(contexts={"drw": DRAWING})
+        with tempfile.TemporaryDirectory() as directory:
+            svc = services(directory, management=management)
+            deliver("drw", svc, outline_style="extruded", shadow_length=1.5,
+                    request_id="r1", key_prefix="request:r1")
+            [(_, delivered)] = nodes_of(svc.comfyui.submitted[0], "YukariDeliver")
+        self.assertEqual(delivered["inputs"]["shadow_length"], 1.5)
+        self.assertEqual(self.resolution(management)["parameters"]["shadow_length"], 1.5)
 
     def test_an_explicit_magenta_wins_and_a_kept_scene_has_none(self):
         raw = context_of("generate", {"pose": "stand", "costume": "rei"})
