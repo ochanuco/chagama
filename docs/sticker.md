@@ -2,7 +2,7 @@
 
 A `sticker` puts a flat shape on a thing in a drawing, such as the rabbit on a
 mug. It changes no other pixel and redraws nothing. The workbench calls it
-ステッカー and puts it between 描き直し (`redraw`) and 彩度 (`saturation`).
+ステッカー.
 
 ## Source and output
 
@@ -29,10 +29,9 @@ The options, their ranges and the sticker names are in the catalog's top-level
 
 ## The browser preview
 
-The workbench bends the catalog's picture of the sticker with the same formula
-as `surface` in `imaging/stickers.py`; the shading is only in the result.
-`tests/fixtures/sticker_surface.json` pins the formula, and chimera tests its
-port against a copy of it: a change to the formula changes both.
+The workbench bends the catalog's picture of the sticker with its own copy of
+the formula in `surface` (`imaging/stickers.py`), so a change to one is a change
+to both repositories. The shading is only in the result.
 
 ## Adding a shape
 
