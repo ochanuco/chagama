@@ -29,7 +29,7 @@ from ..domain.anima.legwear import LEGWEAR_STATES, LEGWEARS
 from ..domain.anima.loras import PATCH_LORAS
 from ..domain.anima.style import HEIGHT, WIDTH
 from ..domain.recipes import DEFAULT_RECIPE, RECIPES, RecipeEntry, deliver_outlines
-from ..domain.yukari import backdrop_style, trail_style
+from ..domain.yukari import backdrop_style, sticker_style, trail_style
 from ..domain.yukari.delivery_style import (
     BACKDROP,
     DELIVER_DEFAULTS,
@@ -80,6 +80,7 @@ from ..domain.yukari.delivery_style import (
 from ..infrastructure.imaging import backdrops as backdrop_patterns
 from ..infrastructure.imaging.backdrops import previews as backdrop_previews
 from ..infrastructure.imaging.backdrops import thumbnail as backdrop_thumbnail
+from ..infrastructure.imaging.stickers import art_png
 from ..infrastructure.imaging.depth_blur import sharp_reach_per_f
 from .generate import KNOWN_PARAMETERS, RECIPE_REJECTED_PARAMETERS
 from .redraw import HIRES_DENOISE
@@ -418,6 +419,27 @@ def _lighting_block() -> dict:
     }
 
 
+def _sticker_block() -> dict:
+    return {
+        "stickers": [{"name": name, "label": entry.label,
+                      "image": _data_uri("png", art_png(name, white_band=False)),
+                      "image_white_band": _data_uri("png", art_png(name, white_band=True))}
+                     for name, entry in sticker_style.STICKERS.items()],
+        "default": sticker_style.STICKER_DEFAULT,
+        "margin": sticker_style.STICKER_MARGIN,
+        "height": sticker_style.STICKER_HEIGHT,
+        "angle": sticker_style.STICKER_ANGLE,
+        "curve": {**sticker_style.STICKER_CURVE,
+                  "bend": sticker_style.STICKER_CURVE_MAX,
+                  "tilt": sticker_style.STICKER_TILT},
+        "white_band": {"default": True},
+        "help": "put on a drawing before its saturation and deliver: position is the "
+                "centre as fractions [x, y] and is required, height a share of the "
+                "picture's, angle clockwise degrees, curve the bend of an upright "
+                "cylinder seen from above (negative: from below)",
+    }
+
+
 def build_catalog(git: dict) -> dict:
     """The catalog document for this worker checkout. Pure -- no I/O."""
     return {
@@ -438,6 +460,7 @@ def build_catalog(git: dict) -> dict:
                        "help": "compresses a delivery's figure and outline layers, "
                                "outline colours included; refused for a deliver that "
                                "already compressed its figure (saturation > 0)"},
+        "sticker": _sticker_block(),
         "backdrops": _backdrops_block(RECIPES[DEFAULT_RECIPE].backdrop_palette),
     }
 

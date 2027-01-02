@@ -263,7 +263,7 @@ create_request        a step on a picture, as a kind with
 get_request           status of any of the above; list_requests for the queue.
 ```
 
-The other steps (`saturation`, `trail`, `lighting`, `dof`, `lens`, `photo`)
+The other steps (`sticker`, `saturation`, `trail`, `lighting`, `dof`, `lens`, `photo`)
 are kinds of `create_request` too; docs/queueing.md lists what each does and
 the order they run in (blur before bending). A round is not closed until the pick has
 been delivered: what `generate` and `redraw` leave is the

@@ -27,6 +27,7 @@ from chagama.infrastructure.imaging import (
 from chagama.infrastructure.imaging import light as lighting
 from chagama.infrastructure.imaging import saturation as saturating
 from chagama.infrastructure.imaging import stage as staging
+from chagama.infrastructure.imaging import stickers
 from chagama.infrastructure.imaging import trail as trailing
 
 from . import bridge, vitmatte
@@ -448,6 +449,31 @@ class YukariSaturation:
                 bridge.png_to_image(outline_png, "RGBA"))
 
 
+class YukariSticker:
+    CATEGORY = "yukari"
+    RETURN_TYPES = ("IMAGE", "IMAGE")
+    RETURN_NAMES = ("image", "cutout")
+    FUNCTION = "run"
+
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {"required": {
+            "picture": ("IMAGE",),
+            "placed": ("STRING", {"default": ""}),
+        }, "optional": {
+            "cutout": ("IMAGE",),
+            "cutout_mask": ("MASK",),
+        }}
+
+    def run(self, picture, placed, cutout=None, cutout_mask=None):
+        image, cutout_png = stickers.sticker_pngs(
+            bridge.image_to_png(picture),
+            bridge.loaded_rgba_png(cutout, cutout_mask) if cutout is not None else None,
+            json.loads(placed))
+        return (bridge.png_to_image(image),
+                bridge.png_to_image(cutout_png, "RGBA") if cutout_png is not None else None)
+
+
 class YukariTrail:
     CATEGORY = "yukari"
     RETURN_TYPES = ("IMAGE", "IMAGE", "IMAGE")
@@ -700,6 +726,7 @@ NODE_CLASS_MAPPINGS = {
     "YukariStage": YukariStage,
     "YukariRelight": YukariRelight,
     "YukariTrail": YukariTrail,
+    "YukariSticker": YukariSticker,
     "YukariOver": YukariOver,
     "YukariPhotoDepthOfField": YukariPhotoDepthOfField,
     "YukariPoseSkeleton": YukariPoseSkeleton,
@@ -725,6 +752,7 @@ NODE_DISPLAY_NAME_MAPPINGS = {
     "YukariStage": "Yukari Stage",
     "YukariRelight": "Yukari Relight",
     "YukariTrail": "Yukari Trail",
+    "YukariSticker": "Yukari Sticker",
     "YukariOver": "Yukari Over",
     "YukariPhotoDepthOfField": "Yukari Photo Depth of Field",
     "YukariPoseSkeleton": "Yukari Pose Skeleton",

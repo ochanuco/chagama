@@ -167,7 +167,9 @@ def _record(services: StageServices, *, generation_id: str, context: dict,
         index=0, idempotency_key=generation_key(key_prefix, 0, 0))
     for role, (layer_name, layer_data) in layers.items():
         attach_asset(management, rendered["id"], role=role, name=layer_name,
-                     data=layer_data, idempotency_key=asset_key(key_prefix, 0, role))
+                     data=layer_data, idempotency_key=asset_key(key_prefix, 0, role),
+                     content_type=("application/json" if layer_name.endswith(".json")
+                                   else "image/png"))
         services.emit(f"{layer_name} -> {role} on {rendered['id']}")
     management.request("PATCH", f"/api/v1/jobs/{job['id']}", {"status": "ingested"})
     note_ingested(services.comfyui, prompt_id)

@@ -50,7 +50,8 @@ DRAIN_FILE = "worker/drain"
 # Must track the `work` subparser's own defaults in interfaces/cli.py by
 # hand -- no single source both can read.
 DEFAULT_KINDS = ("generate", "redraw", "deliver", "dof", "lens", "photo", "stage",
-                 "trail", "lighting", "saturation", "reference", "reference_render", "train")
+                 "trail", "lighting", "saturation", "sticker", "reference",
+                 "reference_render", "train")
 
 
 def default_worker_id() -> str:

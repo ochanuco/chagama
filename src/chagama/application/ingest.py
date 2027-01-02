@@ -17,9 +17,11 @@ from ..infrastructure.comfyui.refinement_graph import (
     LAYER_OUTLINE_SUFFIX,
 )
 from ..infrastructure.comfyui.stage_graph import (
+    CUTOUT_SUFFIX,
     LAYER_FRONT_SUFFIX,
     LIT_SUFFIX,
     STAGE_SUFFIX,
+    STICKER_SUFFIX,
     TRAIL_SUFFIX,
 )
 from ..infrastructure.imaging.safety import rate_image
@@ -97,6 +99,12 @@ def classify_saturation_outputs(outputs: list) -> dict[str, list]:
     """A saturation submission's outputs by role: the `delivered` picture and
     its `layer-*` layers."""
     return _by_suffix(outputs, {"delivered": DELIVERED_SUFFIX, **LAYER_ROLES})
+
+
+def classify_sticker_outputs(outputs: list) -> dict[str, list]:
+    """A sticker submission's outputs by role: the `picture`, and its
+    `cutout` when the source had one."""
+    return _by_suffix(outputs, {"picture": STICKER_SUFFIX, "cutout": CUTOUT_SUFFIX})
 
 
 def classify_redraw_outputs(outputs: list) -> dict[str, list]:

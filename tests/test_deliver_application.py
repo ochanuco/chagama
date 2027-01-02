@@ -707,6 +707,25 @@ class SaturationBeforeOutlinesTest(unittest.TestCase):
         self.assertEqual(job[2]["source_generation_id"], "src")
         self.assertEqual(result["saturation"], 0.6)
 
+    def test_a_sticker_on_a_cut_redraw_keeps_its_cut_through_saturation_and_delivery(self):
+        stuck = context_of("sticker", {"kind": "sticker", "base_generation": "drw",
+                                       "cut": True, "matte": "rmbg3"})
+        saturated = context_of("saturation", {
+            "kind": "saturation", "base_generation": "stk", "strength": 0.6, "matte": "rmbg3"})
+        contexts = {"stk": stuck, "src": saturated, "drw": DRAWING,
+                    "raw": context_of("generate", {"pose": "stand", "costume": "rei"})}
+        cut = json.dumps(current_cut("rmbg3")).encode()
+        for source in ("stk", "src"):
+            management = ManagementFake(contexts=contexts, generation_assets={
+                "stk": {"alpha": b"carried-alpha", "cut": cut}})
+            with self.subTest(source=source), tempfile.TemporaryDirectory() as directory:
+                svc = services(directory, management=management)
+                result = deliver(source, svc)
+                self.assertEqual([data for _, data in svc.comfyui.uploaded],
+                                 [b"picked:stk", b"carried-alpha"])
+                self.assertNotIn("YukariMatting", classes(svc.comfyui.submitted[0]))
+                self.assertEqual((result["matte"], result["magenta"]), ("rmbg3", 1.0))
+
     def test_its_delivery_keeps_its_matte_unless_another_is_named(self):
         saturated = context_of("saturation", {
             "kind": "saturation", "base_generation": "drw", "strength": 0.6,

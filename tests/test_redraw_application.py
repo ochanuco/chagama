@@ -189,6 +189,11 @@ class SourceRulesTest(RedrawCase):
                 self.refusal({"src": record(graph=ANIMA_GRAPH)},
                              "unsupported redraw method", method=method)
 
+    def test_a_sticker_is_refused(self):
+        self.refusal({"src": record(graph={"1": {"class_type": "YukariSticker", "inputs": {}}},
+                                    kind="sticker")},
+                     "描き直し", method="hires", hires=2048, denoise=0.45)
+
     def test_a_layerdiffuse_source_is_refused(self):
         graph = {**ANIMA_GRAPH, "20": {"class_type": "LayeredDiffusionApply",
                                        "inputs": {}}}

@@ -578,6 +578,28 @@ class ExecuteTest(unittest.TestCase):
                              (42, "#d77d00"))
             self.assertNotIn("seed", {k for k in result if k != "resolved_options"})
 
+    def test_sticker_kind_reports_every_option_as_resolved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            calls = []
+
+            def fake_sticker(generation_id, stage_services, **kwargs):
+                calls.append((generation_id, stage_services, kwargs))
+                return {"generation_ids": ["g7"]}
+
+            services = dataclasses.replace(
+                make_services(directory, ManagementFake()), sticker=fake_sticker)
+            row = {**saturation_row(), "kind": "sticker",
+                   "payload": {"generation_id": "gen-1",
+                               "options": {"position": [0.3, 0.6], "curve": 0.5}}}
+            result = execute(services, row)
+            generation_id, stage_services, kwargs = calls[0]
+            self.assertEqual((generation_id, stage_services), ("gen-1", "stage-services"))
+            self.assertEqual(result["resolved_options"], kwargs["placed"])
+            self.assertEqual((kwargs["placed"]["position"], kwargs["placed"]["curve"]),
+                             ([0.3, 0.6], 0.5))
+            with self.assertRaisesRegex(SystemExit, "position"):
+                execute(services, {**row, "payload": {"generation_id": "gen-1"}})
+
     def test_saturation_of_a_drawing_cuts_it_out_with_the_deliver_services(self):
         with tempfile.TemporaryDirectory() as directory:
             calls = []
@@ -690,11 +712,13 @@ class ExecuteTest(unittest.TestCase):
         self.assertEqual(
             WorkServices.__dataclass_fields__["kinds"].default,
             ("generate", "redraw", "deliver", "dof", "lens", "photo", "stage",
-             "trail", "lighting", "saturation", "reference", "reference_render", "train"))
+             "trail", "lighting", "saturation", "sticker", "reference",
+             "reference_render", "train"))
         self.assertEqual(
             DEFAULT_KINDS,
             ("generate", "redraw", "deliver", "dof", "lens", "photo", "stage",
-             "trail", "lighting", "saturation", "reference", "reference_render", "train"))
+             "trail", "lighting", "saturation", "sticker", "reference",
+             "reference_render", "train"))
 
     def test_train_without_services_fails(self):
         with tempfile.TemporaryDirectory() as directory:

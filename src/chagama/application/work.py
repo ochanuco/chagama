@@ -25,6 +25,7 @@ from .lens import LensServices, lens
 from .photo import PhotoServices, photo
 from .picture_source import is_delivered
 from .stage import StageServices, lighting, saturation, stage, trail
+from .sticker import sticker
 from .redraw import RedrawServices, redraw
 from .reference import (
     ReferenceImageMissing,
@@ -40,6 +41,7 @@ from .request_options import (
     lighting_arguments,
     trail_arguments,
     saturation_arguments,
+    sticker_arguments,
     photo_arguments,
     stage_arguments,
     redraw_arguments,
@@ -87,6 +89,7 @@ class WorkServices:
     lighting: Callable[..., dict] = lighting
     trail: Callable[..., dict] = trail
     saturation: Callable[..., dict] = saturation
+    sticker: Callable[..., dict] = sticker
     saturate_drawing: Callable[..., dict] = saturate_drawing
     reference: Callable[..., dict] = reference
     reference_render: Callable[..., dict] = reference_render
@@ -96,7 +99,7 @@ class WorkServices:
     heartbeat_interval: float = 30
     kinds: tuple[str, ...] = ("generate", "redraw", "deliver", "dof", "lens",
                               "photo", "stage", "trail", "lighting", "saturation",
-                              "reference", "reference_render", "train")
+                              "sticker", "reference", "reference_render", "train")
     heartbeat: Callable[..., Heartbeat] = Heartbeat
     keep_awake: Callable[[], AbstractContextManager] = nullcontext
     hub: Callable[[], Connection] | None = None
@@ -341,6 +344,23 @@ def _execute_saturation(services: WorkServices, row: Mapping) -> dict:
     return result
 
 
+def _execute_sticker(services: WorkServices, row: Mapping) -> dict:
+    payload = row.get("payload") or {}
+    generation_id = payload.get("generation_id")
+    if not generation_id:
+        raise SystemExit("sticker payload.generation_id is required")
+    context, _ = fetch_source(services.management, generation_id)
+    try:
+        placed = sticker_arguments(payload.get("options") or {})
+    except ValueError as error:
+        raise SystemExit(str(error)) from error
+    result = services.sticker(generation_id, services.stage_services, placed=placed,
+                              key_prefix=f"request:{row['id']}", request_id=row["id"],
+                              context=context)
+    result["resolved_options"] = placed
+    return result
+
+
 def _execute_reference(services: WorkServices, row: Mapping) -> dict:
     if services.reference_services is None:
         raise SystemExit("this worker has no reference services")
@@ -390,6 +410,8 @@ def execute(services: WorkServices, row: Mapping) -> dict:
         return _execute_lighting(services, row)
     if kind == "saturation":
         return _execute_saturation(services, row)
+    if kind == "sticker":
+        return _execute_sticker(services, row)
     if kind == "reference":
         return _execute_reference(services, row)
     if kind == "reference_render":
