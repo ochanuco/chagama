@@ -436,6 +436,14 @@ class DeliverSectionTest(unittest.TestCase):
         self.assertEqual((lens["radius"]["min"], lens["radius"]["max"],
                           lens["radius"]["default"]), (0.05, 1.0, 0.3))
 
+    def test_publishes_the_stickers_with_both_pictures_and_the_ranges(self):
+        section = build_catalog(GIT)["sticker"]
+        self.assertEqual([entry["name"] for entry in section["stickers"]], ["rabbit"])
+        for key in ("image", "image_white_band"):
+            self.assertTrue(section["stickers"][0][key].startswith("data:image/png;base64,"))
+        self.assertEqual(set(section["height"]), {"min", "max", "default"})
+        self.assertEqual((section["curve"]["min"], section["curve"]["max"]), (-1.0, 1.0))
+
     def test_publishes_the_saturation_section_at_the_catalog_root(self):
         saturation = build_catalog(GIT)["saturation"]
         self.assertEqual(saturation["strength"], {"min": 0.0, "max": 1.0, "default": 1.0})

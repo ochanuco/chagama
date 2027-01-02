@@ -17,6 +17,8 @@ STAGE_SUFFIX = "-set"
 LIT_SUFFIX = "-lit"
 TRAIL_SUFFIX = "-trailed"
 LAYER_FRONT_SUFFIX = "-layer-front"
+STICKER_SUFFIX = "-stickered"
+CUTOUT_SUFFIX = "-cutout"
 
 
 def _builder() -> tuple[dict, Callable[[], str], Callable[[str], str]]:
@@ -129,6 +131,25 @@ def saturation_graph(figure_image: str, outline_image: str, prefix: str, *,
     _save(graph, allocate, [saturation_id, 2], prefix + LAYER_OUTLINE_SUFFIX)
     if backdrop_id is not None:
         _save(graph, allocate, [backdrop_id, 0], prefix + LAYER_BACKDROP_SUFFIX)
+    return graph
+
+
+def sticker_graph(picture_image: str, prefix: str, *, placed: dict,
+                  cutout_image: str | None = None) -> dict:
+    """Put the `placed` sticker on the uploaded picture, saved under `prefix`
+    + STICKER_SUFFIX, and on its uploaded transparent `cutout_image` when
+    there is one, saved beside it."""
+    graph, allocate, load = _builder()
+    picture_id = load(picture_image)
+    inputs = {"picture": [picture_id, 0], "placed": json.dumps(placed, sort_keys=True)}
+    if cutout_image is not None:
+        cutout_id = load(cutout_image)
+        inputs.update({"cutout": [cutout_id, 0], "cutout_mask": [cutout_id, 1]})
+    sticker_id = allocate()
+    graph[sticker_id] = {"class_type": "YukariSticker", "inputs": inputs}
+    _save(graph, allocate, [sticker_id, 0], prefix + STICKER_SUFFIX)
+    if cutout_image is not None:
+        _save(graph, allocate, [sticker_id, 1], prefix + CUTOUT_SUFFIX)
     return graph
 
 

@@ -52,7 +52,7 @@ from ..domain.yukari.delivery_style import (
     Light,
 )
 from ..domain.recipes import backdrop_palette, deliver_outlines, frame_bands
-from ..domain.yukari import trail_style
+from ..domain.yukari import sticker_style, trail_style
 from ..infrastructure.imaging.backdrops import PATTERNS, is_backdrop
 from ..infrastructure.imaging.backdrops import paper as default_paper
 from .deliver import RECIPE_DEFAULT
@@ -85,6 +85,8 @@ _KNOWN_FRAME_KEYS = frozenset({"box", "sides", "line", "rim", "paper", "canvas",
                                "strokes"})
 
 _KNOWN_LIGHTING_OPTIONS = frozenset({"direction", "strength", "scene"})
+_KNOWN_STICKER_OPTIONS = frozenset(
+    {"sticker", "position", "height", "angle", "curve", "white_band"})
 _KNOWN_SATURATION_OPTIONS = frozenset({"strength", "matte"})
 _KNOWN_TRAIL_OPTIONS = frozenset({
     "template", "points", "front", "path", "rule", "width", "color", "head",
@@ -755,6 +757,28 @@ def trail_arguments(options: Mapping, *, recipe: str | None = None) -> dict:
         "in_frame": _flag(options, "in_frame", True),
         "seed": seed,
     }
+
+
+def sticker_arguments(options: Mapping) -> dict:
+    """Validate a sticker request's `options` and map it to sticker()'s
+    `placed`: which one, its centre (`position`, required), its height, tilt,
+    bend and white border."""
+    if not isinstance(options, Mapping):
+        raise ValueError(
+            f"sticker options must be an object, got {type(options).__name__}")
+    unknown = sorted(set(options) - _KNOWN_STICKER_OPTIONS)
+    if unknown:
+        raise ValueError(f"sticker が受け付けない option です: {', '.join(unknown)}")
+    position = _point(options, "position", None)
+    if position is None:
+        raise ValueError("position は必須です。貼る位置の中心を [x, y] で渡してください")
+    return {"sticker": _choice(options, "sticker", tuple(sticker_style.STICKERS),
+                               sticker_style.STICKER_DEFAULT),
+            "position": list(position),
+            "height": _ranged(options, "height", sticker_style.STICKER_HEIGHT),
+            "angle": _ranged(options, "angle", sticker_style.STICKER_ANGLE),
+            "curve": _ranged(options, "curve", sticker_style.STICKER_CURVE),
+            "white_band": _flag(options, "white_band", True)}
 
 
 def saturation_arguments(options: Mapping) -> dict:

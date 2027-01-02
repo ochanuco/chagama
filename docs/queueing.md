@@ -29,6 +29,7 @@ Options, defaults and ranges live here:
 | `generate` | a request.json body | render the recipe with its parameters and patches |
 | `redraw` | `{generation_id, options}` | one pixel-changing `method` (`hires`) on a picture Generation; uploads one white-background picture |
 | `deliver` | `{generation_id, options}` | cut and decorate a picture Generation: backdrop, outline bands; never redraws |
+| `sticker` | `{generation_id, options}` | put a sticker on a drawing, or a cut `redraw` with its cutout, before `saturation` and `deliver` ([sticker.md](sticker.md)) |
 | `saturation` | `{generation_id, options}` | on a drawing: cut the figure out with no outline and compress its saturation, for a later `deliver` to outline; on a delivery: compress its figure and outline layers and recompose the picture |
 | `stage` | `{generation_id, options}` | set a delivery's figure and outline layers on a backdrop pattern, in a frame or in a photo, unblurred |
 | `trail` | `{generation_id, options}` | draw a shooting-star trail across a staged picture, behind the figure on some stretches and over it on others ([trail.md](trail.md)) |
@@ -41,11 +42,11 @@ Options, defaults and ranges live here:
 
 A `finalize`, `repair` or `masked_redraw` row is refused. They stack as
 separate requests in the workbench's order: `redraw` (white background),
-`saturation` (on the drawing), `deliver` (transparent; with no `saturation`
-before it, it compresses the figure itself), `stage`, `trail`, `lighting`, `dof`,
-then `lens`. A cut `redraw` (`cut: true`, with `cutout` and `alpha`) and a
-`saturation` of a drawing stand in for a transparent delivery with no
-outlines. `photo` is the older one-step stage-and-blur.
+`sticker`, `saturation` (on the drawing), `deliver` (transparent; with no
+`saturation` before it, it compresses the figure itself), `stage`, `trail`,
+`lighting`, `dof`, then `lens`. A cut `redraw` (`cut: true`, with `cutout` and
+`alpha`), a `sticker` on one and a `saturation` of a drawing stand in for a
+transparent delivery with no outlines. `photo` is the older one-step stage-and-blur.
 
 ## Rules the code spreads across files
 

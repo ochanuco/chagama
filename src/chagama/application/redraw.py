@@ -45,6 +45,7 @@ from .picture_source import DERIVED_KINDS, check_resample_source, is_delivered
 HIRES_DENOISE = 0.45
 
 LINEAGE_HOPS = 10
+STICKER_SOURCE = "ステッカーを貼った絵は描き直せません。描き直してから貼ってください"
 DELIVERED_SOURCE = ("納品済みの絵は redraw できません。"
                     "描き直しの元になる絵を指定してください")
 
@@ -96,6 +97,8 @@ def _load_source(generation_id: str, services: RedrawServices,
     request = context["request"]
     if is_delivered(request):
         raise SystemExit(DELIVERED_SOURCE)
+    if (request.get("parameters") or {}).get("kind") == "sticker":
+        raise SystemExit(STICKER_SOURCE)
     picked = management.fetch_generation_image(generation_id)
     parameters = request.get("parameters") or {}
     derived = parameters.get("kind") in DERIVED_KINDS

@@ -36,8 +36,9 @@ CUT_REDRAW_DELIVERY = {"transparent": True, "outlines": []}
 
 
 def is_cut_redraw(parameters: dict) -> bool:
-    """Whether the request is a redraw that also cut its result."""
-    return parameters.get("kind") == "redraw" and bool(parameters.get("cut"))
+    """Whether the request is a redraw that also cut its result, or a sticker
+    put on one."""
+    return parameters.get("kind") in ("redraw", "sticker") and bool(parameters.get("cut"))
 
 
 def layer_roles_present(management, generation_id: str, context: dict) -> set[str]:

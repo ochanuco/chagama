@@ -147,7 +147,7 @@ class NodeMappingTest(unittest.TestCase):
             "YukariMatteMargin", "YukariMatteTrim", "YukariMatteFit", "YukariMatting",
             "YukariForeground", "YukariSeeThrough", "YukariDeliver", "YukariDepthOfField",
             "YukariLight", "YukariViewfinder", "YukariLens", "YukariPhotoStage",
-            "YukariStage", "YukariRelight", "YukariTrail", "YukariOver", "YukariSaturation", "YukariPhotoDepthOfField",
+            "YukariStage", "YukariRelight", "YukariTrail", "YukariSticker", "YukariOver", "YukariSaturation", "YukariPhotoDepthOfField",
             "YukariPoseSkeleton", "YukariPoseOutline", "YukariAnimaControlRemap", "YukariPoseHeadMask",
         })
         self.assertEqual(
